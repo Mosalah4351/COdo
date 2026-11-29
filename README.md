@@ -17,7 +17,7 @@ and security-tests every change before you commit.
 
 [Website](https://codo-ai.vercel.app/) · [Docs](https://codo-ai.vercel.app/docs) · [Issues](https://github.com/Mosalah4351/COdo/issues)
 
-<img src="docs/demo.gif" alt="COdo terminal walkthrough: workflow select, questions, advisor, sub-agents, judge" width="780"/>
+<img src="docs/demo.gif" alt="COdo terminal walkthrough: Compose agent, drawer palette, workflow select, questions, Sensei advice, sub-agents, judge" width="780"/>
 
 <sub>Scripted walkthrough of the real COdo interface with a mock model (labels and numbers are illustrative).</sub>
 
@@ -33,6 +33,21 @@ cd your-project && codo
 ```
 
 Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node 18+ or Bun.
+
+## A new interface: DOCK
+
+<table>
+<tr>
+<td width="50%"><img src="docs/drawer.png" alt="Command palette as a right-side drawer" /></td>
+<td width="50%"><img src="docs/dock.png" alt="DOCK panels: goal, changes, tools" /></td>
+</tr>
+<tr>
+<td><sub><b>Drawer palette.</b> <code>ctrl+p</code> or the <code>menu</code> chip in the top-right corner opens a filterable drawer with a detail box.</sub></td>
+<td><sub><b>DOCK panels.</b> Goal, changes and tools stay visible while agents work, with the judge verdict on the goal.</sub></td>
+</tr>
+</table>
+
+<sub>Screens from the scripted walkthrough above (mock model, illustrative output).</sub>
 
 ## Why COdo
 
@@ -85,7 +100,7 @@ PRs welcome on `main`, conventional commits. Good first issues are labeled. Foun
 
 ## Credits
 
-COdo is an independent project. Parts of the core engine and TUI derive from [OpenCode](https://github.com/anomalyco/opencode) (MIT). See [NOTICES.md](NOTICES.md).
+COdo started from [OpenCode](https://github.com/anomalyco/opencode) (MIT) and has grown into its own project. Some core engine components are still derived from OpenCode; see [NOTICES.md](NOTICES.md) for the license and attribution.
 
 <div align="center">
 
