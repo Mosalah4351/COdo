@@ -36,16 +36,12 @@ Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, G
 
 ## A new interface: DOCK
 
-<table>
-<tr>
-<td width="50%"><img src="docs/drawer.png" alt="Command palette as a right-side drawer" /></td>
-<td width="50%"><img src="docs/dock.png" alt="DOCK panels: goal, changes, tools" /></td>
-</tr>
-<tr>
-<td><sub><b>Drawer palette.</b> <code>ctrl+p</code> or the <code>menu</code> chip in the top-right corner opens a filterable drawer with a detail box.</sub></td>
-<td><sub><b>DOCK panels.</b> Goal, changes and tools stay visible while agents work, with the judge verdict on the goal.</sub></td>
-</tr>
-</table>
+<p align="center">
+<img src="docs/drawer.png" width="48%" alt="Command palette as a right-side drawer" />
+<img src="docs/dock.png" width="48%" alt="DOCK panels: goal, changes, tools" />
+</p>
+
+<sub><b>Left:</b> the drawer palette. Press <code>ctrl+p</code> or click the <code>menu</code> chip in the top-right corner for a filterable drawer with a detail box. <b>Right:</b> the DOCK panels keep goal, changes and tools in view while agents work, with the judge verdict on the goal.</sub>
 
 <sub>Screens from the scripted walkthrough above (mock model, illustrative output).</sub>
 
