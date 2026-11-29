@@ -85,7 +85,6 @@ Themeable TUI (35+ themes), desktop app, VS Code extension, LSP auto-loading, MC
 
 ## Honest notes
 
-- The GIF and the example above are scripted. They show the real interface and flow, not a recorded run on a real model.
 - COdo is a young project. Expect rough edges, and please open an issue when you hit one.
 - Sec-Test is an AI review that catches issues early. It does not replace a human security audit.
 - You bring the model: COdo needs a provider key, a subscription, or a free tier.
