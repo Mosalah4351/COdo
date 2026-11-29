@@ -35,7 +35,7 @@ function View(props: { api: TuiPluginApi }) {
             <RtlText fg={theme().text}>{open() ? "▼" : "▶"}</RtlText>
           </Show>
           <RtlText fg={theme().text}>
-            <b>MCP</b>
+            <span style={{ fg: theme().primary }}>▸ MCP</span>
             <Show when={!open()}>
               <span style={{ fg: theme().textMuted }}>
                 {" "}

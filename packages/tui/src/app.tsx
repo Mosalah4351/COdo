@@ -1,3 +1,4 @@
+import { Confetti } from "./component/confetti"
 import { render, TimeToFirstDraw, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { createDefaultOpenTuiKeymap } from "@opentui/keymap/opentui"
 import { Deferred, Effect } from "effect"
@@ -69,6 +70,7 @@ import { createTuiApiAdapters } from "./plugin/adapters"
 import { createTuiApi } from "./plugin/api"
 import { createPluginRuntime, PluginRuntimeProvider, usePluginRuntime, type TuiPluginHost } from "./plugin/runtime"
 import { CommandPaletteDialog } from "./component/command-palette"
+import { MenuButton } from "./component/menu-button"
 import { WorkflowSelector, type WorkflowType } from "./workflow/selector"
 import { initGsd } from "./workflow/gsd"
 import { DialogSelect } from "./ui/dialog-select"
@@ -595,7 +597,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         category: "System",
         hidden: true,
         run: () => {
-          dialog.replace(() => <CommandPaletteDialog />)
+          dialog.replace(() => <CommandPaletteDialog />, undefined, { drawer: true })
         },
       },
       {
@@ -910,7 +912,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
                 initWorkflow()
               }}
             />
-          ))
+          ), undefined, { drawer: true })
         },
       },
       {
@@ -1222,6 +1224,8 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
           <pluginRuntime.Slot name="app_bottom" />
         </box>
         <pluginRuntime.Slot name="app" />
+        <Confetti />
+        <MenuButton />
       </Show>
       <Show when={!startup.skipInitialLoading}>
         <StartupLoading ready={ready} />

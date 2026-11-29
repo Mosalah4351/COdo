@@ -1,6 +1,7 @@
+import { logo } from "../../logo"
 import { useProject } from "../../context/project"
 import { useSync } from "../../context/sync"
-import { createMemo, Show } from "solid-js"
+import { createMemo, For, Show } from "solid-js"
 import { useTheme } from "../../context/theme"
 import { useTuiConfig } from "../../config"
 import { InstallationChannel, InstallationVersion } from "@codo-ai/core/installation/version"
@@ -29,13 +30,16 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
   return (
     <Show when={session()}>
       <box
-        backgroundColor={theme.backgroundPanel}
-        width={42}
+        backgroundColor={theme.background}
+        border={["right"]}
+        borderColor={theme.border}
+        customBorderChars={{ ...SplitBorder.customBorderChars, vertical: "│" }}
+        width={30}
         height="100%"
         paddingTop={1}
         paddingBottom={1}
-        paddingLeft={2}
-        paddingRight={2}
+        paddingLeft={1}
+        paddingRight={1}
         position={props.overlay ? "absolute" : "relative"}
       >
         <scrollbox
@@ -49,6 +53,18 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
           }}
         >
           <box flexShrink={0} gap={1} paddingRight={1}>
+            <box flexShrink={0}>
+              <For each={logo.left}>
+                {(line, i) => (
+                  <RtlText wrapMode="none">
+                    <span style={{ fg: theme.secondary }}>{line}</span>
+                    <span style={{ fg: theme.primary }}> {logo.right[i()]}</span>
+                  </RtlText>
+                )}
+              </For>
+              <RtlText fg={theme.border} wrapMode="none">────────────────────</RtlText>
+            </box>
+            <RtlText fg={theme.primary}>▸ SESSION</RtlText>
             <pluginRuntime.Slot
               name="sidebar_title"
               mode="single_winner"
@@ -57,12 +73,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
               share_url={session()!.share?.url}
             >
               <box paddingRight={1}>
-                <RtlText fg={theme.text}>
-                  <b>{session()!.title}</b>
-                </RtlText>
-                <Show when={InstallationChannel !== "latest"}>
-                  <RtlText fg={theme.textMuted}>{props.sessionID}</RtlText>
-                </Show>
+                <RtlText fg={theme.text}>{session()!.title}</RtlText>
+
                 <Show when={session()!.workspaceID}>
                   <RtlText fg={theme.textMuted}>
                     <Show
@@ -93,7 +105,7 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
               <box>
                 <box flexDirection="row" gap={1}>
                   <RtlText fg={theme.text}>
-                    <b>Goal</b>
+                    <span style={{ fg: theme.primary }}>▸ GOAL</span>
                   </RtlText>
                 </box>
                 <Show when={goal()?.condition}>
@@ -137,10 +149,7 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
         <box flexShrink={0} gap={1} paddingTop={1}>
           <pluginRuntime.Slot name="sidebar_footer" mode="single_winner" session_id={props.sessionID}>
             <RtlText fg={theme.textMuted}>
-              <span style={{ fg: theme.success }}>•</span> <b>CO</b>
-              <span style={{ fg: theme.text }}>
-                <b>do</b>
-              </span>{" "}
+              <span style={{ fg: theme.primary }}>▐ <b>CO</b></span><span style={{ fg: theme.secondary }}><b>do</b></span><span style={{ fg: theme.primary }}> ▌</span>{" "}
               <span>{InstallationVersion}</span>
             </RtlText>
           </pluginRuntime.Slot>

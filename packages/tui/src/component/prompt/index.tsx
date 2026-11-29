@@ -17,7 +17,8 @@ import { fileURLToPath } from "url"
 import { useLocal } from "../../context/local"
 import { Flag } from "@codo-ai/core/flag/flag"
 import { tint, useTheme } from "../../context/theme"
-import { EmptyBorder, SplitBorder, RoundedBorder } from "../../ui/border"
+import { Runner } from "../runner"
+import { EmptyBorder, SplitBorder, RoundedBorder, TerminalBorder } from "../../ui/border"
 import { useTuiPaths, useTuiTerminalEnvironment } from "../../context/runtime"
 import { useClipboard } from "../../context/clipboard"
 import { Spinner } from "../spinner"
@@ -347,7 +348,8 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: `Skip-permissions: ${skipPermissions() ? "on" : "off"} - click to toggle`,
+        title: `Skip-permissions: ${skipPermissions() ? "on" : "off"}`,
+        desc: "Run tools without asking. Enter to toggle.",
         name: "permission.toggle_skip",
         category: "Permissions",
         suggested: true,
@@ -357,7 +359,8 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: `Never-ask: ${neverAskMode() ? "on" : "off"} - click to toggle`,
+        title: `Never-ask: ${neverAskMode() ? "on" : "off"}`,
+        desc: "Never prompt for permission. Enter to toggle.",
         name: "permission.toggle_never_ask",
         category: "Permissions",
         suggested: true,
@@ -980,6 +983,7 @@ export function Prompt(props: PromptProps) {
     if (auto()?.visible) return false
     if (!store.prompt.input) return false
     
+
     // Handle /scraper command — re-pointed to the @scrape orchestrator
     const scraperMatch = /^\/scraper\s+(.+)/i.exec(store.prompt.input.trim())
     if (scraperMatch) {
@@ -1371,19 +1375,21 @@ export function Prompt(props: PromptProps) {
       <box ref={(r: BoxRenderable) => (anchor = r)} visible={props.visible !== false} width="100%">
         <box
           width="100%"
-          border={RoundedBorder.border}
+          border={["top" as const]}
           borderColor={borderHighlight()}
-          customBorderChars={RoundedBorder.customBorderChars}
+          customBorderChars={{ ...TerminalBorder.customBorderChars, horizontal: "━", topLeft: "━", topRight: "━" }}
         >
           <box
-            paddingLeft={2}
-            paddingRight={2}
-            paddingTop={1}
+            paddingLeft={1}
+            paddingRight={1}
+            paddingTop={0}
             flexShrink={0}
-            backgroundColor={tint(theme.background, theme.secondary, 0.15)}
             flexGrow={1}
             width="100%"
           >
+            <box flexDirection="row" width="100%" gap={1}>
+              <RtlText fg={theme.primary} flexShrink={0}>❯</RtlText>
+              <box flexGrow={1}>
             <textarea
               width="100%"
               placeholder={placeholderText()}
@@ -1457,8 +1463,10 @@ export function Prompt(props: PromptProps) {
               cursorColor={props.disabled ? theme.backgroundElement : theme.text}
               syntaxStyle={syntax()}
             />
-            <box flexDirection="row" flexShrink={0} paddingTop={1} gap={1} justifyContent="space-between">
-              <box flexDirection="column" gap={1}>
+              </box>
+            </box>
+            <box flexDirection="row" flexShrink={0} paddingTop={0} gap={1} justifyContent="space-between">
+              <box flexDirection="column" gap={0}>
                 <box flexDirection="row" gap={1}>
                   <Show when={local.agent.current()} fallback={<box height={1} />}>
                     {(agent) => (
@@ -1519,6 +1527,14 @@ export function Prompt(props: PromptProps) {
                       {neverAskMode() ? "Never-ask: on" : "Never-ask: off"}
                     </RtlText>
                   </box>
+                  <Show when={store.mode === "normal"}>
+                    <RtlText fg={theme.text}>
+                      <span style={{ fg: theme.secondary }}>▸</span> <span style={{ fg: theme.primary }}>{agentShortcut()}</span>{" "}
+                      <span style={{ fg: theme.textMuted }}>agents</span>{" "}
+                      <span style={{ fg: theme.primary }}>{paletteShortcut()}</span>{" "}
+                      <span style={{ fg: theme.textMuted }}>cmds</span>
+                    </RtlText>
+                  </Show>
                 </box>
               </box>
               <Show when={hasRightContent()}>
@@ -1529,13 +1545,6 @@ export function Prompt(props: PromptProps) {
             </box>
           </box>
         </box>
-        <Show when={store.mode === "normal" && !usage()}>
-          <RtlText fg={theme.text} paddingLeft={2}>
-            <span style={{ fg: theme.primary }}>{agentShortcut()}</span> <span style={{ fg: theme.textMuted }}>agents</span>
-            {"  "}
-            <span style={{ fg: theme.primary }}>{paletteShortcut()}</span> <span style={{ fg: theme.textMuted }}>commands</span>
-          </RtlText>
-        </Show>
         <box width="100%" flexDirection="row" justifyContent="space-between">
           <Switch>
             <Match when={status().type !== "idle"}>
@@ -1543,12 +1552,14 @@ export function Prompt(props: PromptProps) {
                 flexDirection="row"
                 gap={1}
                 flexGrow={1}
+                height={4}
+                flexShrink={0}
                 alignItems="center"
                 justifyContent={status().type === "retry" ? "space-between" : "flex-start"}
               >
                 <box flexShrink={0} flexDirection="row" gap={1}>
                   <box marginLeft={1} flexShrink={0}>
-                    <spinner frames={COMET_FRAMES} color={createCometColors({ color: theme.primary })} interval={40} />
+                    <Runner />
                   </box>
                   {(() => {
                       const retry = createMemo(() => {

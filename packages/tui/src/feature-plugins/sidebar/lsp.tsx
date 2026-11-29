@@ -18,7 +18,7 @@ function View(props: { api: TuiPluginApi }) {
           <RtlText fg={theme().text}>{open() ? "▼" : "▶"}</RtlText>
         </Show>
         <RtlText fg={theme().text}>
-          <b>LSP</b>
+          <span style={{ fg: theme().primary }}>▸ LSP</span>
         </RtlText>
       </box>
       <Show when={list().length <= 2 || open()}>

@@ -20,7 +20,7 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
             <RtlText fg={theme().text}>{open() ? "▼" : "▶"}</RtlText>
           </Show>
           <RtlText fg={theme().text}>
-            <b>Todo</b>
+            <span style={{ fg: theme().primary }}>▸ TODO</span>
           </RtlText>
         </box>
         <Show when={list().length <= 2 || open()}>

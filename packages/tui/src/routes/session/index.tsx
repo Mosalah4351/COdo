@@ -21,7 +21,7 @@ import { useRoute, useRouteData } from "../../context/route"
 import { useProject } from "../../context/project"
 import { useSync } from "../../context/sync"
 import { useEvent } from "../../context/event"
-import { SplitBorder } from "../../ui/border"
+import { SplitBorder, TerminalBorder } from "../../ui/border"
 import { useTuiPaths, useTuiTerminalEnvironment } from "../../context/runtime"
 import { Spinner } from "../../component/spinner"
 import { RtlText, useRtlPolicy } from "../../component/rtl-text"
@@ -57,6 +57,7 @@ import { DialogTimeline } from "./dialog-timeline"
 import { DialogForkFromTimeline } from "./dialog-fork-from-timeline"
 import { DialogSessionRename } from "../../component/dialog-session-rename"
 import { Sidebar } from "./sidebar"
+import { Dock } from "./dock"
 import { SubagentFooter } from "./subagent-footer.tsx"
 import { filetype } from "../../util/filetype"
 import parsers from "../../parsers-config"
@@ -1180,8 +1181,34 @@ export function Session() {
         }}
       >
         <box flexDirection="row" flexGrow={1} minHeight={0}>
+          <Show when={sidebarVisible()}>
+            <Switch>
+              <Match when={wide()}>
+                <Sidebar sessionID={route.sessionID} />
+              </Match>
+              <Match when={!wide()}>
+                <box
+                  position="absolute"
+                  top={0}
+                  left={0}
+                  right={0}
+                  bottom={0}
+                  alignItems="flex-end"
+                  backgroundColor={RGBA.fromInts(0, 0, 0, 70)}
+                >
+                  <Sidebar sessionID={route.sessionID} />
+                </box>
+              </Match>
+            </Switch>
+          </Show>
           <box flexGrow={1} minHeight={0} paddingBottom={1} paddingLeft={2} paddingRight={2} gap={1}>
             <Show when={session()}>
+              <box flexDirection="row" flexShrink={0} gap={1} height={1}>
+                <RtlText fg={theme.textMuted} flexShrink={0}>{session()?.title}</RtlText>
+                <box flexGrow={1} height={1} overflow="hidden">
+                  <RtlText fg={theme.borderSubtle} wrapMode="none">{"─".repeat(300)}</RtlText>
+                </box>
+              </box>
               <scrollbox
                 ref={(r) => (scroll = r)}
                 viewportOptions={{
@@ -1296,6 +1323,9 @@ export function Session() {
                   )}
                 </For>
               </scrollbox>
+              <Show when={!session()?.parentID}>
+                <Dock sessionID={route.sessionID} />
+              </Show>
               <box flexShrink={0}>
                 <Show when={permissions().length > 0}>
                   <PermissionPrompt
@@ -1338,26 +1368,6 @@ export function Session() {
             </Show>
             <Toast />
           </box>
-          <Show when={sidebarVisible()}>
-            <Switch>
-              <Match when={wide()}>
-                <Sidebar sessionID={route.sessionID} />
-              </Match>
-              <Match when={!wide()}>
-                <box
-                  position="absolute"
-                  top={0}
-                  left={0}
-                  right={0}
-                  bottom={0}
-                  alignItems="flex-end"
-                  backgroundColor={RGBA.fromInts(0, 0, 0, 70)}
-                >
-                  <Sidebar sessionID={route.sessionID} />
-                </box>
-              </Match>
-            </Switch>
-          </Show>
         </box>
       </context.Provider>
     </PathFormatterProvider>
@@ -1409,11 +1419,9 @@ function UserMessage(props: {
       <Show when={text()}>
         <box
           id={props.message.id}
-          border={["left"]}
-          borderColor={color()}
-          customBorderChars={SplitBorder.customBorderChars}
           marginTop={props.index === 0 ? 0 : 1}
         >
+          <RtlText fg={color()}>{props.message.agent}</RtlText>
           <box
             onMouseOver={() => {
               setHover(true)
@@ -1422,10 +1430,11 @@ function UserMessage(props: {
               setHover(false)
             }}
             onMouseUp={props.onMouseUp}
-            paddingTop={1}
-            paddingBottom={1}
             paddingLeft={2}
-            backgroundColor={hover() ? theme.backgroundElement : theme.backgroundPanel}
+            border={["left"]}
+            borderColor={theme.border}
+            customBorderChars={{ ...SplitBorder.customBorderChars, vertical: "┆" }}
+            backgroundColor={hover() ? theme.backgroundElement : theme.background}
             flexShrink={0}
           >
             <RtlText fg={theme.text}>{text()}</RtlText>
@@ -2063,15 +2072,15 @@ function BlockTool(props: {
   return (
     <box
       id={props.part ? `tool-block-${props.part.messageID}-${props.part.id}` : undefined}
-      border={["left"]}
-      paddingTop={1}
-      paddingBottom={1}
-      paddingLeft={2}
+      border={TerminalBorder.border}
+      paddingLeft={1}
+      paddingRight={1}
       marginTop={1}
-      gap={1}
-      backgroundColor={hover() ? theme.backgroundMenu : theme.backgroundPanel}
-      customBorderChars={SplitBorder.customBorderChars}
-      borderColor={theme.background}
+      marginLeft={3}
+      gap={0}
+      backgroundColor={hover() ? theme.backgroundMenu : theme.background}
+      customBorderChars={TerminalBorder.customBorderChars}
+      borderColor={theme.border}
       onMouseOver={() => props.onClick && setHover(true)}
       onMouseOut={() => setHover(false)}
       onMouseUp={() => {

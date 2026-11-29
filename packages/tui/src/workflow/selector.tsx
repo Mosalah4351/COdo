@@ -20,6 +20,7 @@ export function WorkflowSelector(props: { selected?: WorkflowType; onSelect: (wo
 
   return (
     <DialogSelect
+      drawer
       title="Select development workflow"
       options={options}
       onSelect={(option) => props.onSelect(option.value)}

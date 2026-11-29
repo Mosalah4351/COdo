@@ -106,6 +106,7 @@ export const layer = Layer.effect(
         },
         hints: ["$ARGUMENTS"],
       }
+      commands["joul"] = { ...commands[Default.GOAL], name: "joul", description: "alias of /goal: set a stop-condition goal (confetti on set)" }
       commands[Default.WORKFLOW] = {
         name: Default.WORKFLOW,
         description: "toggle an SDD workflow (gsd | default). Syntax: /workflow gsd [local|global]",

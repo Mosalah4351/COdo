@@ -11,6 +11,7 @@ import { useClipboard } from "../context/clipboard"
 export function Dialog(
   props: ParentProps<{
     size?: "medium" | "large" | "xlarge"
+    drawer?: boolean
     onClose: () => void
   }>,
 ) {
@@ -25,7 +26,44 @@ export function Dialog(
     return 60
   }
 
-  return (
+  const drawerView = () => (
+    <box
+      onMouseDown={() => {
+        dismiss = !!renderer.getSelection()
+      }}
+      onMouseUp={() => {
+        if (dismiss) {
+          dismiss = false
+          return
+        }
+        props.onClose?.()
+      }}
+      width={dimensions().width}
+      height={dimensions().height}
+      alignItems="flex-end"
+      position="absolute"
+      zIndex={3000}
+      paddingTop={1}
+      left={0}
+      top={0}
+    >
+      <box
+        onMouseUp={(e: { stopPropagation(): void }) => {
+          dismiss = false
+          e.stopPropagation()
+        }}
+        width={Math.min(52, dimensions().width - 2)}
+        maxWidth={dimensions().width - 2}
+        backgroundColor={theme.backgroundPanel}
+        border={["left" as const]}
+        borderStyle="heavy"
+        borderColor={theme.accent}
+      >
+        {props.children}
+      </box>
+    </box>
+  )
+  const normalView = () => (
     <box
       onMouseDown={() => {
         dismiss = !!renderer.getSelection()
@@ -61,6 +99,11 @@ export function Dialog(
       </box>
     </box>
   )
+  return (
+    <Show when={props.drawer} fallback={normalView()}>
+      {drawerView()}
+    </Show>
+  )
 }
 
 function init() {
@@ -70,6 +113,7 @@ function init() {
       onClose?: () => void
     }[],
     size: "medium" as "medium" | "large" | "xlarge",
+    drawer: false,
   })
 
   const renderer = useRenderer()
@@ -140,11 +184,12 @@ function init() {
       }
       batch(() => {
         setStore("size", "medium")
+        setStore("drawer", false)
         setStore("stack", [])
       })
       refocus()
     },
-    replace(input: any, onClose?: () => void) {
+    replace(input: any, onClose?: () => void, opts?: { drawer?: boolean }) {
       if (store.stack.length === 0) {
         focus = renderer.currentFocusedRenderable
         focus?.blur()
@@ -153,6 +198,7 @@ function init() {
         if (item.onClose) item.onClose()
       }
       setStore("size", "medium")
+      setStore("drawer", !!opts?.drawer)
       setStore("stack", [
         {
           element: input,
@@ -165,6 +211,12 @@ function init() {
     },
     get size() {
       return store.size
+    },
+    get drawer() {
+      return store.drawer
+    },
+    setDrawer(value: boolean) {
+      setStore("drawer", value)
     },
     setSize(size: "medium" | "large" | "xlarge") {
       setStore("size", size)
@@ -210,7 +262,7 @@ export function DialogProvider(props: ParentProps) {
         onMouseUp={!Flag.CODO_EXPERIMENTAL_DISABLE_COPY_ON_SELECT ? copySelection : undefined}
       >
         <Show when={value.stack.length}>
-          <Dialog onClose={() => value.clear()} size={value.size}>
+          <Dialog onClose={() => value.clear()} size={value.size} drawer={value.drawer}>
             {value.stack.at(-1)!.element}
           </Dialog>
         </Show>

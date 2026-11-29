@@ -36,3 +36,21 @@ export const RoundedBorder = {
     cross: "╋",
   },
 }
+
+// COdo amber-terminal frame: square heavy corners
+export const TerminalBorder = {
+  border: ["left" as const, "right" as const, "top" as const, "bottom" as const],
+  customBorderChars: {
+    topLeft: "┏",
+    topRight: "┓",
+    bottomLeft: "┗",
+    bottomRight: "┛",
+    horizontal: "━",
+    vertical: "┃",
+    topT: "┳",
+    bottomT: "┻",
+    leftT: "┣",
+    rightT: "┫",
+    cross: "╋",
+  },
+}

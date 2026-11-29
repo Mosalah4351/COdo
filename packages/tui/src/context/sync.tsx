@@ -1,3 +1,4 @@
+import { showGoalResult } from "../component/confetti"
 import type {
   Message,
   Agent,
@@ -334,6 +335,9 @@ export const {
                   error: lastVerdict.error,
                 }
                 draft.lastMessageID = lastVerdict.messageID
+                if (lastVerdict.error) showGoalResult("error")
+                else if (lastVerdict.ok) showGoalResult("met")
+                else if (lastVerdict.impossible) showGoalResult("unmet")
               }
             }),
           )

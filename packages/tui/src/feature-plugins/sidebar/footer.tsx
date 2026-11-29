@@ -70,10 +70,7 @@ function View(props: { api: TuiPluginApi; sessionID: string }) {
         <span style={{ fg: theme().text }}>{path().name}</span>
       </RtlText>
       <RtlText fg={theme().textMuted}>
-        <span style={{ fg: theme().success }}>•</span> <b>CO</b>
-        <span style={{ fg: theme().text }}>
-          <b>do</b>
-        </span>{" "}
+        <span style={{ fg: theme().primary }}>▐ <b>CO</b></span><span style={{ fg: theme().success }}><b>do</b></span><span style={{ fg: theme().primary }}> ▌</span>{" "}
         <span>{props.api.app.version}</span>
       </RtlText>
     </box>

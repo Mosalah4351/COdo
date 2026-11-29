@@ -45,10 +45,13 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
   return (
     <box>
       <RtlText fg={theme().text}>
-        <b>Context</b>
+        <span style={{ fg: theme().primary }}>▸ CONTEXT</span>
+      </RtlText>
+      <RtlText fg={theme().primary} wrapMode="none">
+        {"▰".repeat(Math.round((state().percent ?? 0) / 10)) + "▱".repeat(10 - Math.round((state().percent ?? 0) / 10))}
+        <span style={{ fg: theme().textMuted }}> {state().percent ?? 0}%</span>
       </RtlText>
       <RtlText fg={theme().textMuted}>{state().tokens.toLocaleString()} tokens</RtlText>
-      <RtlText fg={theme().textMuted}>{state().percent ?? 0}% used</RtlText>
       {state().throughput !== null && <RtlText fg={theme().textMuted}>{state().throughput} t/s</RtlText>}
       <RtlText fg={theme().textMuted}>{money.format(cost())} spent</RtlText>
     </box>

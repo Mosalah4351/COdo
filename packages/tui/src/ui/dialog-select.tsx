@@ -10,7 +10,7 @@ import type { Binding } from "@opentui/keymap"
 import { useTheme, selectedForeground } from "../context/theme"
 import { RtlText } from "../component/rtl-text"
 import { entries, filter, flatMap, groupBy, pipe } from "remeda"
-import { batch, createEffect, createMemo, createSignal, For, Show, type JSX, on } from "solid-js"
+import { batch, createEffect, createMemo, createSignal, For, Show, type JSX, on, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useTerminalDimensions } from "@opentui/solid"
 import * as fuzzysort from "fuzzysort"
@@ -28,6 +28,7 @@ export interface DialogSelectProps<T> {
   footer?: JSX.Element
   options: DialogSelectOption<T>[]
   flat?: boolean
+  drawer?: boolean
   ref?: (ref: DialogSelectRef<T>) => void
   onMove?: (option: DialogSelectOption<T>) => void
   onFilter?: (query: string) => void
@@ -206,7 +207,9 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
   })
 
   const dimensions = useTerminalDimensions()
-  const height = createMemo(() => Math.min(rows(), Math.floor(dimensions().height / 2) - 6))
+  const height = createMemo(() =>
+    props.drawer ? Math.min(rows(), 14) : Math.min(rows(), Math.floor(dimensions().height / 2) - 6),
+  )
 
   const selected = createMemo(() => flat()[store.selected])
 
@@ -484,6 +487,183 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     )
   }
 
+  const ps = props.drawer ? "c" : "off"
+  if (props.drawer) {
+    const T = () => RGBA.fromInts(0, 0, 0, 0)
+    const white = () => theme.text
+    const filterInput = () => (
+      <input
+        flexGrow={1}
+        onInput={(e) => {
+          if (props.locked) return
+          batch(() => {
+            setStore("filter", e)
+            props.onFilter?.(e)
+          })
+        }}
+        focusedBackgroundColor={ps === "a" ? theme.backgroundElement : T()}
+        backgroundColor={ps === "a" ? theme.backgroundElement : T()}
+        cursorColor={theme.primary}
+        focusedTextColor={theme.text}
+        ref={(r) => {
+          input = r
+          input.traits = { status: "FILTER" }
+          setTimeout(() => {
+            if (!input) return
+            if (input.isDestroyed) return
+            input.focus()
+          }, 1)
+        }}
+        placeholder={props.placeholder ?? (ps === "c" ? "filter..." : "type to search")}
+        placeholderColor={theme.textMuted}
+      />
+    )
+    const rowHandlers = (option: DialogSelectOption<T>) => ({
+      onMouseMove: () => {
+        if (props.locked) return
+        setStore("input", "mouse")
+        setFocusedAction(undefined)
+      },
+      onMouseUp: () => {
+        if (props.locked) return
+        option.onSelect?.(dialog)
+        props.onSelect?.(option)
+      },
+      onMouseOver: () => {
+        if (props.locked) return
+        if (store.input !== "mouse") return
+        const index = flat().findIndex((x) => isDeepEqual(x.value, option.value))
+        if (index === -1) return
+        moveTo(index)
+      },
+      onMouseDown: () => {
+        if (props.locked) return
+        const index = flat().findIndex((x) => isDeepEqual(x.value, option.value))
+        if (index === -1) return
+        moveTo(index)
+      },
+    })
+    const hint = (k: string, l: string) => (
+      <RtlText>
+        <span style={{ fg: theme.primary }}>{k}</span>
+        <span style={{ fg: theme.textMuted }}> {l}</span>
+      </RtlText>
+    )
+    return (
+      <box flexGrow={1} flexShrink={1} paddingLeft={1} paddingRight={1} gap={ps === "c" ? 1 : 0} paddingBottom={ps === "b" ? 0 : 1}>
+        <Show when={ps === "a"}>
+          <box flexDirection="row" justifyContent="space-between" paddingLeft={1} paddingRight={1}>
+            <RtlText>
+              <span style={{ fg: theme.accent }}>◆ </span>
+              <span style={{ fg: theme.text }}><b>{props.title}</b></span>
+            </RtlText>
+            <RtlText fg={theme.textMuted}>esc</RtlText>
+          </box>
+        </Show>
+        <Show when={ps === "c"}>
+          <box flexDirection="row" justifyContent="space-between" paddingLeft={1} paddingTop={1}>
+            <RtlText>
+              <span style={{ fg: theme.primary }}>▌ </span>
+              <span style={{ fg: theme.accent }}><b>{props.title.toUpperCase()}</b></span>
+            </RtlText>
+            <RtlText fg={theme.textMuted}>esc</RtlText>
+          </box>
+        </Show>
+        <Show when={props.renderFilter !== false}>
+          <box flexDirection="row" paddingLeft={1} gap={1}>
+            <RtlText fg={theme.primary} flexShrink={0}>{ps === "c" ? "/" : "❯"}</RtlText>
+            {filterInput()}
+            <Show when={ps === "b"}>
+              <RtlText fg={theme.accent} flexShrink={0}>{props.title.toUpperCase()}</RtlText>
+            </Show>
+          </box>
+        </Show>
+        <Show when={ps === "a"}>
+          <box paddingLeft={1}><RtlText fg={theme.accent}>{"─".repeat(56)}</RtlText></box>
+        </Show>
+        <box flexGrow={1} flexShrink={1}>
+          <Show when={grouped().length > 0} fallback={<box paddingLeft={2}><RtlText fg={theme.textMuted}>no match</RtlText></box>}>
+            <scrollbox
+              scrollbarOptions={{ visible: false }}
+              horizontalScrollbarOptions={{ visible: false }}
+              scrollAcceleration={scrollAcceleration()}
+              ref={(r: ScrollBoxRenderable) => (scroll = r)}
+              maxHeight={height()}
+            >
+              <For each={grouped()}>
+                {([category, options], index) => (
+                  <>
+                    <Show when={category}>
+                      <box paddingTop={index() > 0 && ps !== "b" ? 1 : 0} paddingLeft={1}>
+                        <RtlText fg={theme.accent} attributes={TextAttributes.BOLD}>
+                          {ps === "a" ? "· " + category : ps === "b" ? "# " + category.toUpperCase() : "▸ " + category.toUpperCase()}
+                        </RtlText>
+                      </box>
+                    </Show>
+                    <For each={options}>
+                      {(option) => {
+                        const active = createMemo(() => !props.locked && isDeepEqual(option.value, selected()?.value))
+                        const fg = createMemo(() => (active() ? (ps === "a" ? white() : theme.primary) : theme.text))
+                        return (
+                          <box
+                            flexDirection="row"
+                            paddingLeft={1}
+                            paddingRight={1}
+                            gap={1}
+                            backgroundColor={active() && ps === "a" ? theme.accent : T()}
+                            {...rowHandlers(option)}
+                          >
+                            <RtlText flexShrink={0} fg={ps === "a" ? white() : theme.primary}>
+                              {active() ? (ps === "a" ? "▸" : ps === "b" ? "▌" : "●") : " "}
+                            </RtlText>
+                            <RtlText
+                              flexGrow={1}
+                              fg={fg()}
+                              attributes={active() ? TextAttributes.BOLD : undefined}
+                              overflow="hidden"
+                              wrapMode="none"
+                            >
+                              {Locale.truncate(option.title, 42)}
+                              <Show when={option.description && ps !== "c"}>
+                                <span style={{ fg: active() && ps === "a" ? white() : theme.textMuted }}>
+                                  {"  "}
+                                  {Locale.truncate(option.description ?? "", ps === "b" ? 70 : 34)}
+                                </span>
+                              </Show>
+                            </RtlText>
+                            <Show when={option.suffix}>
+                              <RtlText flexShrink={0} fg={theme.primary}>{option.suffix}</RtlText>
+                            </Show>
+                            <Show when={option.footer}>
+                              <RtlText flexShrink={0} fg={active() && ps === "a" ? white() : theme.textMuted}>{option.footer}</RtlText>
+                            </Show>
+                          </box>
+                        )
+                      }}
+                    </For>
+                  </>
+                )}
+              </For>
+            </scrollbox>
+          </Show>
+        </box>
+        <Show when={ps === "c" && selected()?.description}>
+          <box paddingLeft={1} paddingRight={1} border={["top" as const]} borderStyle="single" borderColor={theme.textMuted} height={4}>
+            <RtlText fg={theme.accent}><b>{selected()?.title}</b></RtlText>
+            <RtlText fg={theme.textMuted} wrapMode="word">{selected()?.description}</RtlText>
+          </box>
+        </Show>
+        <box flexDirection="row" gap={2} paddingLeft={1} flexShrink={0} paddingTop={ps === "a" || ps === "c" ? 1 : 0}>
+          {hint("↑↓", "move")}
+          {hint("enter", "select")}
+          {hint("esc", "close")}
+          {props.footer}
+          <For each={left()}>{(item) => <FooterAction item={item} />}</For>
+        </box>
+      </box>
+    )
+  }
+
   return (
     <box gap={1} paddingBottom={1} flexGrow={1}>
       <box paddingLeft={4} paddingRight={4}>
@@ -537,7 +717,8 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
           <scrollbox
             paddingLeft={1}
             paddingRight={1}
-            scrollbarOptions={{ visible: false }}
+            scrollbarOptions={{ visible: true, paddingLeft: 1 }}
+            horizontalScrollbarOptions={{ visible: false }}
             scrollAcceleration={scrollAcceleration()}
             ref={(r: ScrollBoxRenderable) => (scroll = r)}
             maxHeight={height()}

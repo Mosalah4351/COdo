@@ -1566,7 +1566,7 @@ export const layer = Layer.effect(
       // text itself becomes the prompt for this turn (the working agent starts
       // pursuing it immediately); the main runLoop then refuses to stop until
       // the judge says it's satisfied. See session/goal.ts.
-      if (input.command === Command.Default.GOAL) {
+      if (input.command === Command.Default.GOAL || input.command === "joul") {
         const condition = input.arguments.trim()
         if (condition === "" || condition === "clear" || condition === "reset") {
           yield* goal.clear(input.sessionID)

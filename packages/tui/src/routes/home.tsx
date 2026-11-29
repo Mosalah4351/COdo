@@ -72,35 +72,33 @@ export function Home() {
 
   return (
     <HomeSessionDestinationProvider>
-      <box flexGrow={1} alignItems="center" paddingLeft={2} paddingRight={2}>
-        <box flexGrow={1} minHeight={0} />
-        <box height={2} minHeight={0} flexShrink={1} />
-        <box flexShrink={0} borderStyle="rounded" borderColor="secondary" paddingLeft={2} paddingRight={2} paddingTop={1} paddingBottom={1}>
-          <box alignItems="center">
-            <pluginRuntime.Slot name="home_logo" mode="replace">
-              <Logo />
-            </pluginRuntime.Slot>
-          </box>
-          <box alignItems="center" marginTop={1}>
-            <RtlText fg="textMuted">Build from specs. <span style={{ fg: theme.primary }}>COdo</span> the rest.</RtlText>
+      <box flexGrow={1} flexDirection="column" paddingLeft={3} paddingRight={3} paddingTop={1}>
+        {/* header: logo block on the left, vertical rule, tagline stack on the right */}
+        <box flexDirection="row" gap={3} flexShrink={0}>
+          <pluginRuntime.Slot name="home_logo" mode="replace">
+            <Logo />
+          </pluginRuntime.Slot>
+          <box flexDirection="column" justifyContent="center">
+            <RtlText fg={theme.textMuted}>spec in, code out</RtlText>
+            <RtlText fg={theme.textMuted}>v2 · type / for commands</RtlText>
           </box>
         </box>
-        <box height={1} minHeight={0} flexShrink={1} />
-        <box width="100%" maxWidth={promptMaxWidth()} zIndex={1000} paddingTop={1} flexShrink={0}>
+        <box flexGrow={1} minHeight={0} />
+        {/* tips as a left-aligned console readout, just above the prompt */}
+        <box flexDirection="column" flexShrink={0} paddingBottom={1}>
+          <RtlText fg={theme.textMuted}>
+            <span style={{ fg: theme.primary }}>›</span> tab switch agents · ctrl+p commands · esc clear
+          </RtlText>
+          <RtlText fg={theme.textMuted}>
+            <span style={{ fg: theme.primary }}>›</span> /goal sets a target the judge checks
+          </RtlText>
+        </box>
+        <pluginRuntime.Slot name="home_bottom" />
+        {/* prompt docked to the bottom edge, full width */}
+        <box width="100%" zIndex={1000} flexShrink={0}>
           <pluginRuntime.Slot name="home_prompt" mode="replace" ref={bind}>
             <Prompt ref={bind} right={<pluginRuntime.Slot name="home_prompt_right" />} placeholders={placeholder} />
           </pluginRuntime.Slot>
-        </box>
-        <box alignItems="center" marginTop={1} flexShrink={0}>
-          <RtlText fg="textMuted">↑/↓ to navigate  •  Enter to send  •  Esc to clear</RtlText>
-        </box>
-        <pluginRuntime.Slot name="home_bottom" />
-        <box flexGrow={1} minHeight={0} />
-        <box alignItems="center" marginTop={1} flexShrink={0}>
-          <RtlText fg={theme.secondary}>─── Tips ───</RtlText>
-        </box>
-        <box alignItems="center" marginTop={1} flexShrink={0}>
-          <RtlText fg="textMuted">Press <span style={{ fg: theme.primary }}>tab</span> to see all available agents and commands</RtlText>
         </box>
         <Toast />
       </box>

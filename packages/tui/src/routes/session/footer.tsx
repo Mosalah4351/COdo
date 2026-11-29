@@ -19,7 +19,6 @@ export function Footer() {
   const route = useRoute()
   const mcp = createMemo(() => Object.values(sync.data.mcp).filter((x) => x.status === "connected").length)
   const mcpError = createMemo(() => Object.values(sync.data.mcp).some((x) => x.status === "failed"))
-  const lsp = createMemo(() => Object.keys(sync.data.lsp))
   const permissions = createMemo(() => {
     if (route.data.type !== "session") return []
     return sync.data.permission[route.data.sessionID] ?? []
@@ -58,7 +57,7 @@ export function Footer() {
 
   return (
     <box flexDirection="row" justifyContent="space-between" gap={1} flexShrink={0}>
-      <RtlText fg={theme.textMuted}>{directory()}</RtlText>
+      <RtlText fg={theme.textMuted}><span style={{ fg: theme.primary }}>▐ COdo ▌</span> {directory()}</RtlText>
       <box gap={2} flexDirection="row" flexShrink={0}>
         <Switch>
           <Match when={store.welcome}>
@@ -73,21 +72,8 @@ export function Footer() {
                 {permissions().length > 1 ? "s" : ""}
               </RtlText>
             </Show>
-            <RtlText fg={theme.text}>
-              <span style={{ fg: lsp().length > 0 ? theme.success : theme.textMuted }}>•</span> {lsp().length} LSP
-            </RtlText>
-            <Show when={mcp()}>
-              <RtlText fg={theme.text}>
-                <Switch>
-                  <Match when={mcpError()}>
-                    <span style={{ fg: theme.error }}>⊙ </span>
-                  </Match>
-                  <Match when={true}>
-                    <span style={{ fg: theme.success }}>⊙ </span>
-                  </Match>
-                </Switch>
-                {mcp()} MCP
-              </RtlText>
+            <Show when={mcpError()}>
+              <RtlText fg={theme.error}>⊙ MCP error</RtlText>
             </Show>
             <RtlText
               fg={skipPermissions() ? theme.success : theme.textMuted}

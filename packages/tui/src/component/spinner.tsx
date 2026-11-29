@@ -1,3 +1,4 @@
+import { frameMs } from "./perf"
 import { Show, createSignal, onCleanup, onMount } from "solid-js"
 import { useTheme } from "../context/theme"
 import { useKV } from "../context/kv"
@@ -28,7 +29,7 @@ export function Spinner(props: { children?: JSX.Element; color?: RGBA; variant?:
     if (!kv.get("animations_enabled", true)) return
     const interval = setInterval(() => {
       setFrame((prev) => (prev + 1) % frames().length)
-    }, props.variant === "pulse" ? 100 : 80)
+    }, frameMs(props.variant === "pulse" ? 120 : 100))
     onCleanup(() => clearInterval(interval))
   })
   

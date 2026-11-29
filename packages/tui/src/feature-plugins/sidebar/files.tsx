@@ -25,7 +25,7 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
             <RtlText fg={theme().text}>{open() ? "▼" : "▶"}</RtlText>
           </Show>
           <RtlText fg={theme().text}>
-            <b>Modified Files</b>
+            <span style={{ fg: theme().primary }}>▸ CHANGED FILES</span>
           </RtlText>
         </box>
         <Show when={list().length <= 2 || open()}>
