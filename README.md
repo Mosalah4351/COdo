@@ -41,9 +41,9 @@ Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, G
 <img src="docs/dock.png" width="48%" alt="DOCK panels: goal, changes, tools" />
 </p>
 
-<sub><b>Left:</b> the drawer palette. Press <code>ctrl+p</code> or click the <code>menu</code> chip in the top-right corner for a filterable drawer with a detail box. <b>Right:</b> the DOCK panels keep goal, changes and tools in view while agents work, with the judge verdict on the goal.</sub>
+*Left: the drawer palette. Press `ctrl+p` or click the `menu` chip in the top-right corner for a filterable drawer with a detail box. Right: the DOCK panels keep goal, changes and tools in view while agents work, with the judge verdict on the goal.*
 
-<sub>Screens from the scripted walkthrough above (mock model, illustrative output).</sub>
+*Screens from the scripted walkthrough above (mock model, illustrative output).*
 
 ## Why COdo
 
