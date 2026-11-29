@@ -487,7 +487,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     )
   }
 
-  const ps: "a" | "b" | "c" | "off" = props.drawer ? "c" : "off"
+  const ps = (props.drawer ? "c" : "off") as "a" | "b" | "c" | "off"
   if (props.drawer) {
     const T = () => RGBA.fromInts(0, 0, 0, 0)
     const white = () => theme.text
