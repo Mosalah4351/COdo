@@ -72,19 +72,19 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     const grid: (RGBA | undefined)[][] = Array.from({ length: H }, () => Array(W).fill(undefined))
     // sprite and world colors follow the active theme
     const C: Record<string, RGBA> = {
-      H: theme.accent, // cap
-      h: theme.secondary, // cap highlight
+      H: RGBA.fromInts(214, 48, 49), // cap
+      h: RGBA.fromInts(255, 118, 117), // cap highlight
       S: SKIN,
       K: EYE,
-      B: theme.primary, // shirt
-      O: tint(theme.accent, theme.background, 0.55), // overalls
-      W: theme.text, // boots
+      B: RGBA.fromInts(52, 152, 219), // shirt
+      O: RGBA.fromInts(44, 62, 120), // jeans
+      W: RGBA.fromInts(236, 240, 241), // shoes
     }
     const dim = tint(theme.border, theme.background, 0.6)
     const tick = theme.border
     const code = tint(theme.accent, theme.background, 0.35)
-    const board = theme.primary
-    const wheel = theme.text
+    const board = RGBA.fromInts(230, 126, 34)
+    const wheel = RGBA.fromInts(236, 240, 241)
     // road with scrolling dashes
     if (style !== "rocket") for (let x = 0; x < W; x++) grid[GROUND][x] = (x + t * 2) % 8 < 2 ? tick : dim
     // parallax: floating code brackets drifting by in the sky
@@ -143,7 +143,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
       }
     }
     if (style === "rocket") {
-      const flame = [theme.accent, theme.secondary, theme.text]
+      const flame = [RGBA.fromInts(243, 156, 18), RGBA.fromInts(241, 196, 15), RGBA.fromInts(255, 255, 255)]
       const wob = Math.round(Math.sin(t / 5))
       const f = t % 3
       const sprite = [
@@ -155,7 +155,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
       ]
       const left = 12
       const top = 1 + wob
-      const RC: Record<string, RGBA> = { A: theme.accent, B: theme.primary, W: theme.text, K: EYE }
+      const RC: Record<string, RGBA> = { A: RGBA.fromInts(192, 57, 43), B: RGBA.fromInts(223, 228, 232), W: RGBA.fromInts(214, 48, 49), K: RGBA.fromInts(52, 152, 219) }
       sprite.forEach((line, y) =>
         [...line].forEach((ch, x) => {
           const col = ch === "F" ? (x === 0 && f === 0 ? undefined : flame[(f + y) % 2]) : RC[ch]
@@ -174,7 +174,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
       const wag = Math.floor(t / 4) % 2
       const blink = t % 40 > 37
       const stride = Math.floor(t / 2) % 2
-      const CC: Record<string, RGBA> = { P: theme.primary, G: blink ? theme.primary : theme.accent, T: tint(theme.primary, theme.background, 0.2) }
+      const CC: Record<string, RGBA> = { P: RGBA.fromInts(230, 126, 34), G: blink ? RGBA.fromInts(230, 126, 34) : RGBA.fromInts(46, 204, 113), T: RGBA.fromInts(211, 84, 0) }
       const sprite = [
         wag ? "T.....P.P." : "......P.P.",
         wag ? "T.....PPPP" : "T.....PPPP",
@@ -199,7 +199,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     if (style === "robot") {
       const blink = t % 30 > 27
       const step = Math.floor(t / 3) % 2
-      const RB: Record<string, RGBA> = { M: theme.primary, E: blink ? theme.primary : theme.accent, A: theme.accent, L: theme.text }
+      const RB: Record<string, RGBA> = { M: RGBA.fromInts(149, 165, 166), E: blink ? RGBA.fromInts(149, 165, 166) : RGBA.fromInts(0, 210, 255), A: RGBA.fromInts(231, 76, 60), L: RGBA.fromInts(189, 195, 199) }
       const sprite = [
         "....A.....",
         "..MMMMMM..",
@@ -220,7 +220,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     if (style === "ghost") {
       const bob = Math.round(Math.sin(t / 4))
       const wave = Math.floor(t / 3) % 2
-      const GC: Record<string, RGBA> = { G: theme.text, E: theme.primary, P: theme.accent }
+      const GC: Record<string, RGBA> = { G: RGBA.fromInts(250, 250, 250), E: RGBA.fromInts(30, 30, 40), P: RGBA.fromInts(255, 138, 160) }
       const sprite = [
         "..GGGGGG..",
         ".GGGGGGGG.",
