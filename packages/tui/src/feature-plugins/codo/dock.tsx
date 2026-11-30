@@ -71,7 +71,8 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     const j = judge()
     if (!j) return muted()
     if (j.status === "met") return theme.text.feedback.success.base
-    if (j.status === "impossible" || j.status === "released") return theme.text.feedback.warning.base
+    if (j.status === "impossible") return theme.text.feedback.error.base
+    if (j.status === "released") return theme.text.feedback.warning.base
     return muted()
   })
   const agent = createMemo(() => local.agent.current()?.name ?? "agent")
@@ -108,7 +109,7 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                 {(j) => (
                   <>
                     <text fg={muted()} wrapMode="none">{Locale.truncate(j().condition, goal() ? 14 : 26)}</text>
-                    <text fg={judgeColor()} wrapMode="none">{(j().status === "met" ? "✔ " : j().status === "impossible" ? "✖ " : "… ") + judgeLabel(j())}</text>
+                    <text fg={judgeColor()} wrapMode="none">{(j().status === "met" ? "✔ " : j().status === "impossible" ? "💀 " : "… ") + judgeLabel(j())}</text>
                   </>
                 )}
               </Show>
@@ -152,7 +153,7 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
           <Show when={judge()}>
             {(j) => (
               <>
-                {" "}· <span style={{ fg: judgeColor() }}>{judgeLabel(j())}</span>
+                {" "}· <span style={{ fg: judgeColor() }}>{(j().status === "impossible" ? "💀 " : "") + judgeLabel(j())}</span>
               </>
             )}
           </Show>
