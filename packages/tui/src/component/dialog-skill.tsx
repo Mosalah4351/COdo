@@ -1,70 +1,93 @@
+import { TextAttributes } from "@opentui/core"
 import { DialogSelect, type DialogSelectOption } from "../ui/dialog-select"
-import { createResource, createMemo } from "solid-js"
-import { useDialog } from "../ui/dialog"
-import { useSDK } from "../context/sdk"
-import { useKV } from "../context/kv"
-import type { WorkflowType } from "../workflow/selector"
+import { createResource, createMemo, createSignal, Match, Switch } from "solid-js"
+import { DIALOG_LIST_INSET, useDialog } from "../ui/dialog"
+import { useTheme } from "../context/theme"
+import { errorMessage } from "../util/error"
+import { useData } from "../context/data"
+import type { LocationRef } from "@opencode/client"
 
 export type DialogSkillProps = {
+  location?: LocationRef
   onSelect: (skill: string) => void
 }
 
 export function DialogSkill(props: DialogSkillProps) {
   const dialog = useDialog()
-  const sdk = useSDK()
-  const kv = useKV()
+  const data = useData()
+  const theme = useTheme()
   dialog.setSize("large")
 
-  const [skills] = createResource(async () => {
-    const result = await sdk.client.app.skills()
-    return result.data ?? []
-  })
+  const [loadError, setLoadError] = createSignal<unknown>()
 
-  const selectedWorkflow = kv.get("selected_workflow")
+  const [skills] = createResource(() =>
+    Promise.resolve()
+      .then(async () => {
+        const current = data.location.skill.list(props.location)
+        if (current) return current
+        await data.location.skill.sync(props.location)
+        return data.location.skill.list(props.location) ?? []
+      })
+      // Catch so the rejected resource never reaches the memo below: reading
+      // skills() in an errored state re-throws and tears down the dialog.
+      .catch((error) => {
+        setLoadError(error)
+        return undefined
+      }),
+  )
 
-  const filteredSkills = createMemo(() => {
-    const list = skills() ?? []
-    if (!selectedWorkflow) return list
-    
-    return list.filter((skill) => {
-      const name = skill.name.toLowerCase()
-      const desc = (skill.description || "").toLowerCase()
-      
-      const hasGsd = name.includes("gsd") || desc.includes("(gsd)")
-      const hasSpeckit = name.includes("speckit") || desc.includes("(speckit)")
-      const hasGstack = name.includes("gstack") || desc.includes("(gstack)")
-      const hasVibe = name.includes("vibe") || desc.includes("(vibe)")
-      
-      const hasAnyWorkflow = hasGsd || hasSpeckit || hasGstack || hasVibe
-      
-      if (selectedWorkflow === "vibe") {
-        return !hasAnyWorkflow
-      }
-      
-      if (!hasAnyWorkflow) return true
-      
-      if (selectedWorkflow === "gsd") return hasGsd
-      if (selectedWorkflow === "speckit") return hasSpeckit
-      if (selectedWorkflow === "gstack") return hasGstack
-      
-      return true
-    })
-  })
+  const showError = createMemo(() => Boolean(loadError()))
 
   const options = createMemo<DialogSelectOption<string>[]>(() => {
-    const list = filteredSkills()
+    if (showError()) return []
+    const list = skills() ?? []
     const maxWidth = Math.max(0, ...list.map((s) => s.name.length))
     return list.map((skill) => ({
       title: skill.name.padEnd(maxWidth),
       description: skill.description?.replace(/\s+/g, " ").trim(),
-      value: skill.name,
-      category: "Skills",
+      value: skill.id,
       onSelect: () => {
-        props.onSelect(skill.name)
+        props.onSelect(skill.id)
         dialog.clear()
       },
     }))
   })
 
-  return <DialogSelect title="Skills" placeholder="Search skills..." options={options()} />
+  return (
+    <DialogSelect
+      title="Skills"
+      options={options()}
+      renderFilter={!showError() && !skills.loading}
+      locked={showError() || skills.loading}
+      emptyView={
+        <Switch
+          fallback={
+            <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
+              <text fg={theme.text.muted}>No skills available</text>
+            </box>
+          }
+        >
+          <Match when={showError()}>
+            <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
+              <text fg={theme.text.feedback.error.base} attributes={TextAttributes.BOLD}>
+                Could not load skills
+              </text>
+              <text fg={theme.text.muted}>{errorMessage(loadError())}</text>
+              <text fg={theme.text.muted}>Close and reopen Skills to try again.</text>
+            </box>
+          </Match>
+          <Match when={skills.loading}>
+            <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
+              <text fg={theme.text.muted}>Loading skills…</text>
+            </box>
+          </Match>
+        </Switch>
+      }
+      noMatchView={
+        <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
+          <text fg={theme.text.muted}>No skills found</text>
+        </box>
+      }
+    />
+  )
 }

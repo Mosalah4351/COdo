@@ -1,4 +1,3 @@
-import { Show } from "solid-js"
 import { DialogSelect } from "../ui/dialog-select"
 
 export type WorkflowType = "gsd" | "speckit" | "gstack" | "vibe" | null
@@ -20,6 +19,7 @@ export function WorkflowSelector(props: { selected?: WorkflowType; onSelect: (wo
 
   return (
     <DialogSelect
+      drawer
       title="Select development workflow"
       options={options}
       onSelect={(option) => props.onSelect(option.value)}

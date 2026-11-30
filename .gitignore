@@ -1,7 +1,6 @@
 .DS_Store
 node_modules
 .worktrees
-.sst
 .env
 .env.local
 .idea
@@ -11,8 +10,10 @@ node_modules
 playground
 tmp
 dist
+dist-node
 ts-dist
 .turbo
+.typecheck-profiles
 **/.serena
 .serena/
 **/.omo
@@ -24,17 +25,16 @@ Session.vim
 a.out
 target
 .scripts
+.cache
 .direnv/
 
 # Local dev files
-codo-dev
-.mimocode
-.agents
-UPCOMING_CHANGELOG.md
+opencode-dev
+RELEASE_REVIEW.md
 logs/
-*.log
 *.bun-build
 tsconfig.tsbuildinfo
+/artifacts/
 
-# scrape run checkpoints/cache/auth (transient machine data)
-.codo/scrape/
+# Legal drafts pending review are kept outside the repository; never copy them in.
+legal-drafts-private/

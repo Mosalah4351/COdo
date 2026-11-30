@@ -1,11 +1,8 @@
-import { Effect } from "effect"
-import type { DatabaseMigration } from "../migration"
+import type { DatabaseMigration } from "../migration.js"
 
-export default {
+const migration: DatabaseMigration.Migration = {
   id: "20260601202201_amazing_prowler",
-  up(tx) {
-    return Effect.gen(function* () {
-      yield* tx.run(`DROP TABLE \`permission\`;`)
-    })
-  },
-} satisfies DatabaseMigration.Migration
+  statements: [`DROP TABLE \`permission\`;`],
+}
+
+export default migration

@@ -1,149 +1,86 @@
-import { useProject } from "../../context/project"
-import { useSync } from "../../context/sync"
+import { useData } from "../../context/data"
 import { createMemo, Show } from "solid-js"
 import { useTheme } from "../../context/theme"
-import { useTuiConfig } from "../../config"
-import { InstallationChannel, InstallationVersion } from "@codo-ai/core/installation/version"
-import { usePluginRuntime } from "../../plugin/runtime"
+import { useConfig } from "../../config"
+import { Slot } from "../../plugin/render"
+import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
+import { TextAttributes } from "@opentui/core"
+import "../../component/title-shimmer"
+import { Logo } from "../../component/logo"
+import { useLegacyTheme } from "../../context/theme-compat"
 
 import { getScrollAcceleration } from "../../util/scroll"
-import { WorkspaceLabel } from "../../component/workspace-label"
-import { RtlText } from "../../component/rtl-text"
-import { SplitBorder } from "../../ui/border"
+import { SESSION_SIDEBAR_WIDTH } from "../../ui/layout"
 
-export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
-  const pluginRuntime = usePluginRuntime()
-  const project = useProject()
-  const sync = useSync()
-  const { theme } = useTheme()
-  const tuiConfig = useTuiConfig()
-  const session = createMemo(() => sync.session.get(props.sessionID))
-  const goal = createMemo(() => sync.goal.get(props.sessionID))
-  const workspace = () => {
-    const workspaceID = session()?.workspaceID
-    if (!workspaceID) return
-    return project.workspace.get(workspaceID)
-  }
-  const scrollAcceleration = createMemo(() => getScrollAcceleration(tuiConfig))
+export function Sidebar(props: { sessionID: string }) {
+  const data = useData()
+  const theme = useTheme()
+  const legacy = useLegacyTheme()
+  const config = useConfig().data
+  const session = createMemo(() => data.session.get(props.sessionID))
+  const scrollAcceleration = createMemo(() => getScrollAcceleration(config))
 
   return (
     <Show when={session()}>
       <box
-        backgroundColor={theme.backgroundPanel}
-        width={42}
+        backgroundColor={theme.background.raised.base}
+        width={SESSION_SIDEBAR_WIDTH}
         height="100%"
         paddingTop={1}
         paddingBottom={1}
         paddingLeft={2}
         paddingRight={2}
-        position={props.overlay ? "absolute" : "relative"}
+        position="relative"
       >
+        <box flexShrink={0} paddingBottom={1}>
+          <Logo />
+          <text fg={legacy.primary} wrapMode="none">{"─".repeat(SESSION_SIDEBAR_WIDTH - 8)}</text>
+        </box>
+        <box flexShrink={0} paddingRight={2} paddingBottom={1}>
+          <text fg={legacy.primary}>▸ SESSION</text>
+          <title_shimmer
+            fg={theme.text.base}
+            rename={{
+              pending: data.session.title.pending(props.sessionID),
+              title: withTimestampedFallback(session()),
+            }}
+            enabled={config.animations ?? true}
+            backdrop={theme.background.raised.base}
+            attributes={
+              data.session.title.pending(props.sessionID) && config.animations === false
+                ? TextAttributes.DIM
+                : TextAttributes.BOLD
+            }
+          >
+            {withTimestampedFallback(session())}
+          </title_shimmer>
+        </box>
         <scrollbox
           flexGrow={1}
+          minHeight={0}
           scrollAcceleration={scrollAcceleration()}
+          // The sidebar only scrolls vertically; a horizontal bar steals a row during initial layout.
+          horizontalScrollbarOptions={{ visible: false }}
           verticalScrollbarOptions={{
+            // Use the content's reserved right padding instead of changing its width when the bar toggles.
+            position: "absolute",
+            right: 0,
+            top: 0,
+            width: 1,
+            height: "100%",
             trackOptions: {
-              backgroundColor: theme.background,
-              foregroundColor: theme.borderActive,
+              backgroundColor: theme.background.raised.base,
+              foregroundColor: theme.scrollbar.base,
             },
           }}
         >
           <box flexShrink={0} gap={1} paddingRight={1}>
-            <pluginRuntime.Slot
-              name="sidebar_title"
-              mode="single_winner"
-              session_id={props.sessionID}
-              title={session()!.title}
-              share_url={session()!.share?.url}
-            >
-              <box paddingRight={1}>
-                <RtlText fg={theme.text}>
-                  <b>{session()!.title}</b>
-                </RtlText>
-                <Show when={InstallationChannel !== "latest"}>
-                  <RtlText fg={theme.textMuted}>{props.sessionID}</RtlText>
-                </Show>
-                <Show when={session()!.workspaceID}>
-                  <RtlText fg={theme.textMuted}>
-                    <Show
-                      when={workspace()}
-                      fallback={<WorkspaceLabel type="unknown" name={session()!.workspaceID!} status="error" icon />}
-                    >
-                      {(item) => (
-                        <WorkspaceLabel
-                          type={item().type}
-                          name={item().name}
-                          status={project.workspace.status(item().id) ?? "error"}
-                          icon
-                        />
-                      )}
-                    </Show>
-                  </RtlText>
-                </Show>
-                <Show when={session()!.share?.url}>
-                  <RtlText fg={theme.textMuted}>{session()!.share!.url}</RtlText>
-                </Show>
-              </box>
-            </pluginRuntime.Slot>
-            <pluginRuntime.Slot name="sidebar_content" session_id={props.sessionID} />
-            <Show when={goal()?.condition || (() => {
-              const g = goal()
-              return g?.lastMessageID && g.verdicts[g.lastMessageID]
-            })()}>
-              <box>
-                <box flexDirection="row" gap={1}>
-                  <RtlText fg={theme.text}>
-                    <b>Goal</b>
-                  </RtlText>
-                </box>
-                <Show when={goal()?.condition}>
-                  {(condition) => (
-                    <box flexDirection="row" gap={1}>
-                      <RtlText flexShrink={0} fg={theme.primary}>
-                        •
-                      </RtlText>
-                      <RtlText fg={theme.textMuted} wrapMode="word">
-                        {condition()}
-                      </RtlText>
-                    </box>
-                  )}
-                </Show>
-                <Show when={(() => {
-                  const g = goal()
-                  if (!g?.lastMessageID) return undefined
-                  const v = g.verdicts[g.lastMessageID]
-                  if (!v) return undefined
-                  if (v.error) return { dot: theme.textMuted, label: "error (stopped)" }
-                  if (v.ok) return { dot: theme.success, label: "met" }
-                  if (v.impossible) return { dot: theme.error, label: "impossible" }
-                  return { dot: theme.warning, label: `round ${v.attempt} · not met` }
-                })()}>
-                  {(status) => (
-                    <box flexDirection="row" gap={1}>
-                      <RtlText flexShrink={0} fg={status().dot}>
-                        •
-                      </RtlText>
-                      <RtlText fg={theme.textMuted} wrapMode="word">
-                        Judge: {status().label}
-                      </RtlText>
-                    </box>
-                  )}
-                </Show>
-              </box>
-            </Show>
+            <Slot path="sidebar.content" input={{ sessionID: props.sessionID }} />
           </box>
         </scrollbox>
 
         <box flexShrink={0} gap={1} paddingTop={1}>
-          <pluginRuntime.Slot name="sidebar_footer" mode="single_winner" session_id={props.sessionID}>
-            <RtlText fg={theme.textMuted}>
-              <span style={{ fg: theme.success }}>•</span> <b>CO</b>
-              <span style={{ fg: theme.text }}>
-                <b>do</b>
-              </span>{" "}
-              <span>{InstallationVersion}</span>
-            </RtlText>
-          </pluginRuntime.Slot>
+          <Slot path="sidebar.footer" input={{ sessionID: props.sessionID }} />
         </box>
       </box>
     </Show>

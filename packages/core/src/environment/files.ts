@@ -1,0 +1,127 @@
+import { Effect, Option, Schema, Stream } from "effect"
+
+export const FileType = Schema.Literals(["file", "directory", "symlink", "other"])
+export type FileType = typeof FileType.Type
+
+export interface FileInfo {
+  readonly type: FileType
+  readonly size: number
+  readonly mtimeMs: number
+}
+
+export interface DirEntry {
+  readonly name: string
+  readonly type: FileType
+}
+
+export class NotFound extends Schema.TaggedError<NotFound>()("Environment.NotFound", {
+  path: Schema.String,
+}) {}
+
+export class WrongKind extends Schema.TaggedError<WrongKind>()("Environment.WrongKind", {
+  path: Schema.String,
+  actual: FileType,
+}) {}
+
+export class Failed extends Schema.TaggedError<Failed>()("Environment.Failed", {
+  path: Schema.String,
+  cause: Schema.Defect(),
+}) {}
+
+export interface FilesImpl {
+  /**
+   * Content operations (`read`, `list`) follow final symlinks; metadata operations (`stat` and entry
+   * tags returned by `list`) do not. `info` describes the target file whose bytes are returned.
+   * The process-backed default caps collected output at 64 MiB; larger whole-file reads fail with
+   * `Failed`, so callers must use ranges for larger files.
+   */
+  readonly read: (
+    path: string,
+    range?: { readonly offset: number; readonly length: number },
+  ) => Effect.Effect<{ readonly info: FileInfo; readonly bytes: Uint8Array }, NotFound | WrongKind | Failed>
+  readonly write: (path: string, bytes: Uint8Array) => Effect.Effect<void, Failed>
+  /** Describes the path entry itself, so a final symlink is reported as `symlink` rather than followed. */
+  readonly stat: (path: string) => Effect.Effect<FileInfo, NotFound | Failed>
+  /** Follows a final symlink to the listed directory while preserving each returned entry's own type. */
+  readonly list: (path: string) => Effect.Effect<ReadonlyArray<DirEntry>, NotFound | WrongKind | Failed>
+  readonly remove: (path: string) => Effect.Effect<void, Failed>
+  readonly move: (from: string, to: string) => Effect.Effect<void, NotFound | Failed>
+  readonly mkdir: (path: string) => Effect.Effect<void, Failed>
+  /** Adds bytes to the end of a file, creating it when missing. */
+  readonly append: (path: string, bytes: Uint8Array) => Effect.Effect<void, Failed>
+}
+
+export interface Files extends FilesImpl {
+  /**
+   * Canonicalizes symlinks when the backend enforces host symlink containment (currently `EnvironmentLocal`).
+   * Remote environments enforce isolation at the sandbox or worker boundary instead.
+   */
+  readonly realpath?: (path: string) => Effect.Effect<string, NotFound | Failed>
+  /**
+   * Streams bytes over one open handle when the backend supports it (currently `EnvironmentLocal`).
+   * Callers fall back to chunked `read` pagination when absent.
+   */
+  readonly stream?: (path: string, options?: StreamOptions) => Stream.Stream<Uint8Array, NotFound | WrongKind | Failed>
+}
+
+/**
+ * Derives a follow-stat kind from the lstat-like Files contract. A dangling
+ * symlink fails with `NotFound`.
+ */
+export const typeFollowing = (files: Files, path: string) =>
+  files.stat(path).pipe(
+    Effect.flatMap((info) =>
+      info.type === "symlink"
+        ? files.read(path, { offset: 0, length: 0 }).pipe(
+            Effect.map((result) => result.info.type),
+            Effect.catchTag("Environment.WrongKind", (error) => Effect.succeed(error.actual)),
+          )
+        : Effect.succeed(info.type),
+    ),
+  )
+
+/** Follows a final symlink, so a dangling symlink does not exist. */
+export const exists = (files: Files, path: string) =>
+  typeFollowing(files, path).pipe(
+    Effect.as(true),
+    Effect.catchTag("Environment.NotFound", () => Effect.succeed(false)),
+  )
+
+export interface StreamOptions {
+  readonly offset?: number
+  readonly bytesToRead?: number
+}
+
+const REMOTE_CHUNK_BYTES = 4 * 1024 * 1024
+
+export const paginate = <E>(
+  options: StreamOptions | undefined,
+  chunkBytes: number,
+  read: (offset: number, length: number) => Effect.Effect<Uint8Array, E>,
+): Stream.Stream<Uint8Array, E> => {
+  const start = Math.max(0, options?.offset ?? 0)
+  const end = options?.bytesToRead === undefined ? Infinity : start + Math.max(0, options.bytesToRead)
+  if (end <= start) return Stream.empty
+  return Stream.paginate(start, (offset) => {
+    const length = Math.min(chunkBytes, end - offset)
+    return Effect.map(read(offset, length), (bytes) => {
+      const next = offset + bytes.length
+      const done = bytes.length < length || next >= end
+      return [bytes.length > 0 ? [bytes] : [], done ? Option.none() : Option.some(next)] as const
+    })
+  })
+}
+
+/** Streams a file using the backend's native handle stream when available, or chunked `read` pagination otherwise. */
+export const stream = (
+  files: Files,
+  path: string,
+  options?: StreamOptions,
+): Stream.Stream<Uint8Array, NotFound | WrongKind | Failed> =>
+  files.stream
+    ? files.stream(path, options)
+    : paginate(options, REMOTE_CHUNK_BYTES, (offset, length) =>
+        Effect.map(files.read(path, { offset, length }), (result) => result.bytes),
+      )
+
+export * as EnvironmentFiles from "./files.js"

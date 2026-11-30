@@ -1,44 +1,46 @@
 import { Prompt, type PromptRef } from "../component/prompt"
-import { createEffect, createMemo, createSignal, onMount } from "solid-js"
+import { For, createEffect, createMemo, createSignal, onMount, Show, untrack } from "solid-js"
+import { CODO_TIPS, tipsEnabled } from "../util/tips"
 import { Logo } from "../component/logo"
-import { RtlText } from "../component/rtl-text"
-import { useSync } from "../context/sync"
-import { Toast } from "../ui/toast"
 import { useArgs } from "../context/args"
 import { useRouteData } from "../context/route"
 import { usePromptRef } from "../context/prompt"
 import { useLocal } from "../context/local"
-import { usePluginRuntime } from "../plugin/runtime"
 import { useEditorContext } from "../context/editor"
-import { useTerminalDimensions } from "@opentui/solid"
-import { useTuiConfig } from "../config"
-import { useTheme } from "../context/theme"
-import { HomeSessionDestinationProvider } from "./home/session-destination"
+import { useData } from "../context/data"
+import { useLocation } from "../context/location"
+import { FormPrompt } from "./session/form"
+import { Slot } from "../plugin/render"
+import { useLegacyTheme } from "../context/theme-compat"
 
-let once = false
 const placeholder = {
-  normal: ["Build an AI B2B SaaS that prints money (Mr. User I am begging you plz don't)", "Train an ML model to rescue Chelsea FC from themselves", "Predict my exam questions (Mr. User don't — COdo isn't a magician)"],
+  normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
   shell: ["ls -la", "git status", "pwd"],
 }
 
 export function Home() {
-  const pluginRuntime = usePluginRuntime()
-  const sync = useSync()
   const route = useRouteData("home")
   const promptRef = usePromptRef()
   const [ref, setRef] = createSignal<PromptRef | undefined>()
+  const [startup, setStartup] = createSignal<string>()
   const args = useArgs()
   const local = useLocal()
   const editor = useEditorContext()
-  const dimensions = useTerminalDimensions()
-  const tuiConfig = useTuiConfig()
-  const { theme } = useTheme()
-  const promptMaxWidth = createMemo(() => {
-    const configured = tuiConfig.prompt?.max_width
-    if (configured === "auto") return Math.max(75, Math.floor(dimensions().width * 0.7))
-    return configured ?? 75
-  })
+  const data = useData()
+  const location = useLocation()
+    // Global MCP elicitations can arrive without a session route, so keep them reachable from Home.
+  const currentLocation = () => route.location ?? data.location.default()
+  const forms = createMemo(() => data.session.form.list("global", currentLocation()) ?? [])
   let sent = false
+
+  // Track only the route location and (when absent) the default location; location.set
+  // reads other signals internally and tracking them would re-assert the route location
+  // after the user overrides it with /cd. Copy the fields: navigating Home to Home reconciles
+  // the route's location object in place, so tracking the object alone misses the change.
+  createEffect(() => {
+    const target = { ...currentLocation() }
+    untrack(() => location.set(target))
+  })
 
   onMount(() => {
     editor.clearSelection()
@@ -47,66 +49,76 @@ export function Home() {
   const bind = (r: PromptRef | undefined) => {
     setRef(r)
     promptRef.set(r)
-    if (once || !r) return
-    if (route.prompt) {
-      r.set(route.prompt)
-      once = true
-      return
-    }
-    if (!args.prompt) return
-    r.set({ input: args.prompt, parts: [] })
-    once = true
+    if (!r || route.prompt) return
+    const text = args.takePrompt()
+    if (!text) return
+    r.set({ text, files: [], agents: [], pasted: [] })
+    setStartup(text)
   }
 
-  // Wait for sync and model store to be ready before auto-submitting --prompt
+  createEffect(() => {
+    const composer = ref()
+    const prompt = route.prompt
+    if (!composer || prompt?.text === undefined) return
+    untrack(() => composer.set(prompt))
+  })
+
+  // Wait for everything submit needs before auto-submitting --prompt; it runs once.
   createEffect(() => {
     const r = ref()
+    const text = startup()
     if (sent) return
-    if (!r) return
-    if (!sync.ready || !local.model.ready) return
-    if (!args.prompt) return
-    if (r.current.input !== args.prompt) return
+    if (!r || !text) return
+    if (!local.model.ready || !local.model.catalogReady) return
+    if (!local.agent.current() || !local.model.current()) return
+    if (r.current.text !== text) return
     sent = true
     r.submit()
   })
 
+  const legacy = useLegacyTheme()
+  const pair = [...CODO_TIPS].sort(() => Math.random() - 0.5).slice(0, 2)
   return (
-    <HomeSessionDestinationProvider>
-      <box flexGrow={1} alignItems="center" paddingLeft={2} paddingRight={2}>
-        <box flexGrow={1} minHeight={0} />
-        <box height={2} minHeight={0} flexShrink={1} />
-        <box flexShrink={0} borderStyle="rounded" borderColor="secondary" paddingLeft={2} paddingRight={2} paddingTop={1} paddingBottom={1}>
-          <box alignItems="center">
-            <pluginRuntime.Slot name="home_logo" mode="replace">
-              <Logo />
-            </pluginRuntime.Slot>
-          </box>
-          <box alignItems="center" marginTop={1}>
-            <RtlText fg="textMuted">Build from specs. <span style={{ fg: theme.primary }}>COdo</span> the rest.</RtlText>
+    <>
+      <box flexGrow={1} flexDirection="column" paddingLeft={2} paddingRight={2} paddingTop={1}>
+        <box flexDirection="row" gap={3} flexShrink={0}>
+          <Logo />
+          <box flexDirection="column" justifyContent="center">
+            <text fg={legacy.textMuted}>spec in, code out</text>
+            <text fg={legacy.textMuted}>v2 · type / for commands</text>
           </box>
         </box>
-        <box height={1} minHeight={0} flexShrink={1} />
-        <box width="100%" maxWidth={promptMaxWidth()} zIndex={1000} paddingTop={1} flexShrink={0}>
-          <pluginRuntime.Slot name="home_prompt" mode="replace" ref={bind}>
-            <Prompt ref={bind} right={<pluginRuntime.Slot name="home_prompt_right" />} placeholders={placeholder} />
-          </pluginRuntime.Slot>
-        </box>
-        <box alignItems="center" marginTop={1} flexShrink={0}>
-          <RtlText fg="textMuted">↑/↓ to navigate  •  Enter to send  •  Esc to clear</RtlText>
-        </box>
-        <pluginRuntime.Slot name="home_bottom" />
         <box flexGrow={1} minHeight={0} />
-        <box alignItems="center" marginTop={1} flexShrink={0}>
-          <RtlText fg={theme.secondary}>─── Tips ───</RtlText>
+        <box flexDirection="column" flexShrink={0} paddingBottom={1}>
+          <Show when={tipsEnabled()}>
+            <For each={pair}>
+              {(tip) => (
+                <text fg={legacy.textMuted}>
+                  <span style={{ fg: legacy.primary }}>›</span> {tip}
+                </text>
+              )}
+            </For>
+          </Show>
         </box>
-        <box alignItems="center" marginTop={1} flexShrink={0}>
-          <RtlText fg="textMuted">Press <span style={{ fg: theme.primary }}>tab</span> to see all available agents and commands</RtlText>
+        <box width="100%" zIndex={1000} flexShrink={0} position="relative">
+          <Prompt ref={bind} placeholders={placeholder} disabled={forms().length > 0} />
         </box>
-        <Toast />
       </box>
       <box width="100%" flexShrink={0}>
-        <pluginRuntime.Slot name="home_footer" mode="single_winner" />
+        <Slot path="home.footer" />
       </box>
-    </HomeSessionDestinationProvider>
+      <Show when={forms()[0]?.id} keyed>
+        {(_) => {
+          const form = forms()[0]
+          return form ? (
+            <box position="absolute" zIndex={2000} left={0} right={0} bottom={1} paddingLeft={2} paddingRight={2}>
+              <box width="100%">
+                <FormPrompt form={form} />
+              </box>
+            </box>
+          ) : null
+        }}
+      </Show>
+    </>
   )
 }

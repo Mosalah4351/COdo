@@ -1,147 +1,138 @@
-export * as SessionRunnerModel from "./model"
+export * as SessionRunnerModel from "./model.js"
 
-import { type Model } from "@codo-ai/llm"
-import * as AnthropicMessages from "@codo-ai/llm/protocols/anthropic-messages"
-import * as OpenAICompatibleChat from "@codo-ai/llm/protocols/openai-compatible-chat"
-import * as OpenAIResponses from "@codo-ai/llm/protocols/openai-responses"
-import { Auth, type AnyRoute } from "@codo-ai/llm/route"
-import { Context, Effect, Layer, Option, Schema } from "effect"
-import { produce } from "immer"
-import { Catalog } from "../../catalog"
-import { ModelV2 } from "../../model"
-import { ModelRequest } from "../../model-request"
-import { PluginBoot } from "../../plugin/boot"
-import { ProviderV2 } from "../../provider"
-import { SessionSchema } from "../schema"
+import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { LanguageModel } from "@opencode/ai/effect"
+import { Model } from "@opencode/schema/model"
+import { Provider } from "@opencode/schema/provider"
+import { Context, Effect, Layer, Schema } from "effect"
+import type { SessionRequestKind } from "@opencode/plugin/effect/session"
+import { Agent } from "../../agent.js"
+import { ModelResolver } from "../../model-resolver.js"
+import { PluginHooks } from "../../plugin/hooks.js"
+import { SessionSchema } from "../schema.js"
 
-export class ModelNotSelectedError extends Schema.TaggedErrorClass<ModelNotSelectedError>()(
+export class ModelNotSelectedError extends Schema.TaggedError<ModelNotSelectedError>()(
   "SessionRunnerModel.ModelNotSelectedError",
-  {
-    sessionID: SessionSchema.ID,
-  },
-) {}
+  { sessionID: SessionSchema.ID },
+) {
+  override get message() {
+    return `No model is available for session ${this.sessionID}`
+  }
+}
 
-export class UnsupportedApiError extends Schema.TaggedErrorClass<UnsupportedApiError>()(
-  "SessionRunnerModel.UnsupportedApiError",
-  {
-    providerID: ProviderV2.ID,
-    modelID: ModelV2.ID,
-    api: Schema.String,
-  },
-) {}
-
-export type Error =
-  | Catalog.ProviderNotFoundError
-  | Catalog.ModelNotFoundError
-  | ModelNotSelectedError
-  | UnsupportedApiError
+export class ModelUnavailableError extends Schema.TaggedError<ModelUnavailableError>()(
+  "SessionRunnerModel.ModelUnavailableError",
+  { providerID: Provider.ID, modelID: Model.ID },
+) {
+  override get message() {
+    if (this.providerID === "azure-cognitive-services")
+      return `Model unavailable: ${this.providerID}/${this.modelID}. This provider has been deprecated; use azure/${this.modelID} instead.`
+    if (this.providerID === "google-vertex-anthropic")
+      return `Model unavailable: ${this.providerID}/${this.modelID}. This provider has been deprecated; use google-vertex/${this.modelID} instead.`
+    return `Model unavailable: ${this.providerID}/${this.modelID}`
+  }
+}
+export type Error = ModelNotSelectedError | ModelUnavailableError | ModelResolver.Error
+export type Resolved = ModelResolver.Resolved
 
 export interface Interface {
-  readonly resolve: (session: SessionSchema.Info) => Effect.Effect<Model, Error>
+  readonly select: (
+    session: SessionSchema.Info,
+    available: () => Effect.Effect<ReadonlyArray<Model.Info>>,
+  ) => Effect.Effect<
+    { readonly info: Model.Info; readonly variant: Model.VariantID | undefined },
+    ModelNotSelectedError | ModelUnavailableError
+  >
+  /** Availability is sampled lazily for each explicitly selected model resolution. */
+  readonly resolve: (
+    session: SessionSchema.Info,
+    available: () => Effect.Effect<ReadonlyArray<Model.Info>>,
+    request: { readonly kind: SessionRequestKind; readonly agent: Agent.ID },
+  ) => Effect.Effect<Resolved, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@codo/v2/SessionRunnerModel") {}
+export class Service extends Context.Service<Service, Interface>()("@opencode/SessionRunnerModel") {}
 
-/** Test or embedding seam for supplying a model resolver directly. */
-export const layerWith = (resolve: Interface["resolve"]) => Layer.succeed(Service, Service.of({ resolve }))
+/** Builds a Resolved whose catalog identity mirrors the route model. Test or embedding seam. */
+export const resolved = (
+  model: LanguageModel,
+  options: {
+    readonly capabilities: Model.Capabilities
+    readonly variant?: Model.VariantID
+    readonly cost: Model.Info["cost"]
+    readonly limit: Model.Info["limit"]
+    readonly compaction?: Provider.Compaction
+    readonly transport?: Provider.Transport
+  },
+): Resolved => ({
+  model,
+  ref: Model.Ref.make({
+    id: Model.ID.make(model.id),
+    providerID: Provider.ID.make(model.provider),
+    ...(options.variant === undefined ? {} : { variant: options.variant }),
+  }),
+  capabilities: options.capabilities,
+  cost: options.cost,
+  limit: options.limit,
+  compaction: options.compaction,
+  transport: options.transport,
+})
 
-const apiKey = (model: ModelV2.Info, provider?: ProviderV2.Info) => {
-  const value = model.request.body.apiKey ?? model.api.settings?.apiKey
-  if (typeof value === "string") return Auth.value(value)
-  return provider?.enabled !== false && provider?.enabled.via === "env" ? Auth.config(provider.enabled.name) : undefined
-}
-
-const withDefaults = (model: ModelV2.Info, route: AnyRoute) => {
-  const options = model.request.options ?? {}
-  const namespace = model.api.type === "aisdk" ? ModelRequest.namespace(model.api.package) : undefined
-  const body = model.request.body
-  const httpBody = Object.hasOwn(body, "apiKey")
-    ? Object.fromEntries(Object.entries(body).filter(([key]) => key !== "apiKey"))
-    : body
-  return route.with({
-    provider: model.providerID,
-    endpoint: model.api.url === undefined ? undefined : { baseURL: model.api.url },
-    headers: model.request.headers,
-    generation: model.request.generation,
-    providerOptions: namespace && Object.keys(options).length > 0 ? { [namespace]: options } : undefined,
-    http: { body: httpBody },
-    limits: { context: model.limit.context, output: model.limit.output },
-  })
-}
-
-const withVariant = (model: ModelV2.Info, variantID: ModelV2.VariantID | undefined) => {
-  const id = variantID === "default" || variantID === undefined ? model.request.variant : variantID
-  const variant = model.variants.find((item) => item.id === id)
-  if (!variant) return model
-  return produce(model, (draft) => {
-    ModelRequest.assign(draft.request, variant)
-  })
-}
-
-const apiName = (model: ModelV2.Info) =>
-  model.api.type === "aisdk" ? `${model.api.type}:${model.api.package}` : model.api.type
-
-export const fromCatalogModel = (
-  model: ModelV2.Info,
-  provider?: ProviderV2.Info,
-): Effect.Effect<Model, UnsupportedApiError> => {
-  const key = apiKey(model, provider)
-  if (model.api.type === "aisdk" && model.api.package === "@ai-sdk/openai") {
-    return Effect.succeed(
-      withDefaults(model, OpenAIResponses.route)
-        .with({ auth: key === undefined ? Auth.none : Auth.bearer(key) })
-        .model({ id: model.api.id }),
-    )
-  }
-  if (model.api.type === "aisdk" && model.api.package === "@ai-sdk/anthropic") {
-    return Effect.succeed(
-      withDefaults(model, AnthropicMessages.route)
-        .with({ auth: key === undefined ? Auth.none : Auth.header("x-api-key", key) })
-        .model({ id: model.api.id }),
-    )
-  }
-  if (model.api.type === "aisdk" && model.api.package === "@ai-sdk/openai-compatible" && model.api.url) {
-    return Effect.succeed(
-      withDefaults(model, OpenAICompatibleChat.route)
-        .with({ auth: key === undefined ? Auth.none : Auth.bearer(key) })
-        .model({ id: model.api.id }),
-    )
-  }
-  return Effect.fail(
-    new UnsupportedApiError({
-      providerID: model.providerID,
-      modelID: model.id,
-      api: apiName(model),
-    }),
-  )
-}
-
-export const resolve = (session: SessionSchema.Info, model: ModelV2.Info, provider?: ProviderV2.Info) =>
-  fromCatalogModel(withVariant(model, session.model?.variant), provider)
-
-export const supported = (model: ModelV2.Info) =>
-  model.api.type === "aisdk" &&
-  (model.api.package === "@ai-sdk/openai" ||
-    model.api.package === "@ai-sdk/anthropic" ||
-    (model.api.package === "@ai-sdk/openai-compatible" && model.api.url !== undefined))
-
-/** Resolves models from the catalog belonging to the current Location runtime. */
-export const locationLayer = Layer.effect(
+const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
-    const catalog = yield* Catalog.Service
-    const boot = yield* PluginBoot.Service
+    const resolver = yield* ModelResolver.Service
+    const agents = yield* Agent.Service
+    const hooks = yield* PluginHooks.Service
+    // Location plugins populate and filter the catalog asynchronously during layer startup.
+    const select = Effect.fn("SessionRunnerModel.select")(function* (
+      session: SessionSchema.Info,
+      available: () => Effect.Effect<ReadonlyArray<Model.Info>>,
+    ) {
+      const find = (ref: Model.Ref) =>
+        available().pipe(
+          Effect.map((models) => models.find((model) => model.providerID === ref.providerID && model.id === ref.id)),
+        )
+      if (session.model) {
+        const info = yield* find(session.model)
+        if (info) return { info, variant: session.model.variant }
+        return yield* new ModelUnavailableError({ providerID: session.model.providerID, modelID: session.model.id })
+      }
+      const agent = (yield* agents.select(session.agent)).info?.model
+      const preferred = agent && (yield* find(agent))
+      if (preferred) return { info: preferred, variant: agent.variant }
+      const info = yield* resolver.fallback()
+      if (info) return { info, variant: undefined }
+      return yield* new ModelNotSelectedError({ sessionID: session.id })
+    })
     return Service.of({
-      resolve: Effect.fn("SessionRunnerModel.resolve")(function* (session) {
-        // Location plugins populate and filter the catalog asynchronously during layer startup.
-        yield* boot.wait()
-        const selected = session.model
-          ? yield* catalog.model.get(session.model.providerID, session.model.id)
-          : (Option.getOrUndefined((yield* catalog.model.default()).pipe(Option.filter(supported))) ??
-            (yield* catalog.model.available()).find(supported))
-        if (!selected) return yield* new ModelNotSelectedError({ sessionID: session.id })
-        return yield* resolve(session, selected, yield* catalog.provider.get(selected.providerID))
+      select,
+      resolve: Effect.fn("SessionRunnerModel.resolve")(function* (session, available, request) {
+        const selected = yield* select(session, available)
+        const ref = Model.Ref.make({
+          providerID: selected.info.providerID,
+          id: selected.info.id,
+          ...(selected.variant === undefined ? {} : { variant: selected.variant }),
+        })
+        const model = (yield* hooks.trigger("session", "experimental.model.resolve", {
+          sessionID: session.id,
+          agent: request.agent,
+          kind: request.kind,
+          model: ref,
+        })).model
+        if (model.providerID === ref.providerID && model.id === ref.id && model.variant === ref.variant)
+          return yield* resolver.resolveModel(selected.info, selected.variant)
+        // Same provider only: the model may be hidden from the picker, and its credentials and hooks stay the selection's.
+        const resolved = model.providerID === ref.providerID ? yield* resolver.resolve(model) : undefined
+        if (resolved) return resolved
+        return yield* new ModelUnavailableError({ providerID: model.providerID, modelID: model.id })
       }),
     })
   }),
 )
+
+export const node = makeLocationNode({
+  service: Service,
+  layer,
+  deps: [ModelResolver.node, Agent.node, PluginHooks.node],
+})

@@ -1,97 +1,106 @@
 <div align="center">
 
-<img src="assets/codo-agent-logo.png" width="128" alt="COdo agent logo"/>
+<img src="assets/codo-agent-logo.png" width="96" alt="COdo logo"/>
 
-# \>_ COdo
+# COdo
 
-**One agent. The entire job.**
+### Give it a spec. Get tested, security-reviewed code.
 
-Covers the full SDLC from your terminal — spec, plan, build, test, secure,
-ship — then writes the docs, the deck, even the research paper after.
+A terminal AI coding agent that plans from your spec, builds with parallel agents, and security-tests every change before you commit.
 
-**Plan it. Build it. Secure it. Ship it.**
+[![npm](https://img.shields.io/npm/v/codo-ai?color=7c3aed)](https://www.npmjs.com/package/codo-ai)
+[![downloads](https://img.shields.io/npm/dw/codo-ai?color=22c55e)](https://www.npmjs.com/package/codo-ai)
+[![stars](https://img.shields.io/github/stars/Mosalah4351/COdo?style=flat&color=eab308)](https://github.com/Mosalah4351/COdo/stargazers)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![Platforms](https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-blue)
 
-[Website](https://codo-ai.vercel.app/) · [Documentation](https://codo-ai.vercel.app/docs) · [Report an issue](https://github.com/Mosalah4351/COdo/issues)
+```bash
+npx codo-ai
+```
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue)](#)
-[![npm](https://img.shields.io/npm/v/codo-ai)](https://www.npmjs.com/package/codo-ai)
+<img src="docs/demo.gif" alt="COdo terminal walkthrough: Compose agent, command palette, workflow select, questions, Sensei advice, sub-agents, judge" width="780"/>
 
-![COdo TUI — main screen showing the pixel logo, input prompt, and keyboard shortcuts](assets/screenshot-main.png)
+<sub>Scripted walkthrough of the real COdo interface with a mock model (labels and numbers are illustrative).</sub>
+
+[Website](https://codo-ai.vercel.app/) · [Docs](https://codo-ai.vercel.app/docs) · [Issues](https://github.com/Mosalah4351/COdo/issues)
 
 </div>
-
-- --
 
 ## Install in 10 seconds
 
 ```bash
+npx codo-ai                      # try it, no install
+# or
 npm install -g codo-ai
-cd my-project
-codo
+cd your-project && codo
 ```
 
-Works on **macOS, Linux, Windows**. Any API key — Anthropic, OpenAI, Google,
-NVIDIA free tier, or your Copilot / ChatGPT subscription. Free to try.
+Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node 18+ or Bun.
 
-- --
+## Why COdo
 
-## The pitch
+Most AI coding tools are a chat box. COdo is a working loop: plan, build, secure, ship.
 
-Most AI coding tools are a chat box with opinions. COdo is a **whole working
-loop** that runs from your terminal:
-
-| You want to… | COdo does it |
+| Feature | What it does |
 |---|---|
-| **Plan** | Workflow engines that lay out your whole project — GSD, spec-first, or vibemode (`/workflow`), with state that survives context resets |
-| **Build** | `/compose` splits big tasks into a team of specialist agents and runs them **in parallel** — planner, builder, security engineer, test engineer, all at once |
-| **Secure** | Sec-Test: 6 security personas that threat-model your design *before code exists*, audit every diff, and hand you working fixes with proof — not 400 lint warnings |
-| **Ship** | `/goal` gates the stop conditions (no self-approval), and the built-in skills write your Word docs, Excel models, slide decks, PDFs, research papers, even MP4 videos |
-| **Pull data** | `/scraper` gets you what you need, and it *asks permission first* — robots.txt, ToS, crawl delays, all enforced |
+| **Spec-driven planning** | Pick a workflow (`/workflow`): GSD, spec-first, or vibemode. Plan and progress live in state files, so a context reset never costs you work. |
+| **Parallel agents** | `/compose` splits a big task into a DAG and runs planner, builder, security engineer and test engineer in parallel waves. |
+| **Sec-Test** | Six security personas threat-model your design before code exists, audit every diff, and hand back findings with ID, severity, evidence and a working fix. |
+| **Goals with a judge** | `/smart-judge "coverage > 80%, zero HIGH CVEs"`. A separate judge decides if it is met. The builder never grades its own work. |
+| **Sensei** | A senior advisor agent the orchestrator can ask before it commits to a plan. |
+| **Beyond code** | 40+ built-in skills: deep research, docx, xlsx, pptx, pdf, even MP4 video. `/scraper` asks permission first and respects robots.txt. |
+| **Any model** | 75+ providers, free to start. Bring your own key or subscription. |
 
-One terminal. No browser tabs. No extra apps. No "oops I shipped a vulnerability."
+## What a session looks like (example output)
 
-- --
+*Illustrative example of the flow, not a recorded run.*
 
-## What you get
-- **Security before code exists.** Threat modeling in the planning phase. Real-time SAST on every diff. Scope-gated live probing. Every finding comes with an ID, severity, evidence, and a working fix.
-- **Parallel everything.** Complex features become DAGs. Specialist agents execute in waves while you watch.
-- **Goals, not tasks.** Declare the outcome (`>80% coverage, zero HIGH CVEs`). An independent judge model verifies it. The builder never grades its own homework.
-- **75+ providers, free to start.** Plug in any provider API key — or your **[OpenCode Zen](https://opencode.ai/zen)** API key to enjoy the free tier (Zen models are tested and benchmarked for coding agents, and Zen works with any agent). Your existing Copilot or ChatGPT subscription works too.
-- **40+ built-in skills.** 24 security skills (`threat-model`, `code-audit`, `secrets-scan`, `fuzz`, `mutation-test`, `sbom`…) + 17 business skills: `deep-research`, `super-research`, `arxiv`, `frontend-design`, `design-blueprint`, `product-design`, `data-analytics`, `xlsx` / `docx` / `pptx` / `pdf`, `html-to-video-pipeline`, `sales`, and more. Type `/skills` to see them all.
-- **Crash-proof sessions.** Your plan and progress live in durable state files. Context resets happen; you don't lose work.
-- **Everywhere you work.** Native themeable TUI (35+ themes) · Desktop app · VS Code extension · LSP auto-loading · parallel sessions · shareable session links.
+```text
+$ codo
+> /workflow gsd
+> Build the API described in SPEC.md
+  planner   -> phases + acceptance checks
+  /compose  -> builder, test-engineer, sec-test run in parallel
+  sec-test  -> 2 findings (1 HIGH), patches attached
+> /smart-judge "all tests pass, no HIGH findings"
+  judge     -> judge met
+```
 
-- --
+Press `tab` to switch agents, `ctrl+p` for the command palette (or click the `menu` chip, top right), `/skills` to see all skills.
 
-## Best practices
+## COdo vs. the rest
 
-1. **Match the workflow to the scale.** Quick fix → `vibemode`. Something real → `gsd` plans it into phases.
-2. **Plan before build.** The plan anchors everything — agent gets confused, state stays true.
-3. **Let Sec-Test gate your commits.** Audit the diff before you commit. Every time. That's the whole point.
-4. **Compose the parallel stuff.** Big feature = one `/compose`. Security runs in wave one, not after the merge.
-5. **Declare outcomes with `/goal`.** You say what "done" means. The judge decides when it's done.
-6. **One concern, one session.** Run parallel agents; don't make one agent do everything.
+| | COdo | Typical AI CLI |
+|---|---|---|
+| Starts from a spec and a plan | Yes | Usually a prompt |
+| Security review of every diff | Built in (Sec-Test) | Plugin or none |
+| Independent judge for "done" | `/smart-judge` | Self-reported |
+| Parallel specialist agents | `/compose` | Single agent |
+| Docs, decks, spreadsheets | Built-in skills | No |
+| Providers | 75+ | Varies |
 
-- --
+## Also included
 
-## Under the hood
+Themeable TUI (35+ themes), desktop app, VS Code extension, LSP auto-loading, MCP support, parallel sessions, shareable session links.
 
-- **Install:** `npm install -g codo-ai` (or one-time: `npx codo-ai`). Requires Node 18+ or Bun.
-- **Models:** any provider API key — or your [OpenCode Zen](https://opencode.ai/zen) API key to enjoy the free tier (Zen works with any agent). Log in with GitHub / OpenAI for your existing subscription (`/connect`).
-- **Docs:** everything — personas, skills, workflows, permission modes — lives at [codo-ai.vercel.app](https://codo-ai.vercel.app/).
-- **Built in the open:** COdo is an independent project — core engine and TUI portions derived from [OpenCode](https://github.com/anomalyco/opencode) (MIT). See [NOTICES.md](NOTICES.md) for attribution details.
+## Honest notes
 
-**PRs welcome** — `main` branch, conventional commits.
+- COdo is a young project. Expect rough edges, and please open an issue when you hit one.
+- Sec-Test is an AI review that catches issues early. It does not replace a human security audit.
+- You bring the model: COdo needs a provider key, a subscription, or a free tier.
 
-Found a security issue? Please don't open a public issue — email `mosalah4351@gmail.com` with a proof-of-concept.
+## Contributing
 
-- --
+PRs welcome on `main`, conventional commits. Good first issues are labeled. Found a vulnerability? Email `mosalah4351@gmail.com` with a proof of concept instead of opening a public issue.
+
+## Credits
+
+COdo started from [OpenCode](https://github.com/anomalyco/opencode) (MIT) and has grown into its own project. Some core engine components are still derived from OpenCode; see [NOTICES.md](NOTICES.md) for the license and attribution.
 
 <div align="center">
 
-**Build fast. Ship safe. Prove it.**
+**If COdo saves you time, a star helps other developers find it.**
 
-`npm install -g codo-ai`
+[Star on GitHub](https://github.com/Mosalah4351/COdo) · [Report an issue](https://github.com/Mosalah4351/COdo/issues) · [npm](https://www.npmjs.com/package/codo-ai)
 
 </div>

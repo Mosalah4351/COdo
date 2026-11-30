@@ -1,5 +1,11 @@
 import type { HexColor, OklchColor } from "./types"
 
+export interface RgbColor {
+  r: number
+  g: number
+  b: number
+}
+
 function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v))
 }
@@ -8,8 +14,9 @@ function hue(v: number) {
   return ((v % 360) + 360) % 360
 }
 
-export function hexToRgb(hex: HexColor): { r: number; g: number; b: number } {
+export function hexToRgb(hex: HexColor): RgbColor {
   const h = hex.replace("#", "")
+
   const full =
     h.length === 3 || h.length === 4
       ? h
@@ -17,9 +24,11 @@ export function hexToRgb(hex: HexColor): { r: number; g: number; b: number } {
           .map((c) => c + c)
           .join("")
       : h
+
   const rgb = full.length === 8 ? full.slice(0, 6) : full
 
   const num = parseInt(rgb, 16)
+
   return {
     r: ((num >> 16) & 255) / 255,
     g: ((num >> 8) & 255) / 255,
@@ -31,18 +40,22 @@ export function rgbToHex(r: number, g: number, b: number): HexColor {
   const toHex = (v: number) => {
     const clamped = clamp(v, 0, 1)
     const int = Math.round(clamped * 255)
+
     return int.toString(16).padStart(2, "0")
   }
+
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`
 }
 
 function linearToSrgb(c: number): number {
   if (c <= 0.0031308) return c * 12.92
+
   return 1.055 * Math.pow(c, 1 / 2.4) - 0.055
 }
 
 function srgbToLinear(c: number): number {
   if (c <= 0.04045) return c / 12.92
+
   return Math.pow((c + 0.055) / 1.055, 2.4)
 }
 
@@ -65,12 +78,13 @@ export function rgbToOklch(r: number, g: number, b: number): OklchColor {
 
   const C = Math.sqrt(a * a + bOk * bOk)
   let H = Math.atan2(bOk, a) * (180 / Math.PI)
+
   if (H < 0) H += 360
 
   return { l: L, c: C, h: H }
 }
 
-export function oklchToRgb(oklch: OklchColor): { r: number; g: number; b: number } {
+export function oklchToRgb(oklch: OklchColor): RgbColor {
   const { l: L, c: C, h: H } = oklch
 
   const a = C * Math.cos((H * Math.PI) / 180)
@@ -97,7 +111,12 @@ export function oklchToRgb(oklch: OklchColor): { r: number; g: number; b: number
 
 export function hexToOklch(hex: HexColor): OklchColor {
   const { r, g, b } = hexToRgb(hex)
+
   return rgbToOklch(r, g, b)
+}
+
+function inSrgbGamut(rgb: RgbColor) {
+  return rgb.r >= 0 && rgb.r <= 1 && rgb.g >= 0 && rgb.g <= 1 && rgb.b >= 0 && rgb.b <= 1
 }
 
 export function fitOklch(oklch: OklchColor): OklchColor {
@@ -107,27 +126,100 @@ export function fitOklch(oklch: OklchColor): OklchColor {
     h: hue(oklch.h),
   }
 
-  const rgb = oklchToRgb(base)
-  if (rgb.r >= 0 && rgb.r <= 1 && rgb.g >= 0 && rgb.g <= 1 && rgb.b >= 0 && rgb.b <= 1) {
-    return base
-  }
+  if (inSrgbGamut(oklchToRgb(base))) return base
 
   let c = base.c
+
   for (let i = 0; i < 24; i++) {
     c *= 0.9
     const next = { ...base, c }
-    const out = oklchToRgb(next)
-    if (out.r >= 0 && out.r <= 1 && out.g >= 0 && out.g <= 1 && out.b >= 0 && out.b <= 1) {
-      return next
-    }
+
+    if (inSrgbGamut(oklchToRgb(next))) return next
   }
 
   return { ...base, c: 0 }
 }
 
+export function fitOklchExact(oklch: OklchColor): OklchColor {
+  const base = {
+    l: clamp(oklch.l, 0, 1),
+    c: Math.max(0, oklch.c),
+    h: hue(oklch.h),
+  }
+
+  if (inSrgbGamut(oklchToRgb(base))) return base
+
+  let lo = 0
+  let hi = base.c
+
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2
+
+    if (inSrgbGamut(oklchToRgb({ ...base, c: mid }))) {
+      lo = mid
+
+      continue
+    }
+
+    hi = mid
+  }
+
+  return { ...base, c: lo }
+}
+
 export function oklchToHex(oklch: OklchColor): HexColor {
   const { r, g, b } = oklchToRgb(fitOklch(oklch))
+
   return rgbToHex(r, g, b)
+}
+
+export function oklchToHexExact(oklch: OklchColor): HexColor {
+  const { r, g, b } = oklchToRgb(fitOklchExact(oklch))
+
+  return rgbToHex(r, g, b)
+}
+
+export function hueDistance(a: number, b: number) {
+  const diff = Math.abs(hue(a) - hue(b))
+
+  return diff > 180 ? 360 - diff : diff
+}
+
+export function ensureContrast(
+  color: HexColor,
+  background: HexColor,
+  minContrast: number,
+  direction: "lighter" | "darker" | "auto" = "auto",
+): HexColor {
+  if (contrastRatio(color, background) >= minContrast) return color
+
+  const base = hexToOklch(color)
+  const bgL = hexToOklch(background).l
+  const goLighter = direction === "lighter" ? true : direction === "darker" ? false : bgL < 0.55
+
+  const extreme = oklchToHexExact({ l: goLighter ? 1 : 0, c: 0, h: base.h })
+
+  if (contrastRatio(extreme, background) < minContrast) return extreme
+
+  let lo = goLighter ? base.l : 0
+  let hi = goLighter ? 1 : base.l
+
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2
+    const passes = contrastRatio(oklchToHexExact({ l: mid, c: base.c, h: base.h }), background) >= minContrast
+
+    if (goLighter) {
+      hi = passes ? mid : hi
+      lo = passes ? lo : mid
+
+      continue
+    }
+
+    lo = passes ? mid : lo
+    hi = passes ? hi : mid
+  }
+
+  return oklchToHexExact({ l: goLighter ? hi : lo, c: base.c, h: base.h })
 }
 
 export function generateScale(seed: HexColor, isDark: boolean): HexColor[] {
@@ -171,26 +263,31 @@ export function generateScale(seed: HexColor, isDark: boolean): HexColor[] {
 export function generateNeutralScale(seed: HexColor, isDark: boolean, ink?: HexColor): HexColor[] {
   if (ink) {
     const base = hexToOklch(seed)
+
     const lift = (tone: number) =>
       oklchToHex({
         l: base.l + (1 - base.l) * tone,
         c: base.c * Math.max(0, 1 - tone),
         h: base.h,
       })
+
     const sink = (tone: number) =>
       oklchToHex({
         l: base.l * (1 - tone),
         c: base.c * Math.max(0, 1 - tone * (isDark ? 0.12 : 0.3)),
         h: base.h,
       })
+
     const bg = isDark
       ? sink(clamp(0.19 + Math.max(0, base.l - 0.12) * 0.33 + base.c * 1.95, 0.17, 0.27))
       : base.l < 0.82
         ? lift(0.86)
         : lift(clamp(0.1 + base.c * 3.2 + Math.max(0, 0.95 - base.l) * 0.35, 0.1, 0.28))
+
     const steps = isDark
       ? [0, 0.018, 0.039, 0.064, 0.097, 0.143, 0.212, 0.31, 0.46, 0.649, 0.845, 0.984]
       : [0, 0.022, 0.042, 0.068, 0.102, 0.146, 0.208, 0.296, 0.432, 0.61, 0.81, 0.965]
+
     return steps.map((step) => mixColors(bg, ink, step))
   }
 
@@ -215,24 +312,6 @@ export function generateNeutralScale(seed: HexColor, isDark: boolean, ink?: HexC
   return scale
 }
 
-export function generateAlphaScale(scale: HexColor[], isDark: boolean): HexColor[] {
-  const alphas = isDark
-    ? [0.02, 0.04, 0.08, 0.12, 0.16, 0.2, 0.26, 0.36, 0.44, 0.52, 0.76, 0.96]
-    : [0.01, 0.03, 0.06, 0.09, 0.12, 0.15, 0.2, 0.28, 0.48, 0.56, 0.64, 0.88]
-
-  return scale.map((hex, i) => {
-    const { r, g, b } = hexToRgb(hex)
-    const a = alphas[i]
-
-    const bg = isDark ? 0 : 1
-    const blendedR = r * a + bg * (1 - a)
-    const blendedG = g * a + bg * (1 - a)
-    const blendedB = b * a + bg * (1 - a)
-
-    return rgbToHex(blendedR, blendedG, blendedB)
-  })
-}
-
 export function mixColors(color1: HexColor, color2: HexColor, amount: number): HexColor {
   const c1 = hexToOklch(color1)
   const c2 = hexToOklch(color2)
@@ -247,6 +326,7 @@ export function mixColors(color1: HexColor, color2: HexColor, amount: number): H
 
 export function shift(color: HexColor, value: { l?: number; c?: number; h?: number }): HexColor {
   const base = hexToOklch(color)
+
   return oklchToHex({
     l: base.l + (value.l ?? 0),
     c: base.c * (value.c ?? 1),
@@ -256,20 +336,25 @@ export function shift(color: HexColor, value: { l?: number; c?: number; h?: numb
 
 export function contrastRatio(foreground: HexColor, background: HexColor) {
   const linear = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+
   const luminance = (hex: HexColor) => {
     const { r, g, b } = hexToRgb(hex)
-    return 0.2126 * linear(r) + 0.587 * linear(g) + 0.0722 * linear(b)
+
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
   }
+
   const fg = luminance(foreground)
   const bg = luminance(background)
   const lighter = Math.max(fg, bg)
   const darker = Math.min(fg, bg)
+
   return (lighter + 0.05) / (darker + 0.05)
 }
 
 export function blend(color: HexColor, background: HexColor, alpha: number): HexColor {
   const fg = hexToRgb(color)
   const bg = hexToRgb(background)
+
   return rgbToHex(
     fg.r * alpha + bg.r * (1 - alpha),
     fg.g * alpha + bg.g * (1 - alpha),
@@ -277,23 +362,8 @@ export function blend(color: HexColor, background: HexColor, alpha: number): Hex
   )
 }
 
-export function lighten(color: HexColor, amount: number): HexColor {
-  const oklch = hexToOklch(color)
-  return oklchToHex({
-    ...oklch,
-    l: clamp(oklch.l + amount, 0, 1),
-  })
-}
-
-export function darken(color: HexColor, amount: number): HexColor {
-  const oklch = hexToOklch(color)
-  return oklchToHex({
-    ...oklch,
-    l: clamp(oklch.l - amount, 0, 1),
-  })
-}
-
 export function withAlpha(color: HexColor, alpha: number): string {
   const { r, g, b } = hexToRgb(color)
+
   return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`
 }

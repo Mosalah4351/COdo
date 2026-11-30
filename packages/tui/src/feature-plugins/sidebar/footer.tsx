@@ -1,99 +1,138 @@
-import type { TuiPlugin, TuiPluginApi } from "@codo-ai/plugin/tui"
-import type { BuiltinTuiPlugin } from "../builtins"
+import { useLegacyTheme } from "../../context/theme-compat"
+import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, Show } from "solid-js"
-import { abbreviateHome } from "../../runtime"
-import { useTuiPaths } from "../../context/runtime"
-import { RtlText } from "../../component/rtl-text"
+import { useTerminalDimensions } from "@opentui/solid"
+import { FilePath } from "../../ui/file-path"
+import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
+import { usePromptMove } from "../../component/prompt/move"
+import { hasConnectedProvider } from "../../util/connected-provider"
 
-const id = "internal:sidebar-footer"
+const upstreamPromos: boolean = false
 
-function View(props: { api: TuiPluginApi; sessionID: string }) {
-  const paths = useTuiPaths()
-  const theme = () => props.api.theme.current
-  const has = createMemo(() =>
-    props.api.state.provider.some(
-      (item) => item.id !== "COdo" || Object.values(item.models).some((model) => model.cost?.input !== 0),
-    ),
-  )
-  const done = createMemo(() => props.api.kv.get("dismissed_getting_started", false))
-  const show = createMemo(() => !has() && !done())
-  const path = createMemo(() => {
-    const session = props.api.state.session.get(props.sessionID)
-    const dir = session?.directory || props.api.state.path.directory || paths.cwd
-    const out = abbreviateHome(dir, paths.home)
-    const branch = session?.directory === props.api.state.path.directory ? props.api.state.vcs?.branch : undefined
-    const text = branch ? out + ":" + branch : out
-    const list = text.split("/")
-    return {
-      parent: list.slice(0, -1).join("/"),
-      name: list.at(-1) ?? "",
-    }
+export function SidebarOnboarding(props: { context: Plugin.Context; sessionID: string }) {
+  const dimensions = useTerminalDimensions()
+  const [onboarding, updateOnboarding] = props.context.storage.store("getting-started", {
+    initial: { dismissed: false },
+  })
+  const session = createMemo(() => props.context.data.session.get(props.sessionID))
+  const showOnboarding = createMemo(() => {
+    // COdo: no upstream onboarding promo.
+    if (!upstreamPromos) return false
+    if (dimensions().height < 22) return false
+    const location = session()?.location ?? props.context.location
+    const integrations = props.context.data.location.integration.list(location)
+    const providers = props.context.data.location.provider.list(location)
+    const models = props.context.data.location.model.list(location)
+    if (!integrations || !providers || !models) return false
+    return !onboarding.dismissed && !hasConnectedProvider({ integrations, providers, models })
   })
 
   return (
-    <box gap={1}>
-      <Show when={show()}>
-        <box
-          backgroundColor={theme().backgroundElement}
-          paddingTop={1}
-          paddingBottom={1}
-          paddingLeft={2}
-          paddingRight={2}
-          flexDirection="row"
-          gap={1}
-        >
-          <RtlText flexShrink={0} fg={theme().text}>
-            ⬖
-          </RtlText>
-          <box flexGrow={1} gap={1}>
-            <box flexDirection="row" justifyContent="space-between">
-              <RtlText fg={theme().text}>
-                <b>Getting started</b>
-              </RtlText>
-              <RtlText fg={theme().textMuted} onMouseDown={() => props.api.kv.set("dismissed_getting_started", true)}>
-                ✕
-              </RtlText>
-            </box>
-            <RtlText fg={theme().textMuted}>COdo includes free models so you can start immediately.</RtlText>
-            <RtlText fg={theme().textMuted}>
-              Connect from 75+ providers to use other models, including Claude, GPT, Gemini etc
-            </RtlText>
-            <box flexDirection="row" gap={1} justifyContent="space-between">
-              <RtlText fg={theme().text}>Connect provider</RtlText>
-              <RtlText fg={theme().textMuted}>/connect</RtlText>
-            </box>
+    <Show when={showOnboarding()}>
+      <box
+        id="sidebar.footer.getting-started"
+        backgroundColor={props.context.theme.background.raised.high}
+        paddingTop={1}
+        paddingBottom={1}
+        paddingLeft={2}
+        paddingRight={2}
+        flexDirection="row"
+        gap={1}
+      >
+        <text flexShrink={0} fg={props.context.theme.text.base}>
+          ⬖
+        </text>
+        <box flexGrow={1} gap={1}>
+          <box flexDirection="row" justifyContent="space-between">
+            <text fg={props.context.theme.text.base}>
+              <b>Getting started</b>
+            </text>
+            <text
+              id="sidebar.footer.getting-started.dismiss"
+              fg={props.context.theme.text.muted}
+              onMouseUp={() => {
+                void updateOnboarding((draft) => {
+                  draft.dismissed = true
+                }).catch((error) => console.error("Failed to dismiss sidebar onboarding", error))
+              }}
+            >
+              ✕
+            </text>
+          </box>
+          <text fg={props.context.theme.text.muted}>OpenCode includes free models so you can start immediately.</text>
+          <text fg={props.context.theme.text.muted}>
+            Connect from 75+ providers to use other models, including Claude, GPT, Gemini etc
+          </text>
+          <box
+            id="sidebar.footer.getting-started.connect"
+            flexDirection="row"
+            gap={1}
+            justifyContent="space-between"
+            onMouseUp={() => props.context.keymap.dispatch("provider.connect")}
+          >
+            <text fg={props.context.theme.text.base}>Connect provider</text>
+            <text fg={props.context.theme.text.muted}>/connect</text>
           </box>
         </box>
+      </box>
+    </Show>
+  )
+}
+
+function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
+  const legacy = useLegacyTheme()
+  const session = createMemo(() => props.context.data.session.get(props.sessionID))
+  const move = usePromptMove({
+    projectID: () => session()?.projectID,
+    sessionID: () => props.sessionID,
+  })
+  const actions = useWorkingDirectoryActions({
+    directory: () => props.context.location?.directory,
+    onMove: () => void move.open(),
+  })
+  const directory = createMemo(() => {
+    if (!props.context.location) return undefined
+    const value = props.context.ui.format.path(props.context.location.directory)
+    const branch = props.context.data.location.vcs.info(props.context.location)?.branch.current
+    return branch ? `${value}:${branch}` : value
+  })
+  return (
+    <box gap={1}>
+      <SidebarOnboarding context={props.context} sessionID={props.sessionID} />
+      <Show when={directory()}>
+        {(value) => (
+          <box
+            id="sidebar.footer.location"
+            onMouseOver={actions.onMouseOver}
+            onMouseOut={actions.onMouseOut}
+            onMouseUp={actions.onMouseUp}
+          >
+            <FilePath
+              value={value()}
+              maxWidth={38}
+              fg={actions.hovered() ? props.context.theme.text.base : props.context.theme.text.muted}
+            />
+          </box>
+        )}
       </Show>
-      <RtlText>
-        <span style={{ fg: theme().textMuted }}>{path().parent}/</span>
-        <span style={{ fg: theme().text }}>{path().name}</span>
-      </RtlText>
-      <RtlText fg={theme().textMuted}>
-        <span style={{ fg: theme().success }}>•</span> <b>CO</b>
-        <span style={{ fg: theme().text }}>
-          <b>do</b>
-        </span>{" "}
-        <span>{props.api.app.version}</span>
-      </RtlText>
+      <box flexDirection="row" gap={1}>
+        <text fg={legacy.primary}>▌</text>
+        <text fg={props.context.theme.text.base}>COdo</text>
+        <text fg={legacy.primary}>▐</text>
+        <text fg={props.context.theme.text.muted}>local</text>
+      </box>
     </box>
   )
 }
 
-const tui: TuiPlugin = async (api) => {
-  api.slots.register({
-    order: 100,
-    slots: {
-      sidebar_footer(_ctx, props) {
-        return <View api={api} sessionID={props.session_id} />
-      },
-    },
-  })
-}
-
-const plugin: BuiltinTuiPlugin = {
-  id,
-  tui,
-}
-
-export default plugin
+export default Plugin.define({
+  id: "opencode.sidebar.footer",
+  setup(context) {
+    // Append keeps the path open to additive plugin claims; an external
+    // replace still takes the boundary over.
+    context.ui.slot({
+      append: "sidebar.footer",
+      render: (props) => <SidebarFooter context={context} sessionID={props.sessionID} />,
+    })
+  },
+})

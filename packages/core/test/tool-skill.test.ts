@@ -1,28 +1,73 @@
 import fs from "fs/promises"
 import path from "path"
-import { pathToFileURL } from "url"
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { FSUtil } from "@codo-ai/core/fs-util"
-import { PermissionV2 } from "@codo-ai/core/permission"
-import { PluginBoot } from "@codo-ai/core/plugin/boot"
-import { AbsolutePath } from "@codo-ai/core/schema"
-import { SessionV2 } from "@codo-ai/core/session"
-import { SkillV2 } from "@codo-ai/core/skill"
-import { SkillTool } from "@codo-ai/core/tool/skill"
-import { ToolRegistry } from "@codo-ai/core/tool/registry"
-import { tmpdir } from "./fixture/tmpdir"
+import { AppNodeBuilder } from "@opencode/core/effect/app-node-builder"
+import { LayerNode } from "@opencode/util/effect/layer-node"
+import { Permission } from "@opencode/core/permission"
+import { AbsolutePath } from "@opencode/core/schema"
+import { Session } from "@opencode/core/session"
+import { Skill } from "@opencode/core/skill"
+import { Config } from "@opencode/core/config"
+import { Bus } from "@opencode/core/bus"
+import { SkillTool } from "@opencode/core/tool/plugin/skill"
+import { Tool } from "@opencode/core/tool"
+import { tmpdirScoped } from "./fixture/tmpdir"
+import { Image } from "@opencode/core/image"
 import { it } from "./lib/effect"
-import { toolIdentity, executeTool, settleTool, toolDefinitions } from "./lib/tool"
+import { imagePassthrough } from "./lib/image"
+import { permissionLayer } from "./lib/permission"
+import { makeLocationNode } from "@opencode/util/effect/app-node"
+import { FSUtil } from "@opencode/util/fs-util"
+import { toolIdentity, executeTool, registerToolPlugin, toolDefinitions, toolNodeReplacements } from "./lib/tool"
+import { registerIntegrationPolicy, setOrganizationPolicy } from "./fixture/policy"
 
-const sessionID = SessionV2.ID.make("ses_skill_tool_test")
+const skillToolNode = makeLocationNode({
+  name: "test/skill-tool-plugin",
+  layer: Layer.effectDiscard(registerToolPlugin(SkillTool.Plugin)),
+  deps: [Tool.node, FSUtil.node, Skill.node, Permission.node],
+})
+
+const sessionID = Session.ID.make("ses_skill_tool_test")
 
 describe("SkillTool", () => {
-  it.live("lists available skills, authorizes the selected name, and loads model-facing content", () =>
-    Effect.acquireRelease(
-      Effect.promise(() => tmpdir()),
-      (tmp) => Effect.promise(() => tmp[Symbol.asyncDispose]()),
-    ).pipe(
+  it.effect("refuses a policy-blocked skill before authorization or content preparation", () =>
+    Effect.gen(function* () {
+      const skills = yield* Skill.Service
+      const tools = yield* Tool.Service
+      // This path does not exist; an attempted content scan would fail the test.
+      yield* skills.transform((editor) =>
+        editor.add(
+          Skill.Info.make({
+            id: Skill.ID.make("private"),
+            name: Skill.Name.make("Private"),
+            path: AbsolutePath.make("/unavailable/private/SKILL.md"),
+            content: "Private instructions",
+          }),
+        ),
+      )
+      yield* setOrganizationPolicy([{ action: "integration.use", resource: "skill:private", effect: "deny" }])
+      yield* registerIntegrationPolicy({ skill: skills })
+      expect(
+        yield* executeTool(tools, {
+          sessionID,
+          ...toolIdentity,
+          call: { type: "tool-call", id: "call-policy-denied-skill", name: "skill", input: { id: "private" } },
+        }),
+      ).toEqual({ status: "error", error: { type: "tool.execution", message: "Unable to load skill private" } })
+    }).pipe(
+      Effect.provide(
+        AppNodeBuilder.build(LayerNode.group([Tool.node, skillToolNode, Skill.node, Config.node, Bus.node]), [
+          Config.node.replace(Config.testLayer()),
+          Permission.node.replace(permissionLayer({ assert: () => Effect.die("Blocked skill reached authorization") })),
+          Image.node.replace(imagePassthrough),
+        ]),
+      ),
+    ),
+  )
+
+  it.live("lists available skills, authorizes the selected ID, and loads model-facing content", () =>
+    tmpdirScoped().pipe(
       Effect.flatMap((tmp) =>
         Effect.gen(function* () {
           const directory = path.join(tmp.path, "effect")
@@ -33,60 +78,47 @@ describe("SkillTool", () => {
             Promise.all([fs.writeFile(location, "unused"), fs.writeFile(reference, "reference")]),
           )
 
-          const info: SkillV2.Info = {
-            name: "effect",
+          const info: Skill.Info = {
+            id: Skill.ID.make("effect"),
+            name: Skill.Name.make("Effect"),
             description: "Use Effect",
-            location: AbsolutePath.make(location),
+            path: AbsolutePath.make(location),
             content: "# Effect\n\nGuidance",
           }
           let current = [info]
-          const assertions: PermissionV2.AssertInput[] = []
+          const assertions: Permission.AssertInput[] = []
           let deny = false
-          let bootWaited = false
-          const boot = Layer.succeed(
-            PluginBoot.Service,
-            PluginBoot.Service.of({
-              wait: () =>
-                Effect.sync(() => {
-                  bootWaited = true
-                }),
-            }),
-          )
-          const permission = Layer.succeed(
-            PermissionV2.Service,
-            PermissionV2.Service.of({
-              assert: (input) =>
-                Effect.sync(() => assertions.push(input)).pipe(
-                  Effect.andThen(deny ? Effect.fail(new PermissionV2.DeniedError({ rules: [] })) : Effect.void),
+          const permission = permissionLayer({
+            assert: (input) =>
+              Effect.sync(() => assertions.push(input)).pipe(
+                Effect.andThen(
+                  deny
+                    ? Effect.fail(
+                        new Permission.BlockedError({
+                          rules: [],
+                          permission: input.action,
+                          resources: input.resources,
+                        }),
+                      )
+                    : Effect.void,
                 ),
-              ask: () => Effect.die("unused"),
-              reply: () => Effect.die("unused"),
-              get: () => Effect.die("unused"),
-              forSession: () => Effect.die("unused"),
-              list: () => Effect.die("unused"),
-            }),
-          )
-          const skills = Layer.succeed(
-            SkillV2.Service,
-            SkillV2.Service.of({
-              transform: () => Effect.die("unused"),
-              sources: () => Effect.die("unused"),
-              list: () => Effect.succeed(current),
-            }),
-          )
-          const registry = ToolRegistry.defaultLayer.pipe(Layer.provide(permission))
-          const tool = SkillTool.layer.pipe(
-            Layer.provide(registry),
-            Layer.provide(permission),
-            Layer.provide(FSUtil.defaultLayer),
-            Layer.provide(boot),
-            Layer.provide(skills),
-          )
-          const layer = Layer.mergeAll(permission, skills, registry, boot, tool)
+              ),
+          })
+          const skills = Layer.mock(Skill.Service, {
+            get: (id) => Effect.succeed(current.find((skill) => skill.id === id)),
+            resolve: (id) => Effect.succeed(current.find((skill) => skill.id === id)),
+            instructions: (id) => Effect.succeed(current.find((skill) => skill.id === id)?.content ?? ""),
+            files: () => Effect.undefined,
+            approval: (id) => Effect.succeed({ resources: [id], save: [id] }),
+            list: () => Effect.succeed(current),
+          })
+          const skillToolLayer = AppNodeBuilder.build(LayerNode.group([Tool.node, skillToolNode]), [
+            ...toolNodeReplacements(permission),
+            Skill.node.replace(skills),
+          ])
 
           return yield* Effect.gen(function* () {
-            const registry = yield* ToolRegistry.Service
-            expect(bootWaited).toBe(true)
+            const registry = yield* Tool.Service
             expect((yield* toolDefinitions(registry))[0]).toMatchObject({
               name: "skill",
               description: SkillTool.description,
@@ -95,24 +127,24 @@ describe("SkillTool", () => {
               yield* executeTool(registry, {
                 sessionID,
                 ...toolIdentity,
-                call: { type: "tool-call", id: "call-skill", name: "skill", input: { name: "effect" } },
-              }),
-            ).toEqual({
-              type: "text",
-              value: SkillTool.toModelOutput(info, [reference]),
-            })
-            expect(SkillTool.toModelOutput(info, [reference])).toContain(
-              `Base directory for this skill: ${pathToFileURL(directory).href}`,
-            )
-            expect(
-              yield* settleTool(registry, {
-                sessionID,
-                ...toolIdentity,
-                call: { type: "tool-call", id: "call-skill-overflow", name: "skill", input: { name: "effect" } },
+                call: { type: "tool-call", id: "call-skill", name: "skill", input: { id: "effect" } },
               }),
             ).toMatchObject({
-              result: { type: "text", value: SkillTool.toModelOutput(info, [reference]) },
-              output: { structured: { name: "effect" } },
+              status: "completed",
+              content: [{ type: "text", text: Skill.toModelOutput(info, [reference]) }],
+            })
+            expect(Skill.toModelOutput(info, [reference])).toContain(`Base directory for this skill: ${directory}`)
+            expect(
+              yield* executeTool(registry, {
+                sessionID,
+                ...toolIdentity,
+                call: { type: "tool-call", id: "call-skill-overflow", name: "skill", input: { id: "effect" } },
+              }),
+            ).toEqual({
+              status: "completed",
+              output: { directory, content: Skill.toModelOutput(info, [reference]) },
+              content: [{ type: "text", text: Skill.toModelOutput(info, [reference]) }],
+              metadata: { name: "Effect", directory },
             })
             expect(assertions).toMatchObject([
               { sessionID, action: "skill", resources: ["effect"], save: ["effect"] },
@@ -122,27 +154,34 @@ describe("SkillTool", () => {
               yield* executeTool(registry, {
                 sessionID,
                 ...toolIdentity,
-                call: { type: "tool-call", id: "call-missing-skill", name: "skill", input: { name: "missing" } },
+                call: { type: "tool-call", id: "call-missing-skill", name: "skill", input: { id: "missing" } },
               }),
-            ).toEqual({ type: "error", value: "Unable to load skill missing" })
+            ).toEqual({
+              status: "error",
+              error: { type: "tool.execution", message: "Unable to load skill missing" },
+            })
             deny = true
             expect(
               yield* executeTool(registry, {
                 sessionID,
                 ...toolIdentity,
-                call: { type: "tool-call", id: "call-denied-skill", name: "skill", input: { name: "effect" } },
+                call: { type: "tool-call", id: "call-denied-skill", name: "skill", input: { id: "effect" } },
               }),
-            ).toEqual({ type: "error", value: "Unable to load skill effect" })
+            ).toEqual({
+              status: "error",
+              error: { type: "permission.rejected", message: "Permission denied: skill" },
+            })
             deny = false
-            const flat = new SkillV2.Info({
-              name: "public",
+            const flat = Skill.Info.make({
+              id: Skill.ID.make("public"),
+              name: Skill.Name.make("Public"),
               description: "Public guidance",
-              location: AbsolutePath.make(path.join(tmp.path, "public.md")),
+              path: AbsolutePath.make(path.join(tmp.path, "public.md")),
               content: "Public",
             })
             yield* Effect.promise(() =>
               Promise.all([
-                fs.writeFile(flat.location, "public"),
+                fs.writeFile(flat.path, "public"),
                 fs.writeFile(path.join(tmp.path, "secret.md"), "secret"),
               ]),
             )
@@ -151,10 +190,13 @@ describe("SkillTool", () => {
               yield* executeTool(registry, {
                 sessionID,
                 ...toolIdentity,
-                call: { type: "tool-call", id: "call-flat-skill", name: "skill", input: { name: "public" } },
+                call: { type: "tool-call", id: "call-flat-skill", name: "skill", input: { id: "public" } },
               }),
-            ).toEqual({ type: "text", value: SkillTool.toModelOutput(flat, []) })
-          }).pipe(Effect.provide(layer))
+            ).toMatchObject({
+              status: "completed",
+              content: [{ type: "text", text: Skill.toModelOutput(flat, []) }],
+            })
+          }).pipe(Effect.provide(skillToolLayer))
         }),
       ),
     ),

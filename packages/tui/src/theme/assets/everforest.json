@@ -1,5 +1,5 @@
 {
-  "$schema": "https://codo-ai.vercel.app/theme.json",
+  "$schema": "https://opencode.ai/theme.json",
   "defs": {
     "darkStep1": "#2d353b",
     "darkStep2": "#333c43",

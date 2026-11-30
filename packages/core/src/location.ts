@@ -1,45 +1,50 @@
-import { Context, Effect, Layer, Schema } from "effect"
-import { Project } from "./project"
-import { AbsolutePath } from "./schema"
-import { WorkspaceV2 } from "./workspace"
+import { Context, Effect, Layer } from "effect"
+import { Info, Ref, response } from "@opencode/schema/location"
+import { FSUtil } from "@opencode/util/fs-util"
+import { EnvironmentHost } from "./environment/host.js"
+import { Project } from "./project.js"
+import { LayerNode } from "@opencode/util/effect/layer-node"
+import { makeLocationNode, tags } from "@opencode/util/effect/app-node"
 
-export * as Location from "./location"
+export * as Location from "./location.js"
 
-export class Ref extends Schema.Class<Ref>("Location.Ref")({
-  directory: AbsolutePath,
-  workspaceID: Schema.optional(WorkspaceV2.ID).pipe(Schema.withConstructorDefault(Effect.succeed(undefined))),
-}) {}
-
-export class Info extends Schema.Class<Info>("Location.Info")({
-  directory: AbsolutePath,
-  workspaceID: WorkspaceV2.ID.pipe(Schema.optional),
-  project: Schema.Struct({
-    id: Project.ID,
-    directory: AbsolutePath,
-  }),
-}) {}
+export { Info, Ref, response }
 
 export interface Interface extends Info {
   readonly vcs?: Project.Vcs
 }
 
-export function response<S extends Schema.Top>(data: S) {
-  return Schema.Struct({ location: Info, data })
-}
+export class Service extends Context.Service<Service, Interface>()("@opencode/Location") {}
 
-export class Service extends Context.Service<Service, Interface>()("@codo/Location") {}
+export const node = LayerNode.unbound(Service, tags.values.location)
 
-export const layer = (ref: Ref) =>
+const layer = (ref: Ref) =>
   Layer.effect(
     Service,
     Effect.gen(function* () {
+      const fs = yield* FSUtil.Service
       const project = yield* Project.Service
-      const resolved = yield* project.resolve(ref.directory)
+      const host = yield* EnvironmentHost.Service
+      const local = ref.workspaceID === undefined && host.available
+      // Location.node builds alongside FileSystem.node, so avoid creating or unarchiving
+      // a Project row for a local path that FileSystem.node is about to reject.
+      const persist = ref.workspaceID !== undefined || (local && (yield* fs.isDir(ref.directory)))
+      const resolved = yield* project.resolve(ref.directory, { persist, local })
       return Service.of({
         directory: ref.directory,
         workspaceID: ref.workspaceID,
-        project: { id: resolved.id, directory: resolved.directory },
+        project: { id: resolved.id, directory: resolved.directory, canonical: resolved.canonical },
         vcs: resolved.vcs,
       })
     }),
   )
+
+// What every bound Location stands on, whatever its directory.
+export const dependencies = [EnvironmentHost.node, FSUtil.node, Project.node] as const
+
+export const boundNode = (ref: Ref) =>
+  makeLocationNode({
+    service: Service,
+    layer: layer(ref),
+    deps: dependencies,
+  })

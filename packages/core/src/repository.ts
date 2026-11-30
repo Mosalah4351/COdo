@@ -6,7 +6,6 @@ type BaseReference = {
   readonly host: string
   readonly path: string
   readonly segments: string[]
-  readonly owner?: string
   readonly repo: string
   readonly remote: string
   readonly label: string
@@ -23,7 +22,7 @@ export type FileReference = BaseReference & {
 
 export type Reference = RemoteReference | FileReference
 
-export class InvalidReferenceError extends Schema.TaggedErrorClass<InvalidReferenceError>()(
+export class InvalidReferenceError extends Schema.TaggedError<InvalidReferenceError>()(
   "RepositoryInvalidReferenceError",
   {
     repository: Schema.String,
@@ -31,7 +30,7 @@ export class InvalidReferenceError extends Schema.TaggedErrorClass<InvalidRefere
   },
 ) {}
 
-export class UnsupportedLocalRepositoryError extends Schema.TaggedErrorClass<UnsupportedLocalRepositoryError>()(
+export class UnsupportedLocalRepositoryError extends Schema.TaggedError<UnsupportedLocalRepositoryError>()(
   "RepositoryUnsupportedLocalRepositoryError",
   {
     repository: Schema.String,
@@ -39,20 +38,10 @@ export class UnsupportedLocalRepositoryError extends Schema.TaggedErrorClass<Uns
   },
 ) {}
 
-export class InvalidBranchError extends Schema.TaggedErrorClass<InvalidBranchError>()("RepositoryInvalidBranchError", {
+export class InvalidBranchError extends Schema.TaggedError<InvalidBranchError>()("RepositoryInvalidBranchError", {
   branch: Schema.String,
   message: Schema.String,
 }) {}
-
-export type Error = InvalidReferenceError | UnsupportedLocalRepositoryError | InvalidBranchError
-
-export function isError(error: unknown): error is Error {
-  return (
-    error instanceof InvalidReferenceError ||
-    error instanceof UnsupportedLocalRepositoryError ||
-    error instanceof InvalidBranchError
-  )
-}
 
 export function parse(input: string): Reference | undefined {
   const cleaned = normalizeInput(input)
@@ -118,8 +107,14 @@ export function isRemote(reference: Reference): reference is RemoteReference {
   return !isFile(reference)
 }
 
-export function cachePath(root: string, reference: Reference): string {
-  return path.join(root, ...reference.host.split(":"), ...reference.segments)
+/**
+ * Checkouts are keyed by remote and branch: a branch-specific reference gets
+ * its own directory so branchless refreshes can never move it. The branch is
+ * percent-encoded because valid branch names may contain `/`.
+ */
+export function cachePath(root: string, reference: Reference, branch?: string): string {
+  const base = path.join(root, ...reference.host.split(":"), ...reference.segments)
+  return branch ? `${base}@${encodeURIComponent(branch)}` : base
 }
 
 export function cacheIdentity(reference: Reference): string {
@@ -149,8 +144,9 @@ function parts(input: string) {
     .filter(Boolean)
 }
 
+// cachePath makes each `:`-separated host part a directory.
 function safeHost(input: string) {
-  return Boolean(input) && !input.startsWith("-") && !/[\s/\\]/.test(input)
+  return Boolean(input) && !input.startsWith("-") && input.split(":").every(safeSegment)
 }
 
 function safeSegment(input: string) {
@@ -166,7 +162,7 @@ function withSlash(input: string) {
 }
 
 function githubRemote(pathname: string) {
-  const base = process.env.CODO_REPO_CLONE_GITHUB_BASE_URL
+  const base = process.env.OPENCODE_REPO_CLONE_GITHUB_BASE_URL
   if (!base) return `https://github.com/${pathname}.git`
   return new URL(`${pathname}.git`, withSlash(base)).href
 }
@@ -180,7 +176,6 @@ function buildRemote(input: { host: string; segments: string[]; remote?: string;
     host,
     path: repositoryPath,
     segments,
-    owner: segments.length === 2 ? segments[0] : undefined,
     repo: segments[segments.length - 1],
     remote:
       input.remote ?? (host === "github.com" ? githubRemote(repositoryPath) : `https://${host}/${repositoryPath}.git`),
@@ -197,7 +192,6 @@ function buildFile(input: { url: URL; remote: string }) {
     host: "file",
     path: filePath,
     segments: segments.map((segment) => segment.replace(/:$/, "")),
-    owner: undefined,
     repo: trimGitSuffix(segments[segments.length - 1]),
     remote: input.remote,
     label: filePath,
@@ -205,4 +199,4 @@ function buildFile(input: { url: URL; remote: string }) {
   } satisfies FileReference
 }
 
-export * as Repository from "./repository"
+export * as Repository from "./repository.js"

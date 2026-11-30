@@ -1,3 +1,4 @@
+import type { TextRenderable } from "@opentui/core"
 import { extend, type TextProps } from "@opentui/solid"
 import { createContext, createRenderEffect, splitProps, useContext, type Accessor, type ParentProps } from "solid-js"
 import { RtlTextRenderable, type RtlTextOptions } from "../rtl-renderable"
@@ -19,6 +20,8 @@ declare module "@opentui/solid" {
 }
 
 extend({ rtl_text: RtlTextRenderable })
+// COdo: every plain <text> goes through the RTL-aware renderable, so Arabic/Hebrew lay out correctly everywhere.
+extend({ text: RtlTextRenderable as unknown as typeof TextRenderable })
 
 export function RtlText(props: Omit<TextProps, "forceShaping">) {
   const policy = useContext(RtlPolicy)

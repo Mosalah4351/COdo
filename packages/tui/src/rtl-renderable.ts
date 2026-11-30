@@ -4,37 +4,29 @@ import { hasRtl, shouldShape } from "./util/rtl"
 
 export type RtlTextOptions = TextOptions & { forceShaping?: boolean | "auto" }
 
+type Chunks = StyledText["chunks"]
+
+// Terminals do not run the Unicode bidi algorithm or join Arabic letters. When a text holds RTL script this
+// renderable lays it out itself (visual order, shaped letters, our own wrapping) and hands the native text
+// scene the result, with wrapping switched off. Plain LTR text takes the stock path untouched.
 export class RtlTextRenderable extends TextRenderable {
   private cache = new RtlLayoutCache()
   private layout?: RtlLayout
   private manual: boolean
   private policy: boolean | "auto"
   private active = false
-  private nodeChunks: StyledText["chunks"] = []
+  private logical: Chunks = []
+  private userWrap: RtlWrapMode
+  private lastWidth = -1
 
   constructor(ctx: RenderContext, options: RtlTextOptions) {
     super(ctx, options)
     this.manual = options.content !== undefined && options.content !== ""
     this.policy = options.forceShaping ?? "auto"
-    const lifecycle = this.onLifecyclePass
-    const measure = this.textBufferView.measureForDimensions.bind(this.textBufferView)
-    this.onLifecyclePass = () => {
-      const dirty = this.rootTextNode.isDirty && !this.manual
-      lifecycle()
-      if (dirty) {
-        this.nodeChunks = this.rootTextNode.gatherWithInheritedStyle({
-          fg: this._defaultFg,
-          bg: this._defaultBg,
-          attributes: this._defaultAttributes,
-        })
-      }
-      this.updateRtl(dirty)
-    }
-    this.textBufferView.measureForDimensions = (width, height) => {
-      if (this.active) this.syncLayout(width)
-      return measure(width, height)
-    }
-    this.updateRtl()
+    this.userWrap = (options.wrapMode ?? "word") as RtlWrapMode
+    if (this.manual) this.logical = super.content.chunks
+    // The base class composes child nodes through this method; shadow it on the instance.
+    ;(this as any).updateTextFromNodes = () => this.composeRtl()
   }
 
   get forceShaping() {
@@ -43,7 +35,7 @@ export class RtlTextRenderable extends TextRenderable {
 
   set forceShaping(value: boolean | "auto" | undefined) {
     this.policy = value ?? "auto"
-    this.updateRtl()
+    this.relayout()
   }
 
   override get content(): StyledText {
@@ -53,25 +45,28 @@ export class RtlTextRenderable extends TextRenderable {
   override set content(value: StyledText | string) {
     this.manual = true
     super.content = value
-    this.updateRtl(true)
+    if (!this.cache) return
+    this.logical = super.content.chunks
+    this.active = false
+    this.relayout()
   }
 
   override get wrapMode() {
-    return super.wrapMode
+    return this.userWrap
   }
 
   override set wrapMode(value: RtlWrapMode) {
-    super.wrapMode = value
-    if (this.active) this.textBufferView.setWrapMode("none")
-    this.updateRtl()
+    this.userWrap = value
+    super.wrapMode = this.active ? "none" : value
+    this.relayout()
   }
 
   get logicalText() {
-    return this.logicalChunks.map((chunk) => chunk.text).join("")
+    return this.logical.map((chunk) => chunk.text).join("")
   }
 
   get visualLayout() {
-    return this.cache.get(this.logicalChunks, this.width, this.wrapMode)
+    return this.cache.get(this.logical, this.width, this.userWrap)
   }
 
   override getSelectedText() {
@@ -85,52 +80,69 @@ export class RtlTextRenderable extends TextRenderable {
     )
   }
 
-  override clear() {
-    super.clear()
-    this.nodeChunks = []
-    this.updateRtl(true)
+  // Called by the stock lifecycle pass whenever child nodes changed.
+  private composeRtl() {
+    const root = (this as any).rootTextNode
+    if (!root?.isDirty || this.manual) return this.stock()
+    const style = {
+      fg: (this as any)._defaultFg,
+      bg: (this as any)._defaultBg,
+      attributes: (this as any)._defaultAttributes,
+      link: undefined,
+    }
+    const prepared = root.prepareWithInheritedStyle(style)
+    this.logical = prepared.chunks
+    this.active = false
+    if (!shouldShape(this.policy) || !hasRtl(this.logicalText)) {
+      this.stock()
+      return
+    }
+    this.layoutNow(this.width, true)
+    prepared.acknowledge()
   }
 
   protected override onResize(width: number, height: number) {
     super.onResize(width, height)
-    if (this.active) this.updateRtl()
+    if (this.active && width !== this.lastWidth) this.layoutNow(width, false)
   }
 
-  private get logicalChunks() {
-    if (this.manual) return this.chunks
-    return this.nodeChunks
+  private stock() {
+    ;(TextRenderable.prototype as any).updateTextFromNodes.call(this)
   }
 
-  private updateRtl(refresh = false) {
-    if (!this.cache || !this.rootTextNode) return
-    const active = shouldShape(this.policy) && hasRtl(this.logicalText)
-    if (!active) {
-      if (!this.active) return
-      this.active = false
-      this.layout = undefined
-      if (!this.manual) {
-        this.nodeChunks = this.rootTextNode.gatherWithInheritedStyle({
-          fg: this._defaultFg,
-          bg: this._defaultBg,
-          attributes: this._defaultAttributes,
-        })
+  private relayout() {
+    if (this.manual) {
+      if (!shouldShape(this.policy) || !hasRtl(this.logicalText)) {
+        if (!this.active) return
+        this.active = false
+        this.layout = undefined
+        super.wrapMode = this.userWrap
+        this.push(new StyledText(this.logical))
+        return
       }
-      this.textBuffer.setStyledText(new StyledText(this.logicalChunks))
-      this.textBufferView.setWrapMode(this.wrapMode)
-      if (this.wrapMode !== "none" && this.width > 0) this.textBufferView.setWrapWidth(this.width)
-      this.updateTextInfo()
-      return
+      this.layoutNow(this.width, true)
     }
-    this.active = true
-    this.textBufferView.setWrapMode("none")
-    if (this.syncLayout(this.width, refresh)) this.updateTextInfo()
   }
 
-  private syncLayout(width: number, refresh = false) {
-    const layout = this.cache.get(this.logicalChunks, width, this.wrapMode)
-    if (layout === this.layout && !refresh) return false
+  private layoutNow(width: number, force: boolean) {
+    this.lastWidth = width
+    const layout = this.cache.get(this.logical, width, this.userWrap)
+    if (layout === this.layout && !force) return
     this.layout = layout
-    this.textBuffer.setStyledText(new StyledText(layout.chunks))
-    return true
+    if (!this.active) {
+      this.active = true
+      super.wrapMode = "none"
+    }
+    this.push(new StyledText(layout.chunks))
+  }
+
+  private push(styled: StyledText) {
+    const self = this as any
+    self._ctx.nativeScene.setText(this, styled)
+    self._text = styled
+    self._ctx.nativeScene.lifecyclePasses.refresh(this)
+    this.requestRender()
+    self.refreshLocalSelection?.()
+    this.emit("line-info-change")
   }
 }

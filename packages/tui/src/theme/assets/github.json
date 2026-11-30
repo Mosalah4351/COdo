@@ -1,5 +1,5 @@
 {
-  "$schema": "https://codo-ai.vercel.app/theme.json",
+  "$schema": "https://opencode.ai/theme.json",
   "defs": {
     "darkBg": "#0d1117",
     "darkBgAlt": "#010409",

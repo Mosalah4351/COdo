@@ -6,6 +6,9 @@ export function hasRtl(text: string) {
 
 export function shouldShape(force: boolean | "auto" = "auto", env: NodeJS.ProcessEnv = process.env) {
   if (typeof force === "boolean") return force
+  const override = env.CODO_RTL?.toLowerCase()
+  if (override === "on" || override === "1" || override === "true") return true
+  if (override === "off" || override === "0" || override === "false") return false
   const program = env.TERM_PROGRAM?.toLowerCase()
   return !(
     program === "iterm.app" ||

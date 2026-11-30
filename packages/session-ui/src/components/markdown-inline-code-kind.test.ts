@@ -2,31 +2,40 @@ import { describe, expect, test } from "bun:test"
 import { inlineCodeKind } from "./markdown-inline-code-kind"
 
 describe("inlineCodeKind", () => {
-  test("leaves code expressions as normal inline code", () => {
-    expect(
-      inlineCodeKind(
-        `case "question.asked": ... input.setStore("question", question.sessionID, [question]) / splice/insert`,
-      ),
-    ).toBeUndefined()
-    expect(inlineCodeKind(`<SessionQuestionDock request={request} ... />`)).toBeUndefined()
-    expect(inlineCodeKind(`from sync.data.question + sync.data.session.`)).toBeUndefined()
-    expect(inlineCodeKind(`@codo-ai/app <StatusPopover />)`)).toBeUndefined()
-    expect(inlineCodeKind(`sync.data.session`)).toBeUndefined()
-    expect(inlineCodeKind(`window.api`)).toBeUndefined()
+  test.each([
+    "app.tsx",
+    "app.tsx:42",
+    "app.tsx#L42-L55",
+    "src/file.ts",
+    "C:\\tmp\\out.html",
+    "/etc/hosts",
+    "app/(auth)/[id]/page.tsx",
+    "console.log",
+    "Dockerfile",
+    "Makefile:12",
+  ])("treats %s as a possible path", (text) => {
+    expect(inlineCodeKind(text)).toBe("path")
   })
 
-  test("detects file and directory paths", () => {
-    expect(inlineCodeKind(`app.tsx`)).toBe("path")
-    expect(inlineCodeKind(`packages/desktop-electron`)).toBe("path")
-    expect(inlineCodeKind(`~/.config/opencode`)).toBe("path")
-    expect(inlineCodeKind(`@codo-ai/app`)).toBe("path")
-    expect(inlineCodeKind(`session/status`)).toBe("path")
+  test.each([
+    "value",
+    "readme",
+    "1.2.3",
+    "127.0.0.1:8080",
+    "foo(bar)",
+    "a = b",
+    "<App />",
+    "src/**/*.ts",
+    "{ a: 1 }",
+    "...",
+    "ftp://x/y",
+    "\\\\host\\share\\x.ts",
+    "//host/share/x.ts",
+  ])("leaves %s as code", (text) => {
+    expect(inlineCodeKind(text)).toBeUndefined()
   })
 
-  test("detects urls", () => {
-    expect(inlineCodeKind(`https://codo-ai.vercel.app/docs`)).toBe("url")
-    expect(inlineCodeKind(`http://localhost:4444`)).toBe("url")
-    expect(inlineCodeKind(`file:///tmp/opencode`)).toBeUndefined()
-    expect(inlineCodeKind(`ftp://opencode.ai/docs`)).toBeUndefined()
+  test("detects http urls", () => {
+    expect(inlineCodeKind("https://opencode.ai/docs")).toBe("url")
   })
 })

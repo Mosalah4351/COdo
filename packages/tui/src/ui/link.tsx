@@ -1,7 +1,6 @@
 import type { JSX } from "solid-js"
-import type { RGBA } from "@opentui/core"
-import open from "open"
-import { RtlText } from "../component/rtl-text"
+import type { CliRenderer, MouseEvent, RGBA } from "@opentui/core"
+import { openUrl } from "@opencode/util/open"
 
 export interface LinkProps {
   href: string
@@ -20,16 +19,43 @@ export function Link(props: LinkProps) {
   const displayText = props.children ?? props.href
 
   return (
-    <RtlText
+    <text
       fg={props.fg}
       bg={props.bg}
       width={props.width}
       wrapMode={props.wrapMode}
       onMouseUp={() => {
-        open(props.href).catch(() => {})
+        openUrl(props.href).catch(() => {})
       }}
     >
-      {displayText}
-    </RtlText>
+      <a href={props.href}>{displayText}</a>
+    </text>
   )
+}
+
+/**
+ * Returns the hyperlink under a plain left click. opentui marks the release that ends a selection gesture with
+ * `isDragging`, and a fresh "cell" selection means the pointer never moved; other releases, such as the end of a drag
+ * that started outside text, are not clicks. Each rendered cell stores its full URL, so a click on any row of a wrapped
+ * link resolves the whole link. Modified clicks are left to the terminal's own hyperlink handling.
+ */
+export function clickedLink(renderer: CliRenderer, event: MouseEvent) {
+  if (!plainClick(renderer, event)) return
+  return renderer.getLinkAt(event.x, event.y) ?? undefined
+}
+
+/** The http(s) URLs in plain text, split like the web app's linked text. */
+export function urlRanges(text: string) {
+  return Array.from(text.matchAll(/https?:\/\/[^\s<>"'`]+/g)).flatMap((match) => {
+    // Sentence punctuation and closing brackets after a URL are almost never part of it.
+    const href = match[0].replace(/[),.;:!?\]]+$/, "")
+    if (!URL.canParse(href)) return []
+    return [{ start: match.index, end: match.index + href.length, href }]
+  })
+}
+
+export function plainClick(renderer: CliRenderer, event: MouseEvent) {
+  if (!event.isDragging || event.modifiers.ctrl || event.modifiers.alt || event.modifiers.shift) return false
+  const selection = renderer.getSelection()
+  return selection?.isStart === true && selection.behavior === "cell"
 }

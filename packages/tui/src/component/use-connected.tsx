@@ -1,12 +1,16 @@
 import { createMemo } from "solid-js"
-import { useSync } from "../context/sync"
+import { useData } from "../context/data"
+import { useLocation } from "../context/location"
+import { hasConnectedProvider } from "../util/connected-provider"
 
 export function useConnected() {
-  const sync = useSync()
+  const data = useData()
+  const location = useLocation()
   return createMemo(() =>
-    sync.data.provider.some(
-      (provider) =>
-        provider.id !== "COdo" || Object.values(provider.models).some((model) => model.cost?.input !== 0),
-    ),
+    hasConnectedProvider({
+      integrations: data.location.integration.list(location.ref) ?? [],
+      providers: data.location.provider.list(location.ref) ?? [],
+      models: data.location.model.list(location.ref) ?? [],
+    }),
   )
 }

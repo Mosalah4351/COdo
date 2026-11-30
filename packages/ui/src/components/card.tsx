@@ -1,5 +1,5 @@
-import { type ComponentProps, splitProps } from "solid-js"
-import { Icon, type IconProps } from "./icon"
+import { type ComponentProps, Show, splitProps } from "solid-js"
+import { Icon, type IconProps } from "@opencode/ui/icon"
 
 type Variant = "normal" | "error" | "warning" | "success" | "info"
 
@@ -22,30 +22,45 @@ export interface CardTitleProps extends ComponentProps<"div"> {
 
 function pick(variant: Variant) {
   if (variant === "error") return "circle-ban-sign" as const
+
   if (variant === "warning") return "warning" as const
+
   if (variant === "success") return "circle-check" as const
+
   if (variant === "info") return "help" as const
+
   return
 }
 
 function mix(style: ComponentProps<"div">["style"], value?: string) {
   if (!value) return style
+
   if (!style) return { "--card-accent": value }
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Solid's typed style prop is either a CSS string or an object
   if (typeof style === "string") return `${style};--card-accent:${value};`
-  return { ...(style as Record<string, string | number>), "--card-accent": value }
+
+  return { ...style, "--card-accent": value }
 }
 
 export function Card(props: CardProps) {
   const [split, rest] = splitProps(props, ["variant", "style", "class", "classList"])
   const variant = () => split.variant ?? "normal"
+
   const accent = () => {
     const v = variant()
-    if (v === "error") return "var(--icon-critical-base)"
+
+    if (v === "error") return "var(--v2-state-fg-danger)"
+
     if (v === "warning") return "var(--icon-warning-active)"
+
     if (v === "success") return "var(--icon-success-active)"
+
     if (v === "info") return "var(--icon-info-active)"
+
     return
   }
+
   return (
     <div
       {...rest}
@@ -65,12 +80,17 @@ export function Card(props: CardProps) {
 export function CardTitle(props: CardTitleProps) {
   const [split, rest] = splitProps(props, ["variant", "icon", "class", "classList", "children"])
   const show = () => split.icon !== false && split.icon !== null
+
   const name = () => {
     if (split.icon === false || split.icon === null) return
-    if (typeof split.icon === "string") return split.icon
+
+    if (split.icon) return split.icon
+
     return pick(split.variant ?? "normal")
   }
+
   const placeholder = () => !name()
+
   return (
     <div
       {...rest}
@@ -80,11 +100,11 @@ export function CardTitle(props: CardTitleProps) {
         [split.class ?? ""]: !!split.class,
       }}
     >
-      {show() ? (
+      <Show when={show()}>
         <span data-slot="card-title-icon" data-placeholder={placeholder() || undefined}>
-          <Icon name={name() ?? "dash"} size="small" />
+          <Icon name={name() ?? "minus"} />
         </span>
-      ) : null}
+      </Show>
       {split.children}
     </div>
   )
@@ -92,6 +112,7 @@ export function CardTitle(props: CardTitleProps) {
 
 export function CardDescription(props: ComponentProps<"div">) {
   const [split, rest] = splitProps(props, ["class", "classList", "children"])
+
   return (
     <div
       {...rest}
@@ -108,6 +129,7 @@ export function CardDescription(props: ComponentProps<"div">) {
 
 export function CardActions(props: ComponentProps<"div">) {
   const [split, rest] = splitProps(props, ["class", "classList", "children"])
+
   return (
     <div
       {...rest}
