@@ -1,4 +1,5 @@
 import { createMemo, createSignal, Match, Show, Switch } from "solid-js"
+import { RtlCode, RtlMarkdown } from "../../component/rtl-content"
 import { RGBA, TextAttributes, type MouseEvent } from "@opentui/core"
 import { useRenderer, type JSX } from "@opentui/solid"
 import type {
@@ -121,7 +122,7 @@ export function ReasoningBody(props: { content: string; streaming: boolean; sour
     <Show
       when={ctx.markdownMode() === "rendered"}
       fallback={
-        <code
+        <RtlCode
           filetype="markdown"
           drawUnstyledText={false}
           streaming={props.sourceStreaming}
@@ -132,7 +133,7 @@ export function ReasoningBody(props: { content: string; streaming: boolean; sour
         />
       }
     >
-      <markdown
+      <RtlMarkdown
         streaming={props.streaming}
         syntaxStyle={thinkingSyntax()}
         content={props.content}
@@ -218,7 +219,7 @@ export function TextPart(props: {
     <Show when={props.part.text.trim()}>
       <box paddingLeft={3} flexShrink={0}>
         {/* Configure custom nodes before parsing; apply content before streaming so completion keeps the final tokens. */}
-        <markdown
+        <RtlMarkdown
           ref={(renderable) => {
             links(renderable)
             find(renderable)

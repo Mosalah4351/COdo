@@ -1,4 +1,5 @@
 import { TextAttributes, type CodeRenderable, type LineInfo, type ScrollBoxRenderable } from "@opentui/core"
+import { RtlCode } from "../../component/rtl-content"
 import { useTerminalDimensions } from "@opentui/solid"
 import type { SessionMessageAssistantTool } from "@opencode/client/promise"
 import { createMemo, createSignal, onCleanup, Show } from "solid-js"
@@ -260,7 +261,7 @@ function GutteredCode(props: { content: string; filetype: "typescript" | "json";
         {gutter()}
       </text>
       <box flexGrow={1} flexShrink={1} minWidth={0}>
-        <code
+        <RtlCode
           ref={track}
           width="100%"
           conceal={false}

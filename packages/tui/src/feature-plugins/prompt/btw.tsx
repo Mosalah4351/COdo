@@ -1,4 +1,5 @@
 import { Plugin } from "@opencode/plugin/tui"
+import { RtlMarkdown } from "../../component/rtl-content"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { useKeyboard, useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, Show } from "solid-js"
@@ -172,7 +173,7 @@ export function Answer(props: {
           scrollAcceleration={getScrollAcceleration(config)}
         >
           <box paddingLeft={DIALOG_INSET} paddingRight={DIALOG_INSET} paddingTop={1} paddingBottom={1}>
-            <markdown
+            <RtlMarkdown
               ref={useSessionLinks()}
               syntaxStyle={syntax()}
               renderBlock={props.markdown()}

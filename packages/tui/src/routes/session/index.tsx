@@ -12,6 +12,7 @@ import {
   Switch,
   type Accessor,
 } from "solid-js"
+import { RtlCode, RtlMarkdown } from "../../component/rtl-content"
 import path from "node:path"
 import { EOL, tmpdir } from "node:os"
 import { mkdir, writeFile } from "node:fs/promises"
@@ -2396,7 +2397,7 @@ function CompactionMessage(props: { message: Extract<SessionMessageInfo, { type:
       </box>
       <Show when={content()}>
         <box paddingTop={1} paddingLeft={3}>
-          <markdown
+          <RtlMarkdown
             ref={(renderable) => {
               links(renderable)
               find(renderable)
@@ -3372,7 +3373,7 @@ function Write(props: ToolProps) {
           part={props.part}
         >
           <line_number fg={theme.text.muted} minWidth={3} paddingRight={1}>
-            <code
+            <RtlCode
               conceal={false}
               fg={theme.text.base}
               filetype={filetype(stringValue(props.input.path))}

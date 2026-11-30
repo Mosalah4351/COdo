@@ -1,4 +1,5 @@
 import { createStore } from "solid-js/store"
+import { RtlCode } from "../../component/rtl-content"
 import { createMemo, For, Match, Show, Switch } from "solid-js"
 import { Portal, useRenderer, useTerminalDimensions, type JSX } from "@opentui/solid"
 import type { TextareaRenderable } from "@opentui/core"
@@ -94,7 +95,7 @@ function EditBody(props: { file?: string; diff?: string; patch?: string }) {
                 },
               }}
             >
-              <code
+              <RtlCode
                 filetype="diff"
                 drawUnstyledText={false}
                 streaming={true}

@@ -103,7 +103,8 @@ export class RtlTextRenderable extends TextRenderable {
 
   protected override onResize(width: number, height: number) {
     super.onResize(width, height)
-    if (this.active && width !== this.lastWidth) this.layoutNow(width, false)
+    if (width === this.lastWidth) return
+    if (this.active || (this.manual && shouldShape(this.policy) && hasRtl(this.logicalText))) this.layoutNow(width, false)
   }
 
   private stock() {

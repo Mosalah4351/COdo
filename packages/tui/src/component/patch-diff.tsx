@@ -1,4 +1,5 @@
 /** @jsxImportSource @opentui/solid */
+import { RtlDiff } from "./rtl-content"
 import {
   BoxRenderable,
   CodeRenderable,
@@ -53,7 +54,7 @@ export function PatchDiff(props: Props) {
     ])
     return { paddingLeft, minDigits: String(Math.max(1, ...last)).length }
   })
-  const nodes = new Map<number, DiffRenderable>()
+  const nodes = new Map<number, DiffRenderable | BoxRenderable>()
   let virtualRoot: BoxRenderable | undefined
   local.ref?.({
     hunks: () => {
@@ -64,7 +65,7 @@ export function PatchDiff(props: Props) {
         .filter((node) => !node.isDestroyed)
     },
   })
-  const register = (index: number, node: DiffRenderable) => {
+  const register = (index: number, node: DiffRenderable | BoxRenderable) => {
     nodes.set(index, node)
     onCleanup(() => nodes.delete(index))
   }
@@ -83,9 +84,9 @@ export function PatchDiff(props: Props) {
                   </text>
                 </box>
               </Show>
-              <diff
+              <RtlDiff
                 {...diffProps}
-                ref={(node: DiffRenderable) => register(index(), node)}
+                ref={(node: DiffRenderable | BoxRenderable) => register(index(), node)}
                 diff={hunk.patch}
                 minHeight={hunk.rows}
                 lineNumberBg={local.lineNumberBg}
@@ -119,7 +120,7 @@ function VirtualAddedPatch(props: {
   diffProps: Omit<JSX.IntrinsicElements["diff"], "diff" | "lineNumberBg" | "ref">
   lineNumberBg: ColorInput
   gutter: DiffGutterOptions
-  register: (index: number, node: DiffRenderable) => void
+  register: (index: number, node: DiffRenderable | BoxRenderable) => void
   registerRoot: (root: BoxRenderable) => void
 }) {
   const renderer = useRenderer()
@@ -178,9 +179,9 @@ function VirtualAddedPatch(props: {
       <For each={props.chunks}>
         {(chunk, index) => (
           <Show when={index() >= first() - 1 && index() <= last() + 1} fallback={<box height={chunk.rows} />}>
-            <diff
+            <RtlDiff
               {...props.diffProps}
-              ref={(node: DiffRenderable) => {
+              ref={(node: DiffRenderable | BoxRenderable) => {
                 props.register(index(), node)
                 // DiffRenderable creates its CodeRenderable after ref runs; setting onHighlight re-highlights.
                 queueMicrotask(() => {

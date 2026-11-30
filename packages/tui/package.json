@@ -50,6 +50,8 @@
   },
   "dependencies": {
     "bidi-shaper": "0.1.2",
+    "diff": "catalog:",
+    "marked": "catalog:",
     "@opencode/client": "workspace:*",
     "@opencode/core": "workspace:*",
     "@opencode/latex": "workspace:*",
