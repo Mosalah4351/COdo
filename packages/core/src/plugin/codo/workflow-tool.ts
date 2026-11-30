@@ -1,3 +1,4 @@
+import { AGENT_TEXTS } from "../../../codo-agents/index"
 export * as WorkflowTool from "./workflow-tool.js"
 
 import { Effect, Schema } from "effect"
@@ -29,10 +30,7 @@ import type {
 } from "./workflow/types.js"
 
 
-const DESCRIPTION = fs.readFileSync(
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../codo-agents/workflow-tool.txt"),
-  "utf8",
-)
+const DESCRIPTION = AGENT_TEXTS["workflow-tool"]!
 
 export const Input = Schema.Struct({
   action: Schema.String.annotate({

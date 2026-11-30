@@ -16,6 +16,7 @@
  */
 
 import { readFileSync, existsSync } from "fs"
+import { PROMPTS, TEMPLATES } from "../../../../codo-workflow/index"
 import { join } from "path"
 
 import type {
@@ -297,13 +298,9 @@ export function buildMilestoneCompletePrompt(
  */
 function loadTemplate(unitType: UnitType): string {
   const templateName = getTemplateName(unitType)
-  const templatePath = join(PROMPTS_DIR, `${templateName}.md`)
-
-  if (!existsSync(templatePath)) {
-    throw new Error(`Template not found: ${templatePath}`)
-  }
-
-  return readFileSync(templatePath, "utf-8")
+  const text = PROMPTS[templateName]
+  if (text === undefined) throw new Error(`Template not found: ${templateName}`)
+  return text
 }
 
 /**
@@ -482,12 +479,11 @@ function resolveTemplateVariables(
  * Inline a template file.
  */
 export function inlineTemplate(name: string, label: string): string {
-  const templatePath = join(TEMPLATES_DIR, `${name}.md`)
-  if (!existsSync(templatePath)) {
+  const content = TEMPLATES[name]
+  if (content === undefined) {
     return `### ${label}\n\n[Template not found: ${name}.md]`
   }
 
-  const content = readFileSync(templatePath, "utf-8")
   return `### Output Template: ${label}\n\n${content.trim()}`
 }
 

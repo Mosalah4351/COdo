@@ -1,3 +1,4 @@
+import { AGENT_TEXTS } from "../../../codo-agents/index"
 export * as CodoSecurityTools from "./security-tools.js"
 
 import { Effect, Schema } from "effect"
@@ -12,9 +13,8 @@ import { FindingInput, fingerprintFinding } from "./security/finding.js"
 import { loadBaseline } from "./security/baseline.js"
 import { safeFs } from "./security/fs.js"
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../codo-agents")
-const PROBE_DESCRIPTION = fs.readFileSync(path.join(dir, "sec_probe-tool.txt"), "utf8")
-const FINDING_DESCRIPTION = fs.readFileSync(path.join(dir, "sec_finding-tool.txt"), "utf8")
+const PROBE_DESCRIPTION = AGENT_TEXTS["sec_probe-tool"]!
+const FINDING_DESCRIPTION = AGENT_TEXTS["sec_finding-tool"]!
 
 /** Response bodies are evidence, not content to consume. Keep them small. */
 const MAX_BODY_BYTES = 8 * 1024

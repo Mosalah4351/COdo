@@ -1,10 +1,10 @@
+import { AGENT_TEXTS } from "../../../codo-agents/index"
 import fs from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
 import { Permission } from "./permission-shim.js"
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../codo-agents")
-const prompt = (name: string) => fs.readFileSync(path.join(dir, name), "utf8")
+const prompt = (name: string) => AGENT_TEXTS[name.replace(/\.txt$/, "")]!
 type PermissionInfo = Record<string, string | Record<string, string>>
 const toolchainLine = (_name: string): string | undefined => undefined
 

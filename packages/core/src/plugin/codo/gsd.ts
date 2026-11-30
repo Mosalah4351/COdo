@@ -1,3 +1,4 @@
+import { AGENT_TEXTS } from "../../../codo-agents/index"
 import fs from "fs"
 import path from "path"
 import { existsSync } from "fs"
@@ -5,8 +6,7 @@ import { fileURLToPath } from "url"
 import os from "os"
 import { Permission } from "./permission-shim.js"
 
-const pdir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../codo-agents")
-const prompt = (name: string) => fs.readFileSync(path.join(pdir, name), "utf8")
+const prompt = (name: string) => AGENT_TEXTS[name.replace(/\.txt$/, "")]!
 type ConfigPermissionV1 = { Info: Record<string, any> }
 const PROMPT_PLANNER = prompt("gsd-planner.txt")
 const PROMPT_EXECUTOR = prompt("gsd-executor.txt")
