@@ -5,6 +5,7 @@ import { RGBA } from "@opentui/core"
 import { RtlText } from "./rtl-text"
 import { useLegacyTheme } from "../context/theme-compat"
 import { tint } from "../theme/color"
+import { spinnerStyle } from "../util/spinner-style"
 
 // Compact pixel-art runner for the status bar. Every terminal cell is two pixels tall
 // (▀ fg = top pixel, bg = bottom pixel), so the 8px canvas takes 4 text rows.
@@ -67,6 +68,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
 
   const rows = createMemo(() => {
     const t = n()
+    const style = spinnerStyle()
     const grid: (RGBA | undefined)[][] = Array.from({ length: H }, () => Array(W).fill(undefined))
     // sprite and world colors follow the active theme
     const C: Record<string, RGBA> = {
@@ -84,37 +86,162 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     const board = theme.primary
     const wheel = theme.text
     // road with scrolling dashes
-    for (let x = 0; x < W; x++) grid[GROUND][x] = (x + t * 2) % 8 < 2 ? tick : dim
+    if (style !== "rocket") for (let x = 0; x < W; x++) grid[GROUND][x] = (x + t * 2) % 8 < 2 ? tick : dim
     // parallax: floating code brackets drifting by in the sky
     const sky = ["{", "}", ";", "[]", "()", "<>"]
-    for (let k = 0; k < 4; k++) {
+    if (style === "skater" || style === "runner") for (let k = 0; k < 4; k++) {
       const x = (((k * 11 - Math.floor(t / 2)) % W) + W) % W
       const y = (k * 2) % 3
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]] as const)
         if (sky[k] && x + dx < W && y + dy < 4) grid[y + dy][x + dx] = code
     }
-    // speed lines behind the skater
-    for (let i = 0; i < 3; i++) {
-      const x = RUNNER_X - 2 - ((t + i * 3) % 5)
-      if (x >= 0) grid[GROUND - 3 + (i % 2)][x] = theme.accent
+    if (style === "skater") {
+      // speed lines behind the skater
+      for (let i = 0; i < 3; i++) {
+        const x = RUNNER_X - 2 - ((t + i * 3) % 5)
+        if (x >= 0) grid[GROUND - 3 + (i % 2)][x] = theme.accent
+      }
+      // skater: rides the board, little weight shift and arm swing
+      const sway = Math.round(Math.sin(t / 7))
+      const push = Math.floor(t / 9) % 3 === 0
+      const body = ["..hHH.", ".SSKS.", push ? "SBOOB." : ".BOOBS"]
+      const legs = push ? ".W..W." : ".W.W.."
+      const sprite = [...body, legs]
+      const top = GROUND - 2 - sprite.length
+      sprite.forEach((line, y) =>
+        [...line].forEach((ch, x) => {
+          const col = C[ch]
+          if (col) grid[top + y][RUNNER_X + x + sway] = col
+        }),
+      )
+      // board + spinning wheels
+      for (let x = 0; x < 8; x++) grid[GROUND - 2][RUNNER_X - 1 + x + sway] = board
+      const spin = Math.floor(t / 2) % 2
+      for (const wx of [0, 6]) grid[GROUND - 1][RUNNER_X + wx + sway] = spin ? wheel : dim
     }
-    // skater: rides the board, little weight shift and arm swing
-    const sway = Math.round(Math.sin(t / 7))
-    const push = Math.floor(t / 9) % 3 === 0
-    const body = ["..hHH.", ".SSKS.", push ? "SBOOB." : ".BOOBS"]
-    const legs = push ? ".W..W." : ".W.W.."
-    const sprite = [...body, legs]
-    const top = GROUND - 2 - sprite.length
-    sprite.forEach((line, y) =>
-      [...line].forEach((ch, x) => {
-        const col = C[ch]
-        if (col) grid[top + y][RUNNER_X + x + sway] = col
-      }),
-    )
-    // board + spinning wheels
-    for (let x = 0; x < 8; x++) grid[GROUND - 2][RUNNER_X - 1 + x + sway] = board
-    const spin = Math.floor(t / 2) % 2
-    for (const wx of [0, 6]) grid[GROUND - 1][RUNNER_X + wx + sway] = spin ? wheel : dim
+    if (style === "runner") {
+      const step = Math.floor(t / 2) % 2
+      const bob = step === 0 ? 0 : -1
+      const sprite = [
+        "..hHH.",
+        ".SSKS.",
+        step ? ".BBBB." : "BBBB..",
+        ".BBBB.",
+        step ? "..OO.." : ".O.O..",
+        step ? "..WW.." : "W...W.",
+      ]
+      const top = GROUND - sprite.length + bob + 1
+      sprite.forEach((line, y) =>
+        [...line].forEach((ch, x) => {
+          const col = C[ch]
+          if (col && top + y >= 0 && top + y < GROUND) grid[top + y][RUNNER_X + 6 + x] = col
+        }),
+      )
+      for (let i = 0; i < 3; i++) {
+        const x = RUNNER_X + 4 - ((t + i * 3) % 6)
+        if (x >= 0) grid[GROUND - 2 - (i % 3)][x] = theme.accent
+      }
+    }
+    if (style === "rocket") {
+      const flame = [theme.accent, theme.secondary, theme.text]
+      const wob = Math.round(Math.sin(t / 5))
+      const f = t % 3
+      const sprite = [
+        "...AA.....",
+        ".FBBBBBWW.",
+        "FFBBKBBBWW",
+        ".FBBBBBWW.",
+        "...AA.....",
+      ]
+      const left = 12
+      const top = 1 + wob
+      const RC: Record<string, RGBA> = { A: theme.accent, B: theme.primary, W: theme.text, K: EYE }
+      sprite.forEach((line, y) =>
+        [...line].forEach((ch, x) => {
+          const col = ch === "F" ? (x === 0 && f === 0 ? undefined : flame[(f + y) % 2]) : RC[ch]
+          if (col) grid[top + y][left + x] = col
+        }),
+      )
+      // stars rush to the left
+      for (let k = 0; k < 9; k++) {
+        const speed = 1 + (k % 3)
+        const x = (((k * 7 - t * speed) % W) + W) % W
+        const y = (k * 3) % H
+        if (!(x >= left - 1 && x < left + 10 && y >= top && y < top + 5)) grid[y][x] = k % 2 ? dim : tick
+      }
+    }
+    if (style === "cat") {
+      const wag = Math.floor(t / 4) % 2
+      const blink = t % 40 > 37
+      const stride = Math.floor(t / 2) % 2
+      const CC: Record<string, RGBA> = { P: theme.primary, G: blink ? theme.primary : theme.accent, T: tint(theme.primary, theme.background, 0.2) }
+      const sprite = [
+        wag ? "T.....P.P." : "......P.P.",
+        wag ? "T.....PPPP" : "T.....PPPP",
+        wag ? "TPPPPPPGPG" : ".PPPPPPGPG",
+        ".PPPPPPPP.",
+        stride ? ".P.P..P.P." : "..P.P.P.P.",
+      ]
+      const left = RUNNER_X + 8
+      const top = GROUND - sprite.length
+      sprite.forEach((line, y) =>
+        [...line].forEach((ch, x) => {
+          const col = CC[ch]
+          if (col) grid[top + y][left + x] = col
+        }),
+      )
+      // paw prints in the road behind
+      for (let i = 0; i < 3; i++) {
+        const x = left - 2 - ((t + i * 5) % 12)
+        if (x >= 0) grid[GROUND - 1][x] = tick
+      }
+    }
+    if (style === "robot") {
+      const blink = t % 30 > 27
+      const step = Math.floor(t / 3) % 2
+      const RB: Record<string, RGBA> = { M: theme.primary, E: blink ? theme.primary : theme.accent, A: theme.accent, L: theme.text }
+      const sprite = [
+        "....A.....",
+        "..MMMMMM..",
+        "..MEMMEM..",
+        "..MMMMMM..",
+        ".LMMLLMML.",
+        step ? "..M.MM.M.." : "..MM..MM..",
+      ]
+      const left = RUNNER_X + 6
+      const top = GROUND - sprite.length
+      sprite.forEach((line, y) =>
+        [...line].forEach((ch, x) => {
+          const col = RB[ch]
+          if (col) grid[top + y][left + x] = col
+        }),
+      )
+    }
+    if (style === "ghost") {
+      const bob = Math.round(Math.sin(t / 4))
+      const wave = Math.floor(t / 3) % 2
+      const GC: Record<string, RGBA> = { G: theme.text, E: theme.primary, P: theme.accent }
+      const sprite = [
+        "..GGGGGG..",
+        ".GGGGGGGG.",
+        ".GEEGGEEG.",
+        ".GGGGGGGG.",
+        ".GGGPPGGG.",
+        wave ? ".GG.GG.GG." : "..GG.GG.GG",
+      ]
+      const left = RUNNER_X + 6
+      const top = GROUND - sprite.length + Math.max(0, bob)
+      sprite.forEach((line, y) =>
+        [...line].forEach((ch, x) => {
+          const col = GC[ch]
+          if (col && left + x < W) grid[top + y][left + x] = col
+        }),
+      )
+      for (let i = 0; i < 3; i++) {
+        const x = left - 2 - ((t + i * 4) % 10)
+        if (x >= 0) grid[GROUND - 3 - (i % 2)][x] = dim
+      }
+    }
     // run-length merge: adjacent cells with the same colors become one span (far fewer nodes to diff)
     const out: { ch: string; fg?: RGBA; bg?: RGBA }[][] = []
     for (let r = 0; r < H / 2; r++) {
@@ -131,6 +258,20 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     }
     return out
   })
+
+  const BRAILLE = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+  if (spinnerStyle() === "normal") {
+    return (
+      <box flexDirection="row" gap={1} alignItems="center" flexShrink={1} minWidth={0} height={1} overflow="hidden">
+        <text fg={theme.primary} wrapMode="none">{BRAILLE[n() % BRAILLE.length]}</text>
+        <RtlText fg={theme.textMuted} wrapMode="none">
+          {PHRASES[phrase()]}
+          <span style={{ fg: theme.primary }}>{".".repeat((Math.floor(n() / 5) % 3) + 1)}</span>
+        </RtlText>
+        {props.children}
+      </box>
+    )
+  }
 
   return (
     <box flexDirection="row" gap={2} alignItems="center" flexShrink={1} minWidth={0} height={4} overflow="hidden">

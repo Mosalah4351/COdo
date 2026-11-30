@@ -8,6 +8,7 @@ import { OpenCode, type SessionInfo } from "@opencode/client"
 import { Global } from "@opencode/util/global"
 import os from "os"
 import { tipsEnabled, toggleTips } from "./util/tips"
+import { SPINNER_STYLES, setSpinnerStyle, spinnerStyle } from "./util/spinner-style"
 import { neverAskMode, toggleNeverAsk } from "./util/permission-modes"
 import { DialogSelect } from "./ui/dialog-select"
 import { readFileSync } from "fs"
@@ -1011,6 +1012,34 @@ function App() {
         run: () => {
           const on = toggleTips()
           toast.show({ message: on ? "Tips on" : "Tips off", variant: "info" })
+        },
+      },
+      {
+        name: "spinner.style",
+        title: "Spinner style",
+        category: "System",
+        slash: { name: "spinner" },
+        run: () => {
+          dialog.replace(
+            () => (
+              <DialogSelect
+                drawer
+                title="Spinner style"
+                options={SPINNER_STYLES.map((style) => ({
+                  title: style.name,
+                  description: style.description,
+                  value: style.id,
+                  suffix: spinnerStyle() === style.id ? "✓" : undefined,
+                }))}
+                onSelect={(option) => {
+                  setSpinnerStyle(option.value)
+                  dialog.clear()
+                  toast.show({ message: `Spinner: ${option.title}`, variant: "info" })
+                }}
+              />
+            ),
+            () => {},
+          )
         },
       },
       {
