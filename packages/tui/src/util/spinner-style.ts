@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
-export type SpinnerStyle = "skater" | "runner" | "rocket" | "cat" | "robot" | "ghost" | "normal"
+export type SpinnerStyle = "skater" | "runner" | "rocket" | "cat" | "robot" | "penguin" | "normal"
 
 export const SPINNER_STYLES: { id: SpinnerStyle; name: string; description: string }[] = [
   { id: "skater", name: "Skating man", description: "The default: a skater rolling past floating code" },
@@ -11,7 +11,7 @@ export const SPINNER_STYLES: { id: SpinnerStyle; name: string; description: stri
   { id: "rocket", name: "Rocket", description: "A small rocket flying through the stars" },
   { id: "cat", name: "Cat", description: "A purple cat on a walk with a wagging tail" },
   { id: "robot", name: "Robot", description: "A little purple robot with blinking green eyes" },
-  { id: "ghost", name: "Ghost", description: "A friendly ghost floating along" },
+  { id: "penguin", name: "Penguin", description: "A little penguin waddling along" },
   { id: "normal", name: "Normal spinner", description: "A plain one-line spinner, lightest on the CPU" },
 ]
 

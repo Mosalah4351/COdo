@@ -217,29 +217,29 @@ export function Runner(props: { children?: JSX.Element } = {}) {
         }),
       )
     }
-    if (style === "ghost") {
-      const bob = Math.round(Math.sin(t / 4))
-      const wave = Math.floor(t / 3) % 2
-      const GC: Record<string, RGBA> = { G: RGBA.fromInts(250, 250, 250), E: RGBA.fromInts(30, 30, 40), P: RGBA.fromInts(255, 138, 160) }
+    if (style === "penguin") {
+      const step = Math.floor(t / 3) % 2
+      const sway = step ? 1 : 0
+      const PC: Record<string, RGBA> = { K: RGBA.fromInts(34, 40, 49), W: RGBA.fromInts(245, 246, 250), O: RGBA.fromInts(255, 159, 26), E: RGBA.fromInts(34, 40, 49) }
       const sprite = [
-        "..GGGGGG..",
-        ".GGGGGGGG.",
-        ".GEEGGEEG.",
-        ".GGGGGGGG.",
-        ".GGGPPGGG.",
-        wave ? ".GG.GG.GG." : "..GG.GG.GG",
+        "...KKKK...",
+        "..KWKKWK..",
+        "..KKOOKK..",
+        ".KKWWWWKK.",
+        ".KKWWWWKK.",
+        step ? "..OO..O..." : "...O..OO..",
       ]
-      const left = RUNNER_X + 6
-      const top = GROUND - sprite.length + Math.max(0, bob)
+      const left = RUNNER_X + 6 + sway
+      const top = GROUND - sprite.length
       sprite.forEach((line, y) =>
         [...line].forEach((ch, x) => {
-          const col = GC[ch]
+          const col = PC[ch]
           if (col && left + x < W) grid[top + y][left + x] = col
         }),
       )
       for (let i = 0; i < 3; i++) {
-        const x = left - 2 - ((t + i * 4) % 10)
-        if (x >= 0) grid[GROUND - 3 - (i % 2)][x] = dim
+        const x = left - 2 - ((t + i * 5) % 12)
+        if (x >= 0) grid[GROUND - 1][x] = tick
       }
     }
     // run-length merge: adjacent cells with the same colors become one span (far fewer nodes to diff)
