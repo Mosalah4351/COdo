@@ -34,7 +34,7 @@ export function Sidebar(props: { sessionID: string }) {
       >
         <box flexShrink={0} paddingBottom={1}>
           <Logo />
-          <text fg={legacy.primary} wrapMode="none">{"─".repeat(SESSION_SIDEBAR_WIDTH - 8)}</text>
+          <text fg={legacy.primary} wrapMode="none">{"─".repeat(SESSION_SIDEBAR_WIDTH - 6)}</text>
         </box>
         <box flexShrink={0} paddingRight={2} paddingBottom={1}>
           <text fg={legacy.primary}>▸ SESSION</text>
