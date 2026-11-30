@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "codo": "./bin/opencode.cjs",
+    "codo": "./bin/codo.cjs",
     "opencode2": "./bin/opencode2.cjs"
   },
   "files": [
