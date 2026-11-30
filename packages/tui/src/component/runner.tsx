@@ -58,7 +58,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
   let timer: ReturnType<typeof setInterval> | undefined
   let talk: ReturnType<typeof setInterval> | undefined
   onMount(() => {
-    timer = setInterval(() => setN((x) => x + 1), frameMs(110))
+    timer = setInterval(() => setN((x) => x + 1), frameMs(spinnerStyle() === "normal" ? 40 : 110))
     talk = setInterval(() => setPhrase((x) => (x + 7) % PHRASES.length), 2600)
   })
   onCleanup(() => {
@@ -259,15 +259,32 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     return out
   })
 
-  const BRAILLE = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
   if (spinnerStyle() === "normal") {
+    // The original COdo spinner (main 47b33c8): a comet "◉───····" shooting across 8 cells.
+    const width = 8
+    const tailLength = 4
+    const gap = 6
+    const period = width + tailLength + gap
+    const base = theme.primary
+    const comet = createMemo(() => {
+      const headPos = (n() % period) - tailLength
+      return Array.from({ length: width }, (_, i) => {
+        const dist = headPos - i
+        if (dist === 0) return { ch: "◉", fg: base }
+        if (dist > 0 && dist <= tailLength) {
+          const k = dist / tailLength
+          const alpha = Math.pow(1 - k, 1.5)
+          const c = RGBA.fromValues(base.r * (1 - k * 0.8), base.g * (1 - k * 0.6), base.b * (1 - k * 0.25), 1)
+          return { ch: dist <= 2 ? "─" : "╌", fg: tint(theme.background, c, alpha) }
+        }
+        return { ch: "·", fg: tint(theme.background, base, 0.12) }
+      })
+    })
     return (
       <box flexDirection="row" gap={1} alignItems="center" flexShrink={1} minWidth={0} height={1} overflow="hidden">
-        <text fg={theme.primary} wrapMode="none">{BRAILLE[n() % BRAILLE.length]}</text>
-        <RtlText fg={theme.textMuted} wrapMode="none">
-          {PHRASES[phrase()]}
-          <span style={{ fg: theme.primary }}>{".".repeat((Math.floor(n() / 5) % 3) + 1)}</span>
-        </RtlText>
+        <text wrapMode="none">
+          <For each={comet()}>{(c) => <span style={{ fg: c.fg }}>{c.ch}</span>}</For>
+        </text>
         {props.children}
       </box>
     )

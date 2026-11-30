@@ -12,7 +12,7 @@ export const SPINNER_STYLES: { id: SpinnerStyle; name: string; description: stri
   { id: "cat", name: "Cat", description: "A purple cat on a walk with a wagging tail" },
   { id: "robot", name: "Robot", description: "A little purple robot with blinking green eyes" },
   { id: "penguin", name: "Penguin", description: "A little penguin waddling along" },
-  { id: "normal", name: "Normal spinner", description: "A plain one-line spinner, lightest on the CPU" },
+  { id: "normal", name: "Normal spinner", description: "The original COdo spinner: a comet shooting across" },
 ]
 
 const file = path.join(os.homedir(), ".codo", "tui.json")
