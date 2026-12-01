@@ -75,7 +75,7 @@ export interface Options {
   readonly app?: ServerOptions["app"]
   /** Enforces HTTP Basic auth (user `opencode`) on every route but the machine link; omit to serve unauthenticated. */
   readonly password?: string
-  /** Extra browser origins allowed to call the API across sites, on top of localhost and opencode.ai. */
+  /** Extra browser origins allowed to call the API across sites, on top of localhost and same-host origins. */
   readonly cors?: ServerOptions["cors"]
   /** Inline opencode config content (JSON), same as `ServerOptions.config.content`. */
   readonly config?: { readonly content?: string }

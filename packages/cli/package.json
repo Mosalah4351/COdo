@@ -83,7 +83,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/opencode.git",
+    "url": "git+https://github.com/Mosalah4351/COdo.git",
     "directory": "packages/cli"
   }
 }

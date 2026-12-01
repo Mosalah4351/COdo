@@ -19,7 +19,7 @@ await packDistribution({
   root,
   name: pkg.name,
   command: "codo",
-  binary: "opencode",
+  binary: "codo",
   packagePrefix: "codo-cli-",
   archive: (target) => target.startsWith("linux-"),
 })
