@@ -1,7 +1,7 @@
 import { neverAskMode } from "../../util/permission-modes"
 import { Plugin } from "@opencode/plugin/tui"
 import { useLegacyTheme } from "../../context/theme-compat"
-import { createEffect, createMemo, createResource, For, Show } from "solid-js"
+import { createEffect, createMemo, createResource, createSignal, For, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useLocal } from "../../context/local"
 import { createGoal } from "../prompt/goal"
@@ -75,6 +75,16 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     if (j.status === "released") return theme.text.feedback.warning.base
     return muted()
   })
+  // The judge's verdict text, as in the old COdo: a collapsed "▶ ✓ Judge: met" line that opens on click to show the reason.
+  const [verdictOpen, setVerdictOpen] = createSignal(false)
+  const verdict = createMemo(() => {
+    const j = judge()
+    if (!j || !j.reason) return undefined
+    if (j.status === "met") return { icon: "✓", fg: theme.text.feedback.success.base, label: "Judge: met", reason: j.reason }
+    if (j.status === "impossible") return { icon: "⊘", fg: theme.text.feedback.error.base, label: "Judge: impossible", reason: j.reason }
+    if (j.status === "released") return { icon: "!", fg: muted(), label: "Judge: released (stopped)", reason: j.reason }
+    return { icon: "⟳", fg: theme.text.feedback.warning.base, label: `Judge [round ${j.attempt}]: not met`, reason: j.reason }
+  })
   const agent = createMemo(() => local.agent.current()?.name ?? "agent")
   const model = createMemo(() => {
     const cur = local.model.current()
@@ -89,6 +99,21 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
 
   return (
     <box flexDirection="column" flexShrink={0} gap={1}>
+      <Show when={verdict()}>
+        {(v) => (
+          <box flexDirection="column" flexShrink={0} paddingLeft={3} onMouseUp={() => setVerdictOpen((x) => !x)}>
+            <text wrapMode="none">
+              <span style={{ fg: muted() }}>{verdictOpen() ? "▼" : "▶"} </span>
+              <span style={{ fg: v().fg }}>{v().icon} {v().label}</span>
+            </text>
+            <Show when={verdictOpen()}>
+              <box paddingLeft={2}>
+                <text fg={muted()} wrapMode="word">{v().reason}</text>
+              </box>
+            </Show>
+          </box>
+        )}
+      </Show>
       <Show when={panelsVisible()}>
         <box flexDirection="row" gap={1} height={6} flexShrink={0}>
           <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
