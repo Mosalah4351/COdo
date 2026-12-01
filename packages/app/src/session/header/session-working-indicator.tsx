@@ -37,7 +37,7 @@ export function SessionWorkingIndicator(props: { sessionID?: string }) {
           "animate-out fade-out fill-mode-forwards": presence.animate() && !presence.show(),
         }}
       >
-        <CodoSpinner class="shrink-0" />
+        <CodoSpinner class="shrink-0 size-4" />
       </span>
     </Show>
   )
