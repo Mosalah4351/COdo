@@ -1,6 +1,6 @@
 {
-  "name": "OpenCode",
-  "short_name": "OpenCode",
+  "name": "COdo",
+  "short_name": "COdo",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -30,7 +30,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#080808",
-  "background_color": "#080808",
+  "theme_color": "#1a0d2e",
+  "background_color": "#1a0d2e",
   "display": "standalone"
 }

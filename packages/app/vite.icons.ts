@@ -3,18 +3,18 @@ import type { Plugin } from "vite"
 import manifest from "./manifest.json" with { type: "json" }
 
 export function icons(channel: string): Plugin {
-  const selected = channel === "beta" || channel === "prod" ? channel : "dev"
-  const prefix = `icons/${selected}`
+  // COdo: the web UI uses its own icon set (the COdo terminal-prompt mark), not the desktop app icons.
+  const prefix = `icons/codo`
 
   const iconFiles = [
     ...Object.entries({
-      "favicon.ico": "icon.ico",
-      "apple-touch-icon.png": "ios/AppIcon-60x60@3x.png",
-      "web-app-manifest-192x192.png": "android/mipmap-xxxhdpi/ic_launcher.png",
-      "web-app-manifest-512x512.png": "icon.png",
+      "favicon.ico": "favicon.ico",
+      "apple-touch-icon.png": "apple-touch-icon.png",
+      "web-app-manifest-192x192.png": "web-app-manifest-192x192.png",
+      "web-app-manifest-512x512.png": "web-app-manifest-512x512.png",
     }).map(([name, source]) => ({
       fileName: `${prefix}/${name}`,
-      source: readFileSync(new URL(`../desktop/icons/${selected}/${source}`, import.meta.url)),
+      source: readFileSync(new URL(`./icons/codo/${source}`, import.meta.url)),
       type: name.endsWith(".ico") ? "image/x-icon" : "image/png",
     })),
   ]
