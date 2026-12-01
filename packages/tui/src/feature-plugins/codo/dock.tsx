@@ -75,15 +75,22 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     if (j.status === "released") return theme.text.feedback.warning.base
     return muted()
   })
-  // The judge's verdict text, as in the old COdo: a collapsed "▶ ✓ Judge: met" line that opens on click to show the reason.
-  const [verdictOpen, setVerdictOpen] = createSignal(false)
-  const verdict = createMemo(() => {
-    const j = judge()
-    if (!j || !j.reason) return undefined
-    if (j.status === "met") return { icon: "✓", fg: theme.text.feedback.success.base, label: "Judge: met", reason: j.reason }
-    if (j.status === "impossible") return { icon: "⊘", fg: theme.text.feedback.error.base, label: "Judge: impossible", reason: j.reason }
-    if (j.status === "released") return { icon: "!", fg: muted(), label: "Judge: released (stopped)", reason: j.reason }
-    return { icon: "⟳", fg: theme.text.feedback.warning.base, label: `Judge [round ${j.attempt}]: not met`, reason: j.reason }
+  // The judge's verdict text, one collapsed line per round as in the old COdo ("▶ ⟳ Judge [round 1]: not met"); click to read the reason.
+  const [openRounds, setOpenRounds] = createSignal<ReadonlySet<number>>(new Set())
+  const toggleRound = (attempt: number) =>
+    setOpenRounds((cur) => {
+      const next = new Set(cur)
+      if (!next.delete(attempt)) next.add(attempt)
+      return next
+    })
+  const rounds = createMemo(() => {
+    const list = judge()?.rounds ?? []
+    return list.slice(-6).map((r) => {
+      if (r.verdict === "met") return { ...r, icon: "✓", fg: theme.text.feedback.success.base, label: "Judge: met" }
+      if (r.verdict === "impossible") return { ...r, icon: "⊘", fg: theme.text.feedback.error.base, label: "Judge: impossible" }
+      if (r.verdict === "released") return { ...r, icon: "!", fg: muted(), label: "Judge: released (stopped)" }
+      return { ...r, icon: "⟳", fg: theme.text.feedback.warning.base, label: `Judge [round ${r.attempt}]: not met` }
+    })
   })
   const agent = createMemo(() => local.agent.current()?.name ?? "agent")
   const model = createMemo(() => {
@@ -99,20 +106,24 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
 
   return (
     <box flexDirection="column" flexShrink={0} gap={1}>
-      <Show when={verdict()}>
-        {(v) => (
-          <box flexDirection="column" flexShrink={0} paddingLeft={3} onMouseUp={() => setVerdictOpen((x) => !x)}>
-            <text wrapMode="none">
-              <span style={{ fg: muted() }}>{verdictOpen() ? "▼" : "▶"} </span>
-              <span style={{ fg: v().fg }}>{v().icon} {v().label}</span>
-            </text>
-            <Show when={verdictOpen()}>
-              <box paddingLeft={2}>
-                <text fg={muted()} wrapMode="word">{v().reason}</text>
+      <Show when={rounds().length > 0}>
+        <box flexDirection="column" flexShrink={0} paddingLeft={3}>
+          <For each={rounds()}>
+            {(v) => (
+              <box flexDirection="column" flexShrink={0} onMouseUp={() => toggleRound(v.attempt)}>
+                <text wrapMode="none">
+                  <span style={{ fg: muted() }}>{openRounds().has(v.attempt) ? "▼" : "▶"} </span>
+                  <span style={{ fg: v.fg }}>{v.icon} {v.label}</span>
+                </text>
+                <Show when={openRounds().has(v.attempt)}>
+                  <box paddingLeft={2}>
+                    <text fg={muted()} wrapMode="word">{v.reason}</text>
+                  </box>
+                </Show>
               </box>
-            </Show>
-          </box>
-        )}
+            )}
+          </For>
+        </box>
       </Show>
       <Show when={panelsVisible()}>
         <box flexDirection="row" gap={1} height={6} flexShrink={0}>

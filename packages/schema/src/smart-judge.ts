@@ -7,6 +7,14 @@ import { optional } from "./schema.js"
 export const Status = Schema.Literals(["active", "met", "impossible", "released"])
 export type Status = typeof Status.Type
 
+/** One judge check: what the judge decided and why (a history line per round). */
+export const Round = Schema.Struct({
+  attempt: Schema.Number,
+  verdict: Schema.Literals(["unmet", "met", "impossible", "released"]),
+  reason: Schema.String,
+})
+export type Round = typeof Round.Type
+
 export interface State extends Schema.Schema.Type<typeof State> {}
 export const State = Schema.Struct({
   id: Schema.String,
@@ -14,6 +22,8 @@ export const State = Schema.Struct({
   status: Status,
   /** The judge's latest reason: what is missing, the evidence it found, or why it released. */
   reason: optional(Schema.String),
+  /** Every judge check so far, oldest first. */
+  rounds: optional(Schema.Array(Round)),
   /** Judge checks so far. */
   attempt: Schema.Number,
   maxAttempts: Schema.Number,

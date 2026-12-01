@@ -67,7 +67,15 @@ export const Plugin = define({
 
     const settle = (sessionID: string, state: SmartJudge.State, status: SmartJudge.Status, reason: string) =>
       Clock.currentTimeMillis.pipe(
-        Effect.flatMap((now) => write(sessionID, { ...state, status, reason, updatedAt: now })),
+        Effect.flatMap((now) =>
+          write(sessionID, {
+            ...state,
+            status,
+            reason,
+            rounds: [...(state.rounds ?? []), { attempt: state.attempt, verdict: status === "active" ? "unmet" : status, reason }],
+            updatedAt: now,
+          }),
+        ),
       )
 
     const idle = Effect.fn("SmartJudge.idle")(function* (sessionID: Session.ID, background: ReadonlyArray<any>) {
@@ -100,7 +108,7 @@ export const Plugin = define({
       if (verdict?.ok) return yield* settle(sessionID, { ...latest, attempt }, "met", verdict.reason)
       if (verdict?.impossible) return yield* settle(sessionID, { ...latest, attempt }, "impossible", verdict.reason)
       const reason = verdict?.reason ?? "The judge returned no usable verdict"
-      yield* write(sessionID, { ...latest, attempt, reason, updatedAt: yield* Clock.currentTimeMillis })
+      yield* write(sessionID, { ...latest, attempt, reason, rounds: [...(latest.rounds ?? []), { attempt, verdict: "unmet" as const, reason }], updatedAt: yield* Clock.currentTimeMillis })
       yield* ctx.session.synthetic({
         sessionID,
         text: CONTINUE(attempt, reason),
