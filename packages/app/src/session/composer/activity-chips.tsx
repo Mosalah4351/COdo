@@ -3,7 +3,7 @@ import { IconButton } from "@opencode/ui/icon-button"
 import { Loader } from "@opencode/ui/loader"
 import { Menu } from "@opencode/ui/menu"
 import { MenuScroll } from "@opencode/ui/menu-scroll"
-import { SessionProgressIndicatorV2 } from "@opencode/session-ui/v2/session-progress-indicator-v2"
+import { CodoSpinner } from "@/components/codo-spinner"
 import type { ShellOutputInput, ShellOutputOutput } from "@opencode/client/promise"
 import { stripAnsi } from "@opencode/session-ui/tools/ansi"
 import { Key } from "@solid-primitives/keyed"
@@ -273,7 +273,7 @@ export function SessionActivityChips(props: {
             classList={{ "animate-in fade-in": view().enter }}
           >
             <span data-composer-pill-icon class="flex size-4 shrink-0 items-center justify-center">
-              <SessionProgressIndicatorV2 />
+              <CodoSpinner class="size-4" />
             </span>
             <span data-slot="session-activity-summary" class="flex min-w-0 items-center gap-2 overflow-hidden">
               {language.activitySummaryRich(counts(), (text) => (
@@ -301,7 +301,7 @@ export function SessionActivityChips(props: {
 
                         return (
                           <Menu.Item {...handlers}>
-                            <SessionProgressIndicatorV2 class="shrink-0 text-v2-icon-icon-muted" />
+                            <CodoSpinner class="shrink-0 size-4 text-v2-icon-icon-muted" />
                             <span class="shrink-0 font-[530]">
                               <bdi>
                                 {(() => {

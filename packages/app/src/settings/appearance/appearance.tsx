@@ -1,7 +1,8 @@
-import { Component, Show } from "solid-js"
+import { Component, createMemo, Show } from "solid-js"
 import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
 import { useLanguage } from "@/runtime/i18n/language"
+import { CODO_SPINNERS, codoSpinner, setCodoSpinner, type CodoSpinnerId } from "@/components/codo-spinner"
 import { ExternalLink } from "@/runtime/platform/external-link"
 import { SettingsList } from "@/settings/list"
 import { SettingsRow } from "@/settings/row"
@@ -15,6 +16,8 @@ const reduceMotionOptions = [
   { value: "on" as const, label: "settings.appearance.row.reduceMotion.on" as const },
   { value: "off" as const, label: "settings.appearance.row.reduceMotion.off" as const },
 ]
+
+const spinnerOptions: CodoSpinnerId[] = [...CODO_SPINNERS]
 
 const fontSettings = {
   ui: {
@@ -65,6 +68,35 @@ const FontSetting: Component<{
           style={{ "font-family": props.fonts[config().font]().family }}
         />
       </div>
+    </SettingsRow>
+  )
+}
+
+const SpinnerSetting: Component = () => {
+  const language = useLanguage()
+
+  const options = createMemo(() =>
+    spinnerOptions.map((id) => ({
+      value: id,
+      label: language.t(`settings.appearance.row.spinner.option.${id}`),
+    })),
+  )
+
+  return (
+    <SettingsRow
+      title={language.t("settings.appearance.row.spinner.title")}
+      description={language.t("settings.appearance.row.spinner.description")}
+    >
+      <Select
+        data-action="settings-spinner"
+        options={options()}
+        current={options().find((option) => option.value === codoSpinner())}
+        placement="bottom-end"
+        gutter={6}
+        value={(option) => option.value}
+        label={(option) => option.label}
+        onSelect={(option) => option && setCodoSpinner(option.value)}
+      />
     </SettingsRow>
   )
 }
@@ -168,6 +200,7 @@ export const SettingsAppearance: Component = () => {
                 onSelect={(option) => option && appearance.reduceMotion.select(option.value)}
               />
             </SettingsRow>
+            <SpinnerSetting />
           </SettingsList>
         </div>
       </div>
