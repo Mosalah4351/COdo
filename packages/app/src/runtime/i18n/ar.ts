@@ -324,6 +324,7 @@ export const dict = {
   "home.hero.tagline": "حدّد هدفًا. COdo يُنجزه.",
   "workbench.pane.toggle": "قائمة الجلسات",
   "workbench.pane.title": "الجلسات",
+  "workbench.pane.resize": "اسحب لتغيير عرض قائمة الجلسات، وانقر نقرًا مزدوجًا لإعادة الضبط",
   "home.projects": "المشاريع",
   "home.project.add": "إضافة مشروع",
   "home.recentlyClosed": "المغلقة مؤخرًا",

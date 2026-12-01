@@ -13,7 +13,47 @@ type WorkbenchProject = Parameters<typeof projectSessionDirectories>[0]
 
 // COdo workbench: a compact sessions list docked next to the active session, so switching
 // sessions never goes back Home. Shown and hidden from the titlebar toggle; the setting
-// persists (settings.appearance.workbenchPane).
+// persists (settings.appearance.workbenchPane). Its width is user-adjustable by dragging
+// the edge handle and persists too (settings.appearance.workbenchPaneWidth).
+export const WORKBENCH_PANE_DEFAULT_WIDTH = 260
+
+// Drag handle that resizes the workbench pane. Sits on the pane's inline-end edge (the side
+// facing the content), works left- and right-to-left, and double-click resets to the default
+// width. Shared by the session pane and the home sessions column.
+export function WorkbenchResizeHandle() {
+  const settings = useSettings()
+  const language = useLanguage()
+
+  const onPointerDown = (event: PointerEvent) => {
+    event.preventDefault()
+    const handle = event.currentTarget as HTMLElement
+    const rtl = getComputedStyle(handle).direction === "rtl"
+    const startX = event.clientX
+    const startWidth = settings.appearance.workbenchPaneWidth()
+    handle.setPointerCapture(event.pointerId)
+    const move = (moveEvent: PointerEvent) => {
+      const delta = rtl ? startX - moveEvent.clientX : moveEvent.clientX - startX
+      settings.appearance.setWorkbenchPaneWidth(startWidth + delta)
+    }
+    const stop = () => handle.removeEventListener("pointermove", move)
+    handle.addEventListener("pointermove", move)
+    handle.addEventListener("pointerup", stop, { once: true })
+    handle.addEventListener("pointercancel", stop, { once: true })
+  }
+
+  return (
+    <div
+      data-slot="workbench-resize-handle"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={language.t("workbench.pane.resize")}
+      title={language.t("workbench.pane.resize")}
+      onPointerDown={onPointerDown}
+      onDblClick={() => settings.appearance.setWorkbenchPaneWidth(WORKBENCH_PANE_DEFAULT_WIDTH)}
+    />
+  )
+}
+
 export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: string }) {
   const server = useServer()
   const language = useLanguage()
@@ -40,7 +80,7 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
 
   return (
     <Show when={settings.appearance.workbenchPane()}>
-      <div data-component="workbench-pane">
+      <div data-component="workbench-pane" style={{ width: `${settings.appearance.workbenchPaneWidth()}px` }}>
         <div data-slot="workbench-pane-header">
           <span data-slot="workbench-pane-title">{language.t("workbench.pane.title")}</span>
           <span data-slot="workbench-pane-count">{sessions().length}</span>
@@ -65,6 +105,7 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
             <div data-slot="workbench-pane-empty">…</div>
           </Show>
         </div>
+        <WorkbenchResizeHandle />
       </div>
     </Show>
   )

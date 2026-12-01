@@ -163,6 +163,7 @@ const appearanceSchema = Persistence.struct({
   sidebarOpen: Persistence.optional(Schema.Boolean),
   // COdo workbench: the sessions list pane next to Home and the active session.
   workbenchPane: Persistence.optional(Schema.Boolean),
+  workbenchPaneWidth: Persistence.optional(Schema.Number),
   reduceMotion: Schema.Literals(["system", "on", "off"]),
 })
 
@@ -569,6 +570,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         workbenchPane: withFallback(() => store.appearance?.workbenchPane, true),
         setWorkbenchPane(value: boolean) {
           setStore("appearance", "workbenchPane", value)
+        },
+        workbenchPaneWidth: withFallback(() => store.appearance?.workbenchPaneWidth, 260),
+        setWorkbenchPaneWidth(value: number) {
+          setStore("appearance", "workbenchPaneWidth", Math.min(480, Math.max(200, Math.round(value))))
         },
         reduceMotion,
         setReduceMotion(value: ReduceMotion) {

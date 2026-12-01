@@ -1,5 +1,6 @@
 /* COdo workbench pane: compact sessions list docked beside the active session. */
 [data-component="workbench-pane"] {
+  position: relative;
   width: 260px;
   flex: none;
   display: flex;
@@ -88,6 +89,44 @@
   text-align: center;
 }
 
+/* Resize handle: an invisible strip on the pane's content-facing edge with an accent line
+   on hover/drag. Double-click resets to the default width. */
+[data-slot="workbench-resize-handle"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -9px;
+  width: 18px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 50;
+}
+
+[data-slot="workbench-resize-handle"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: 8px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 120ms ease;
+}
+
+[data-slot="workbench-resize-handle"]:hover::after,
+[data-slot="workbench-resize-handle"]:active::after {
+  background: var(--v2-icon-icon-accent);
+}
+
+/* The pane clips its contents (rounded corners), so its handle lives just inside the edge. */
+[data-component="workbench-pane"] [data-slot="workbench-resize-handle"] {
+  inset-inline-end: 0;
+  width: 10px;
+}
+
+[data-component="workbench-pane"] [data-slot="workbench-resize-handle"]::after {
+  inset-inline-start: 6px;
+}
+
 /* Narrow windows: float the pane over the transcript instead of squeezing it. */
 @media (max-width: 900px) {
   [data-component="workbench-pane"] {
@@ -95,11 +134,23 @@
     inset-block: 0;
     inset-inline-start: 0;
     z-index: 40;
+    max-width: calc(100vw - 48px);
     border-radius: 0 10px 10px 0;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   }
 
   [dir="rtl"] [data-component="workbench-pane"] {
     border-radius: 10px 0 0 10px;
+  }
+
+  [data-component="workbench-pane"] [data-slot="workbench-resize-handle"] {
+    display: none;
+  }
+}
+
+/* Home shows the sessions column full-width below lg, where resizing makes no sense. */
+@media (max-width: 1023px) {
+  [data-slot="home-workbench-column"] [data-slot="workbench-resize-handle"] {
+    display: none;
   }
 }

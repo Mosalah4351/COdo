@@ -15,6 +15,7 @@ import { HomeUtilityNav } from "./projects/view"
 import { HomeProjects } from "./projects/region"
 import { createHomeScrollController } from "./scroll"
 import { CodoHero } from "@/new-session/codo-hero"
+import { WorkbenchResizeHandle } from "@/shell/workbench-pane"
 import { createHomeSessionSearchController } from "./sessions/search"
 import { createHomeSessionsController } from "./sessions/controller"
 import { HomeSessions } from "./sessions/region"
@@ -112,34 +113,46 @@ export function HomeView(props: {
                 ? "mx-auto grid min-h-full w-full max-w-[768px] grid-rows-[minmax(0,1fr)] px-3 lg:px-6"
                 : `
             mx-auto grid min-h-full w-full max-w-none grid-rows-[auto_minmax(0,1fr)] gap-4 px-3
-            max-md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-6 lg:px-6
+            max-md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[var(--codo-wb-w,260px)_minmax(0,1fr)] lg:grid-rows-1 lg:gap-6 lg:px-6
           `
             }
+            style={{ "--codo-wb-w": `${settings.appearance.workbenchPaneWidth()}px` }}
           >
             <Show
               when={scoped()}
               fallback={
                 <>
                   <Show when={workbenchOn()}>
-                    <HomeSessions
-                      sessions={props.sessions}
-                      search={props.search}
-                      scroll={scroll}
-                      searchScope={
-                        <HomeProjects
-                          projects={props.projects}
-                          dropdown
-                          scope
-                          onPick={props.searchInline ? undefined : props.search.query.close}
-                        />
-                      }
-                      searchInline={props.searchInline}
-                    />
+                    <div data-slot="home-workbench-column" class="relative flex min-h-0 min-w-0">
+                      <HomeSessions
+                        sessions={props.sessions}
+                        search={props.search}
+                        scroll={scroll}
+                        searchScope={
+                          <HomeProjects
+                            projects={props.projects}
+                            dropdown
+                            scope
+                            onPick={props.searchInline ? undefined : props.search.query.close}
+                          />
+                        }
+                        searchInline={props.searchInline}
+                      />
+                      <WorkbenchResizeHandle />
+                    </div>
                   </Show>
+                  {/* With the sessions column shown, the hero centers on the whole screen: a
+                      negative start margin of one column width plus gap shifts the stretched
+                      box over the column, moving its center to the grid's center. */}
                   <div
                     data-slot="home-workbench-welcome"
-                    class="hidden min-h-0 items-center justify-center lg:flex"
+                    class="pointer-events-none hidden min-h-0 items-center justify-center lg:flex"
                     classList={{ "col-span-2": !workbenchOn() }}
+                    style={
+                      workbenchOn()
+                        ? { "margin-inline-start": `${-(settings.appearance.workbenchPaneWidth() + 24)}px` }
+                        : undefined
+                    }
                   >
                     <CodoHero />
                   </div>
