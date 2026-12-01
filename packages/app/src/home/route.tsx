@@ -141,18 +141,13 @@ export function HomeView(props: {
                       <WorkbenchResizeHandle />
                     </div>
                   </Show>
-                  {/* With the sessions column shown, the hero centers on the whole screen: a
-                      negative start margin of one column width plus gap shifts the stretched
-                      box over the column, moving its center to the grid's center. */}
+                  {/* The hero centers within the free content area beside the sessions column
+                      (plain grid-track centering), and across the full width when the column is
+                      hidden. */}
                   <div
                     data-slot="home-workbench-welcome"
-                    class="pointer-events-none hidden min-h-0 items-center justify-center lg:flex"
+                    class="hidden min-h-0 items-center justify-center lg:flex"
                     classList={{ "col-span-2": !workbenchOn() }}
-                    style={
-                      workbenchOn()
-                        ? { "margin-inline-start": `${-(settings.appearance.workbenchPaneWidth() + 24)}px` }
-                        : undefined
-                    }
                   >
                     <CodoHero />
                   </div>
