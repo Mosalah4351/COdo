@@ -520,3 +520,34 @@
     --v2-illustration-illustration-layer-03: var(--v2-grey-700);
   }
 }
+
+@layer theme {
+  /* COdo dark palette: deep purple surfaces, violet accents, neon green for selection and success.
+     Matches the TUI "codo" theme (packages/tui/src/theme/assets/codo.json). Appended last so it wins. */
+  [data-color-scheme="dark"] {
+    --v2-background-bg-base: #211038;
+    --v2-background-bg-deep: #1a0d2e;
+    --v2-background-bg-layer-01: #211038;
+    --v2-background-bg-layer-02: #281342;
+    --v2-background-bg-layer-03: #2f164c;
+    --v2-background-bg-layer-04: #361956;
+    --v2-background-bg-inverse: #eeeeee;
+    --v2-background-bg-contrast: #3d1c60;
+    --v2-background-bg-accent: #a020f0;
+
+    --v2-text-text-accent: #bf5fff;
+    --v2-text-text-accent-hover: #d19aff;
+    --v2-text-text-code-accent: #d19aff;
+
+    --v2-icon-icon-accent: #bf5fff;
+    --v2-icon-icon-accent-hover: #d19aff;
+
+    --v2-border-border-focus: #bf5fff;
+
+    --v2-state-bg-success: #14301c;
+    --v2-state-fg-success: #7fd88f;
+    --v2-state-border-success: #2d5a3a;
+
+    --v2-markdown-code-span-fg: #d19aff;
+  }
+}

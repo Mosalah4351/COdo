@@ -101,7 +101,9 @@ type Step = { readonly state: ActiveState; readonly effects: readonly ThemeEffec
 const NO_EFFECTS: readonly ThemeEffect[] = []
 
 export function parseColorScheme(value: string | null | undefined): ColorScheme {
-  return value === "light" || value === "dark" ? value : "system"
+  // COdo starts dark; a stored choice always wins.
+  if (value === "light" || value === "dark") return value
+  return value === "system" ? "system" : "dark"
 }
 
 export function createThemeState(input: {
