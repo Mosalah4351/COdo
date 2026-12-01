@@ -322,6 +322,8 @@ export const dict = {
   "codo.dock.round.impossible": "مستحيل",
   "codo.dock.round.released": "مُفرَج عنه",
   "home.hero.tagline": "حدّد هدفًا. COdo يُنجزه.",
+  "workbench.pane.toggle": "قائمة الجلسات",
+  "workbench.pane.title": "الجلسات",
   "home.projects": "المشاريع",
   "home.project.add": "إضافة مشروع",
   "home.recentlyClosed": "المغلقة مؤخرًا",

@@ -14,6 +14,7 @@ import { createHomeProjectsController } from "./projects/controller"
 import { HomeUtilityNav } from "./projects/view"
 import { HomeProjects } from "./projects/region"
 import { createHomeScrollController } from "./scroll"
+import { CodoHero } from "@/new-session/codo-hero"
 import { createHomeSessionSearchController } from "./sessions/search"
 import { createHomeSessionsController } from "./sessions/controller"
 import { HomeSessions } from "./sessions/region"
@@ -78,6 +79,9 @@ export function HomeView(props: {
   // Between md and lg the projects column has no room beside the sessions, so the picker moves into the search field.
   const tablet = createMediaQuery("(min-width: 768px) and (max-width: 1023px)")
   const scoped = () => props.projectScope || tablet()
+  // COdo workbench: Home is a sessions list beside a welcome pane; the titlebar toggle hides the list.
+  const settings = useSettings()
+  const workbenchOn = () => settings.appearance.workbenchPane()
 
   const scroll = createHomeScrollController(props.search.result.groups)
 
@@ -107,20 +111,46 @@ export function HomeView(props: {
               scoped()
                 ? "mx-auto grid min-h-full w-full max-w-[768px] grid-rows-[minmax(0,1fr)] px-3 lg:px-6"
                 : `
-            mx-auto grid min-h-full w-full max-w-[1056px] grid-rows-[auto_minmax(0,1fr)] gap-4 px-3
-            max-md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,720px)] lg:grid-rows-1 lg:gap-8 lg:px-6
+            mx-auto grid min-h-full w-full max-w-none grid-rows-[auto_minmax(0,1fr)] gap-4 px-3
+            max-md:grid-rows-[minmax(0,1fr)] lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-6 lg:px-6
           `
             }
           >
-            <Show when={!mobile() && !scoped()}>
-              <HomeProjects projects={props.projects} scroll={scroll} />
-            </Show>
-            <HomeSessions
-              sessions={props.sessions}
-              search={props.search}
-              scroll={scroll}
-              searchScope={
-                scoped() ? (
+            <Show
+              when={scoped()}
+              fallback={
+                <>
+                  <Show when={workbenchOn()}>
+                    <HomeSessions
+                      sessions={props.sessions}
+                      search={props.search}
+                      scroll={scroll}
+                      searchScope={
+                        <HomeProjects
+                          projects={props.projects}
+                          dropdown
+                          scope
+                          onPick={props.searchInline ? undefined : props.search.query.close}
+                        />
+                      }
+                      searchInline={props.searchInline}
+                    />
+                  </Show>
+                  <div
+                    data-slot="home-workbench-welcome"
+                    class="hidden min-h-0 items-center justify-center lg:flex"
+                    classList={{ "col-span-2": !workbenchOn() }}
+                  >
+                    <CodoHero />
+                  </div>
+                </>
+              }
+            >
+              <HomeSessions
+                sessions={props.sessions}
+                search={props.search}
+                scroll={scroll}
+                searchScope={
                   <HomeProjects
                     projects={props.projects}
                     dropdown
@@ -129,10 +159,10 @@ export function HomeView(props: {
                     // field. Inline search filters the list in place, so the query carries over to the new project.
                     onPick={props.searchInline ? undefined : props.search.query.close}
                   />
-                ) : undefined
-              }
-              searchInline={props.searchInline}
-            />
+                }
+                searchInline={props.searchInline}
+              />
+            </Show>
           </div>
         </ScrollView>
         <Show when={props.providerTip}>

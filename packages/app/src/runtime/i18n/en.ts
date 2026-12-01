@@ -685,6 +685,8 @@ export const dict = {
   "codo.dock.round.impossible": "impossible",
   "codo.dock.round.released": "released",
   "home.hero.tagline": "Set a goal. COdo gets it done.",
+  "workbench.pane.toggle": "Sessions list",
+  "workbench.pane.title": "Sessions",
   "home.projects": "Projects",
   "home.projects.all": "All projects",
   "home.project.add": "Add project",

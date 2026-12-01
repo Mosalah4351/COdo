@@ -161,6 +161,8 @@ const appearanceSchema = Persistence.struct({
   // Prototype: open tabs grouped by their project or server.
   tabGrouping: Persistence.optional(Schema.Literals(["none", "project", "server"])),
   sidebarOpen: Persistence.optional(Schema.Boolean),
+  // COdo workbench: the sessions list pane next to Home and the active session.
+  workbenchPane: Persistence.optional(Schema.Boolean),
   reduceMotion: Schema.Literals(["system", "on", "off"]),
 })
 
@@ -563,6 +565,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
         sidebarOpen: withFallback(() => store.appearance?.sidebarOpen, true),
         setSidebarOpen(value: boolean) {
           setStore("appearance", "sidebarOpen", value)
+        },
+        workbenchPane: withFallback(() => store.appearance?.workbenchPane, true),
+        setWorkbenchPane(value: boolean) {
+          setStore("appearance", "workbenchPane", value)
         },
         reduceMotion,
         setReduceMotion(value: ReduceMotion) {

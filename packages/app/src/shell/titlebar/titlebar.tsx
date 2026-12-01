@@ -823,6 +823,24 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                             {homeButton()}
                             <Show when={!settings.appearance.navigationPrototype()}>{searchButton()}</Show>
                             {automationsButton()}
+                            {/* COdo workbench: shows or hides the sessions list pane; the choice persists. */}
+                            <Tooltip placement="bottom" value={language.t("workbench.pane.toggle")} class="shrink-0">
+                              <IconButton
+                                type="button"
+                                variant="ghost-muted"
+                                size="large"
+                                class="!w-9 shrink-0"
+                                icon={
+                                  <Icon
+                                    name={settings.appearance.workbenchPane() ? "layout-left-full" : "layout-left"}
+                                  />
+                                }
+                                state={settings.appearance.workbenchPane() ? "pressed" : undefined}
+                                onClick={() => settings.appearance.setWorkbenchPane(!settings.appearance.workbenchPane())}
+                                aria-label={language.t("workbench.pane.toggle")}
+                                aria-pressed={settings.appearance.workbenchPane()}
+                              />
+                            </Tooltip>
                           </div>
                         </Show>
 
