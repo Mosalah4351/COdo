@@ -11,6 +11,11 @@ import { RetainedImage } from "./retained-image"
 import { action, parseReleaseVersion, type Policy } from "./updater-action"
 import { errorMessage } from "../util/error"
 
+// COdo: the upstream updater checks opencode.ai and reinstalls OpenCode packages, which would
+// replace a COdo install with upstream OpenCode. It stays disabled until COdo ships its own
+// release channel. Update with: npm install -g codo-ai
+export const UPDATER_DISABLED = true
+
 export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget"] as const
 
 export type Method = (typeof methods)[number]
@@ -481,6 +486,10 @@ const make = Effect.gen(function* () {
   }
 
   const upgrade = Effect.fnUntraced(function* (method: Method, input: string) {
+    if (UPDATER_DISABLED)
+      return yield* Effect.fail(
+        new Error("Updates are disabled in COdo builds. Update with: npm install -g codo-ai"),
+      )
     if (!parseReleaseVersion(input)) return yield* Effect.fail(new Error(`Invalid version: ${input}`))
     const version = input.trim().replace(/^v/, "")
     const packageName =
@@ -605,6 +614,10 @@ const make = Effect.gen(function* () {
   })
 
   const inspect = Effect.fnUntraced(function* () {
+    if (UPDATER_DISABLED) {
+      yield* Effect.logInfo("update check skipped", { reason: "codo-updater-disabled" })
+      return undefined
+    }
     if (OPENCODE_LOCAL || ["1", "true"].includes(process.env.OPENCODE_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")) {
       yield* Effect.logInfo("update check skipped", {
         reason: OPENCODE_LOCAL ? "local-install" : "disabled",
@@ -648,6 +661,10 @@ const make = Effect.gen(function* () {
   })
 
   const apply = Effect.fn("cli.updater.apply")(function* (version: string) {
+    if (UPDATER_DISABLED)
+      return yield* Effect.fail(
+        new Error("Updates are disabled in COdo builds. Update with: npm install -g codo-ai"),
+      )
     if (yield* install(version)) return
     const error = yield* managed(version)
     return yield* Effect.fail(
@@ -660,6 +677,7 @@ const make = Effect.gen(function* () {
   })
 
   const check = Effect.fn("cli.updater.check")(function* () {
+    if (UPDATER_DISABLED) return undefined
     if (OPENCODE_LOCAL)
       return {
         type: "unavailable" as const,

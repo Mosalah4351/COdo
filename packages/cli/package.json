@@ -1,12 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/cli",
+  "name": "codo-ai",
   "version": "3.0.0",
   "type": "module",
   "license": "MIT",
   "bin": {
-    "codo": "./bin/codo.cjs",
-    "opencode2": "./bin/opencode2.cjs"
+    "codo": "./bin/codo.cjs"
   },
   "files": [
     "bin"

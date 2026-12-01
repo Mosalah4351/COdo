@@ -94,7 +94,7 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
                 data-active={session.id === props.activeId ? "" : undefined}
                 onClick={() => navigate(sessionHref(server.key, session.id))}
               >
-                <span data-slot="workbench-pane-row-title">
+                <span data-slot="workbench-pane-row-title" dir="auto">
                   {sessionTabTitle(session.title, language.t("session.tab.session"))}
                 </span>
                 <span data-slot="workbench-pane-row-time">{when(session.time.updated)}</span>
