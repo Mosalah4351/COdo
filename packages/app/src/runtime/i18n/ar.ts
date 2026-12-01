@@ -308,7 +308,7 @@ export const dict = {
   "notification.session.error.title": "خطأ في الجلسة",
   "notification.session.error.fallbackDescription": "حدث خطأ",
   "home.title": "الرئيسية",
-  "home.hero.tagline": "وكيل البرمجة المجاني: اختر مشروعًا وابدأ.",
+  "home.hero.tagline": "حدّد هدفًا. COdo يُنجزه.",
   "home.projects": "المشاريع",
   "home.project.add": "إضافة مشروع",
   "home.recentlyClosed": "المغلقة مؤخرًا",

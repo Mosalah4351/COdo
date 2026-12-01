@@ -671,7 +671,7 @@ export const dict = {
   "notification.taskbar.badge.other": "{{count}} sessions need you",
 
   "home.title": "Home",
-  "home.hero.tagline": "The free coding agent: pick a project and start.",
+  "home.hero.tagline": "Set a goal. COdo gets it done.",
   "home.projects": "Projects",
   "home.projects.all": "All projects",
   "home.project.add": "Add project",
