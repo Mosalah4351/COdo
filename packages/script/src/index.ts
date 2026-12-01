@@ -33,10 +33,13 @@ const CHANNEL = await (async () => {
 const IS_PREVIEW = CHANNEL !== "latest"
 
 // The release workflow's plan job owns release versions; builds only read them.
-const VERSION = (() => {
+const VERSION = await (async () => {
   if (env.OPENCODE_VERSION) return env.OPENCODE_VERSION
   if (!IS_PREVIEW) throw new Error("OPENCODE_VERSION is required for latest-channel builds")
-  return `0.0.0-${CHANNEL}-${previewBuildNumber()}`
+  // COdo: preview builds carry the product version, so providers that gate on the client version
+  // (the free tier needs >= 1.18.0) accept dev and branch builds too.
+  const cliPkg = await Bun.file(path.resolve(import.meta.dir, "../../cli/package.json")).json()
+  return cliPkg.version ?? `0.0.0-${CHANNEL}-${previewBuildNumber()}`
 })()
 
 function previewBuildNumber() {

@@ -457,11 +457,11 @@ function SessionScreenContent(props: {
         </Switch>
       </div>
 
-      <CodoDock sessionID={() => session.identity.params.id} directory={location.directory} />
       {/* The composer region overflows this zero-height row upward, over a timeline that scrolls on underneath it. It
           stays shallower than the timeline's observed elements, so their resizes from its inset arrive in the same
-          ResizeObserver pass. */}
+          ResizeObserver pass. The COdo dock stacks directly above the composer here so the composer never covers it. */}
       <div class="relative z-[70] flex h-0 shrink-0 flex-col justify-end">
+        <CodoDock sessionID={() => session.identity.params.id} directory={location.directory} />
         <Show when={composer.active()} keyed>
           {(model) => (
             <ActiveSessionComposerRegion
