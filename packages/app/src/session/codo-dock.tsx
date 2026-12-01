@@ -1,6 +1,8 @@
 import { Goal } from "@opencode/schema/goal"
 import { SmartJudge } from "@opencode/schema/smart-judge"
+import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
+import { useDialog } from "@opencode/ui/context/dialog"
 import { createEffect, createSignal, For, on, onCleanup, Show, type Accessor } from "solid-js"
 import { useServer } from "@/runtime/server/current"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -8,7 +10,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 // COdo dock: the goal and smart-judge state of a session, ported from the TUI dock
 // (packages/tui/src/feature-plugins/codo/dock.tsx). Fetches through each plugin's RPC and
 // keeps current from its `changed` events; a change during a fetch is newer, so each takes a turn.
-function useCodoState(sessionID: Accessor<string | undefined>, directory: Accessor<string | undefined>) {
+export function useCodoState(sessionID: Accessor<string | undefined>, directory: Accessor<string | undefined>) {
   const server = useServer()
   const [goal, setGoal] = createSignal<Goal.State>()
   const [judge, setJudge] = createSignal<SmartJudge.State>()
@@ -64,13 +66,13 @@ function useCodoState(sessionID: Accessor<string | undefined>, directory: Access
   return { goal, judge }
 }
 
-function goalLabel(t: (key: string) => string | undefined, goal: Goal.State) {
+export function goalLabel(t: (key: string) => string | undefined, goal: Goal.State) {
   if (goal.status === "complete") return t("codo.dock.goal.met")
   if (goal.status === "paused") return t("codo.dock.goal.paused")
   return t("codo.dock.goal.active")
 }
 
-function judgeLabel(t: (key: string) => string | undefined, judge: SmartJudge.State) {
+export function judgeLabel(t: (key: string) => string | undefined, judge: SmartJudge.State) {
   if (judge.status === "met") return t("codo.dock.judge.met")
   if (judge.status === "impossible") return t("codo.dock.judge.impossible")
   if (judge.status === "released") return t("codo.dock.judge.released")
@@ -79,14 +81,14 @@ function judgeLabel(t: (key: string) => string | undefined, judge: SmartJudge.St
     : t("codo.dock.judge.armed")
 }
 
-const VERDICT_CLASS: Record<SmartJudge.Round["verdict"], string> = {
+export const VERDICT_CLASS: Record<SmartJudge.Round["verdict"], string> = {
   met: "text-v2-state-fg-success",
   unmet: "text-v2-state-fg-warning",
   impossible: "text-v2-state-fg-danger",
   released: "text-v2-text-text-muted",
 }
 
-function judgeStatusClass(judge: SmartJudge.State) {
+export function judgeStatusClass(judge: SmartJudge.State) {
   if (judge.status === "met") return "text-v2-state-fg-success"
   if (judge.status === "impossible") return "text-v2-state-fg-danger"
   if (judge.status === "released") return "text-v2-text-text-muted"
@@ -98,6 +100,16 @@ export function CodoDock(props: { sessionID: Accessor<string | undefined>; direc
   const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
   const { goal, judge } = useCodoState(props.sessionID, props.directory)
   const [expanded, setExpanded] = createSignal(false)
+  const dialog = useDialog()
+
+  // The full verdict history lives in its own dialog; the dock stays a summary.
+  const openHistory = () => {
+    const sessionID = props.sessionID()
+    if (!sessionID) return
+    void import("@/session/codo-history-dialog").then((x) => {
+      dialog.show(() => <x.DialogCodoHistory sessionID={sessionID} directory={props.directory()} />)
+    })
+  }
 
   return (
     <Show when={goal() || judge()}>
@@ -130,21 +142,30 @@ export function CodoDock(props: { sessionID: Accessor<string | undefined>; direc
         <Show when={judge()}>
           {(j) => (
             <div class="flex min-w-0 flex-col">
-              <button
-                type="button"
-                class="flex min-w-0 items-center gap-1.5 rounded-[4px] text-start hover:bg-v2-overlay-simple-overlay-hover"
-                aria-expanded={expanded()}
-                aria-label={t("codo.dock.details")}
-                onClick={() => setExpanded((v) => !v)}
-              >
-                <Icon
-                  name="chevron-down"
-                  class="size-3.5 shrink-0 text-v2-icon-icon-muted transition-transform duration-150"
-                  classList={{ "-rotate-90": !expanded() }}
+              <div class="flex min-w-0 items-center gap-1">
+                <button
+                  type="button"
+                  class="flex min-w-0 flex-1 items-center gap-1.5 rounded-[4px] text-start hover:bg-v2-overlay-simple-overlay-hover"
+                  aria-expanded={expanded()}
+                  aria-label={t("codo.dock.details")}
+                  onClick={() => setExpanded((v) => !v)}
+                >
+                  <Icon
+                    name="chevron-down"
+                    class="size-3.5 shrink-0 text-v2-icon-icon-muted transition-transform duration-150"
+                    classList={{ "-rotate-90": !expanded() }}
+                  />
+                  <span class={`shrink-0 font-medium ${judgeStatusClass(j())}`}>{judgeLabel(t, j())}</span>
+                  <span class="truncate text-v2-text-text-muted">{j().condition}</span>
+                </button>
+                <IconButton
+                  size="small"
+                  variant="ghost-muted"
+                  icon={<Icon name="outline-list-changelog" size="small" />}
+                  aria-label={t("codo.history.open")}
+                  onClick={openHistory}
                 />
-                <span class={`shrink-0 font-medium ${judgeStatusClass(j())}`}>{judgeLabel(t, j())}</span>
-                <span class="truncate text-v2-text-text-muted">{j().condition}</span>
-              </button>
+              </div>
               <Show when={expanded()}>
                 <div class="flex flex-col gap-1 pb-1 ps-5 pt-0.5">
                   <For each={j().rounds ?? []}>
