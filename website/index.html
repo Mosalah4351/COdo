@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="icon" type="image/svg+xml" href="assets/codo-favicon.svg" />
+<meta name="theme-color" content="#050805" />
+<title>COdo — Set a goal. COdo gets it done.</title>
+<meta name="description" content="COdo is a terminal-native AI coding agent: spec-driven planning, parallel agents, Sec-Test security personas, an independent smart-judge, and a new Workbench web app. Open source, MIT." />
+<meta property="og:title" content="COdo — Set a goal. COdo gets it done." />
+<meta property="og:description" content="Spec-driven planning, parallel agents, Sec-Test security engine, smart-judge goal loop, and the new Workbench web app. npm install -g codo-ai" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/codo-web-demo-poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+:root{
+  --bg:#050805; --bg2:#0a0f0a; --panel:#0d130d; --line:#1d2b1d;
+  --purple:#bf5fff; --purple-dim:#8a3fd1; --green:#39ff14; --green-dim:#23a30b;
+  --text:#e6f2e6; --muted:#8fa88f; --mono:ui-monospace,'Cascadia Code','JetBrains Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--purple);color:#fff}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+h1,h2,h3{line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,3.5vw,2.3rem);margin-bottom:14px}
+.kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.22em;color:var(--purple);text-transform:uppercase;margin-bottom:14px;display:block}
+.sub{color:var(--muted);max-width:640px}
+
+/* ticker */
+.ticker{background:#0a0512;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:8px 0}
+.ticker div{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--purple);animation:tick 40s linear infinite}
+.ticker b{color:var(--green);font-weight:600}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(5,8,5,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;font-size:1.1rem;color:var(--text)}
+.brand:hover{text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:6px}
+.brand .co{color:var(--purple)}.brand .do{color:var(--green)}
+nav .links{display:flex;gap:18px;margin-left:auto;font-family:var(--mono);font-size:.8rem}
+nav .links a{color:var(--muted)}
+nav .links a:hover{color:var(--green);text-decoration:none}
+.btn{display:inline-block;font-family:var(--mono);font-size:.82rem;padding:9px 16px;border-radius:8px;border:1px solid var(--purple);color:var(--purple);transition:.15s}
+.btn:hover{background:var(--purple);color:#0a0512;text-decoration:none}
+.btn.green{border-color:var(--green);color:var(--green)}
+.btn.green:hover{background:var(--green);color:#051005}
+.btn.solid{background:var(--purple);color:#0a0512}
+.btn.solid:hover{background:var(--purple-dim);border-color:var(--purple-dim)}
+@media(max-width:760px){nav .links{display:none}}
+
+/* hero */
+.hero{padding:88px 0 64px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(700px 340px at 70% -10%,rgba(191,95,255,.14),transparent 60%),radial-gradient(600px 300px at 15% 110%,rgba(57,255,20,.07),transparent 60%);pointer-events:none}
+.badge{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:var(--green);border:1px solid var(--green-dim);border-radius:999px;padding:5px 12px;margin-bottom:22px;background:rgba(57,255,20,.05)}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.6rem);margin-bottom:18px}
+.hero h1 .g{color:var(--green)}
+.hero h1 .p{color:var(--purple)}
+.hero .sub{font-size:1.08rem;margin-bottom:30px}
+.install{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-family:var(--mono);font-size:.95rem;max-width:520px;margin-bottom:26px}
+.install .dollar{color:var(--green);user-select:none}
+.install code{flex:1;overflow-x:auto;white-space:nowrap;color:var(--text)}
+.install button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-family:var(--mono);font-size:.7rem;padding:5px 10px;cursor:pointer}
+.install button:hover{color:var(--green);border-color:var(--green-dim)}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:30px}
+.proof{display:flex;gap:10px 22px;flex-wrap:wrap;font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.proof span::before{content:'✓ ';color:var(--green)}
+
+/* video */
+.video-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.video-card .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.video-card .bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.video-card .bar i:nth-child(1){background:#ff5f56}.video-card .bar i:nth-child(2){background:#ffbd2e}.video-card .bar i:nth-child(3){background:#27c93f}
+.video-card video{display:block;width:100%;height:auto;background:#000}
+.caption{font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+
+/* grids */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card:hover{border-color:var(--purple-dim)}
+.card .tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+.card h3{font-size:1.05rem;margin:8px 0 8px}
+.card p{color:var(--muted);font-size:.9rem}
+.card code{font-family:var(--mono);font-size:.82em;color:var(--purple);background:rgba(191,95,255,.08);padding:1px 6px;border-radius:5px}
+.card.new{border-color:var(--purple-dim);background:linear-gradient(160deg,rgba(191,95,255,.06),transparent 55%),var(--panel)}
+
+/* personas */
+.persona{border-left:2px solid var(--purple);padding:14px 18px;background:var(--panel);border-radius:0 10px 10px 0}
+.persona b{color:var(--text);font-size:.95rem;display:block}
+.persona span{color:var(--muted);font-size:.84rem}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td.y{color:var(--green);font-family:var(--mono);font-size:.84rem}
+td.n{color:var(--muted);font-size:.84rem}
+td:first-child{color:var(--text)}
+
+/* playpen */
+.playpen{background:#070b07;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:.85rem}
+.playpen .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.72rem}
+.playpen .out{padding:18px;min-height:280px;white-space:pre-wrap;line-height:1.7}
+.playpen .out .c{color:var(--green)}
+.playpen .out .p{color:var(--purple)}
+.playpen .out .m{color:var(--muted)}
+.playpen form{display:flex;border-top:1px solid var(--line)}
+.playpen input{flex:1;background:none;border:none;outline:none;color:var(--text);font:inherit;padding:13px 16px}
+.playpen input::placeholder{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}
+.chips button{background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--muted);font-family:var(--mono);font-size:.7rem;padding:5px 12px;cursor:pointer}
+.chips button:hover{color:var(--green);border-color:var(--green-dim)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:44px 0 54px;color:var(--muted);font-size:.86rem}
+footer .cols{display:flex;gap:48px;flex-wrap:wrap;margin-bottom:26px}
+footer b{color:var(--text);display:block;margin-bottom:10px;font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase}
+footer a{display:block;color:var(--muted);padding:3px 0}
+footer a:hover{color:var(--green)}
+footer .fine{font-family:var(--mono);font-size:.72rem;line-height:1.9;max-width:760px}
+footer .fine a{display:inline;color:var(--muted)}
+footer .fine .p{color:var(--purple)}
+.note{font-size:.8rem;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin-top:18px}
+@media(prefers-reduced-motion:reduce){.ticker div{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true"><div id="ticker">
+NEW IN CODO&nbsp;&nbsp;//&nbsp;&nbsp;<b>SMART-JUDGE GOAL LOOP</b>&nbsp;&nbsp;•&nbsp;&nbsp;<b>SENSEI ADVISOR</b>&nbsp;&nbsp;•&nbsp;&nbsp;<b>PARALLEL SUB-AGENTS</b>&nbsp;&nbsp;•&nbsp;&nbsp;<b>WORKBENCH WEB APP</b>&nbsp;&nbsp;•&nbsp;&nbsp;<b>ARABIC RTL</b>&nbsp;&nbsp;•&nbsp;&nbsp;<b>CHARACTER SPINNERS</b>&nbsp;&nbsp;///&nbsp;&nbsp;SET A GOAL. CODO GETS IT DONE.&nbsp;&nbsp;///&nbsp;&nbsp;</div></div>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/codo-agent-logo.png" alt="COdo logo"/><span><span class="co">CO</span><span class="do">do</span></span></a>
+  <div class="links">
+    <a href="#new">What's new</a><a href="#demo">Demo</a><a href="#sec-test">Sec-Test</a><a href="#workflows">Workflows</a><a href="#compare">Compare</a><a href="#playpen">Playpen</a><a href="https://github.com/Mosalah4351/COdo/tree/main/docs" target="_blank" rel="noopener">Docs</a>
+  </div>
+  <a class="btn solid" href="https://www.npmjs.com/package/codo-ai" target="_blank" rel="noopener">GET CLI</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <span class="badge">NEW · smart-judge, Sensei, sub-agents &amp; the Workbench web app</span>
+  <h1>Set a goal.<br/><span class="g">COdo</span> gets it <span class="p">done.</span></h1>
+  <p class="sub">COdo is a terminal-native AI coding agent that plans from your spec, builds with parallel agents, security-tests every diff with six specialist personas, and lets an independent judge decide when it's done. Open source. Any model. Now with a full web app.</p>
+  <div class="install"><span class="dollar">$</span><code id="cmd">npm install -g codo-ai</code><button id="copy" type="button">COPY</button></div>
+  <div class="ctas">
+    <a class="btn green" href="#demo">▶ Watch the demo</a>
+    <a class="btn" href="https://github.com/Mosalah4351/COdo" target="_blank" rel="noopener">★ Star on GitHub</a>
+  </div>
+  <div class="proof"><span>13 platform packages</span><span>75+ model providers</span><span>6 security personas</span><span>macOS · Linux · Windows</span><span>MIT open source</span></div>
+</div></header>
+
+<section id="demo"><div class="wrap">
+  <span class="kicker">// See it work</span>
+  <h2>The web app, end to end</h2>
+  <p class="sub" style="margin-bottom:22px">A goal is armed with <code class="mono" style="color:var(--purple)">/smart-judge</code>, the orchestrator asks its questions, consults the Sensei, and puts sub-agents on the work — until the judge rules the goal met.</p>
+  <div class="video-card">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;codo web app — smart-judge run</div>
+    <video src="assets/codo-web-demo.mp4" poster="assets/codo-web-demo-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+    <div class="caption">Recorded from the real COdo web app with a scripted model backend · real time, no speed-up</div>
+  </div>
+  <div style="height:18px"></div>
+  <div class="video-card">
+    <div class="bar"><i></i><i></i><i></i>&nbsp;codo tui — compose workflow</div>
+    <video src="assets/codo-tui-demo.mp4" poster="assets/codo-tui-demo-poster.jpg" muted loop playsinline controls preload="none"></video>
+    <div class="caption">Terminal walkthrough of the real COdo TUI with a mock model (labels and numbers are illustrative)</div>
+  </div>
+</div></section>
+
+<section id="new" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">// Just shipped</span>
+  <h2>What's new in COdo</h2>
+  <p class="sub" style="margin-bottom:26px">The biggest update since Sec-Test: a goal loop you can trust, an advisor for the hard calls, and a whole new way to watch agents work.</p>
+  <div class="grid g3">
+    <div class="card new"><span class="tag">Goal loop</span><h3>Smart-judge</h3><p>Arm a stop-condition with <code>/smart-judge "all tests pass, no HIGH findings"</code> (or <code>/joul</code>). A separate judge model decides met or unmet — the builder never grades its own work. Every verdict is one click away in the history dialog.</p></div>
+    <div class="card new"><span class="tag">Advisor</span><h3>Sensei</h3><p>A senior, read-only advisor agent the orchestrator consults before it commits to a plan — how to split the work, what the risks are, what not to build.</p></div>
+    <div class="card new"><span class="tag">Parallel agents</span><h3>Sub-agents, live</h3><p>Planner, builder and reviewer run in parallel waves. Watch each one's status on the activity chip, open its session while it works, or stop it.</p></div>
+    <div class="card new"><span class="tag">Web app</span><h3>Workbench</h3><p><code>codo serve</code> opens a full browser UI: a sessions list beside the detail pane, drag-resizable, in COdo's dark purple-and-green theme. Everything the TUI does, in your browser.</p></div>
+    <div class="card new"><span class="tag">i18n</span><h3>Arabic RTL</h3><p>Proper Arabic shaping and right-to-left layout in the terminal and an Arabic web UI — COdo talks to you في العربية.</p></div>
+    <div class="card new"><span class="tag">Personality</span><h3>Your spinner</h3><p>Pick your working spinner — Cat, Robot, Rocket, Penguin and friends, animated Noto characters (CC BY 4.0) — in Settings → Appearance.</p></div>
+  </div>
+</div></section>
+
+<section id="sec-test"><div class="wrap">
+  <span class="kicker">// Security engine</span>
+  <h2>Sec-Test: a security team in your terminal</h2>
+  <p class="sub" style="margin-bottom:26px">Six autonomous personas guard every stage: threat-model the spec before code exists, audit each diff as it's written, harden the pipeline, and prove fixes with mutation-tested QA.</p>
+  <div class="grid g3">
+    <div class="persona"><b>Security Architect</b><span>STRIDE threat modeling &amp; design review, before code exists</span></div>
+    <div class="persona"><b>AppSec Engineer</b><span>Diff audit, SAST, secrets &amp; dependency CVEs</span></div>
+    <div class="persona"><b>DevSecOps Engineer</b><span>Pipeline hardening, SBOM &amp; supply-chain checks</span></div>
+    <div class="persona"><b>Penetration Tester</b><span>Scoped live network &amp; endpoint fuzzing</span></div>
+    <div class="persona"><b>Quality Engineer</b><span>Tests, coverage &amp; mutation testing</span></div>
+    <div class="persona"><b>Security Engineer</b><span>Posture tracking &amp; COdo self-audits</span></div>
+  </div>
+  <div class="note">Honest note: Sec-Test is an AI review that catches issues early — it does not replace a human security audit.</div>
+</div></section>
+
+<section id="workflows" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">// Methodology</span>
+  <h2>Pick your workflow</h2>
+  <p class="sub" style="margin-bottom:26px">Four methodologies, one command. Plan and progress live in state files, so a context reset never costs you work.</p>
+  <div class="grid g2">
+    <div class="card"><span class="tag">/workflow gsd</span><h3>GSD — Get Stuff Done</h3><p>Autonomous milestone planning with wave-based execution, roadmaps, and evidence captured in Markdown.</p></div>
+    <div class="card"><span class="tag">/workflow gstack</span><h3>Gstack — YC sprint engine</h3><p>A 23+ specialist team enforcing THINK → PLAN → BUILD → REVIEW → TEST → SHIP → REFLECT.</p></div>
+    <div class="card"><span class="tag">/workflow speckit</span><h3>Speckit — spec-first</h3><p>Requirements and user stories refined into contracts, then generated code. GitHub's SDD pipeline.</p></div>
+    <div class="card"><span class="tag">/workflow vibemode</span><h3>Vibemode — rapid spikes</h3><p>Zero-overhead reactive exploration for weekend prototypes and single-file experiments.</p></div>
+  </div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <span class="kicker">// Why COdo</span>
+  <h2>A working loop, not a chat box</h2>
+  <p class="sub" style="margin-bottom:26px">Most AI coding tools answer. COdo plans, builds, secures, and proves it's done.</p>
+  <table>
+    <tr><th></th><th>COdo</th><th>Typical AI CLI</th></tr>
+    <tr><td>Starts from a spec and a plan</td><td class="y">Yes — 4 workflows</td><td class="n">Usually a prompt</td></tr>
+    <tr><td>Security review of every diff</td><td class="y">Built in (Sec-Test)</td><td class="n">Plugin or none</td></tr>
+    <tr><td>Independent judge for "done"</td><td class="y">/smart-judge</td><td class="n">Self-reported</td></tr>
+    <tr><td>Senior advisor on hard plans</td><td class="y">Sensei</td><td class="n">—</td></tr>
+    <tr><td>Parallel specialist agents</td><td class="y">/compose</td><td class="n">Single agent</td></tr>
+    <tr><td>Terminal + web app</td><td class="y">TUI + Workbench</td><td class="n">Terminal only</td></tr>
+    <tr><td>Docs, decks, spreadsheets</td><td class="y">40+ built-in skills</td><td class="n">No</td></tr>
+    <tr><td>Providers</td><td class="y">75+ — any key, subscription, or free tier</td><td class="n">Varies</td></tr>
+  </table>
+</div></section>
+
+<section id="playpen" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">// Try the vibe</span>
+  <h2>Playpen</h2>
+  <p class="sub" style="margin-bottom:22px">A tiny taste of a COdo session, right here. Simulated demo — <a href="https://www.npmjs.com/package/codo-ai" target="_blank" rel="noopener">install the CLI</a> for the real thing.</p>
+  <div class="playpen">
+    <div class="bar">● ONLINE&nbsp;&nbsp;codo playpen (simulated)</div>
+    <div class="chips" id="chips"></div>
+    <div class="out" id="out"><span class="m">COdo v2 · try: who are you, /smart-judge, /sensei, /workflow, help</span>
+</div>
+    <form id="f"><input id="in" placeholder="codo $" autocomplete="off" aria-label="playpen input"/></form>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <span class="kicker">// Ship it</span>
+  <h2>Install in 10 seconds</h2>
+  <div class="grid g2" style="margin-top:22px;align-items:start">
+    <div class="card">
+      <p class="mono" style="color:var(--text);font-size:.9rem;line-height:2">
+      <span style="color:var(--green)">$</span> npx codo-ai <span style="color:var(--muted)"># try it, no install</span><br/>
+      <span style="color:var(--green)">$</span> npm install -g codo-ai<br/>
+      <span style="color:var(--green)">$</span> cd your-project &amp;&amp; codo</p>
+      <p style="margin-top:14px">Then run <code>/connect</code> and pick a provider. Any API key works — Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama — or your Copilot / ChatGPT subscription, or a free OpenCode Zen key. Needs Node 18+ or Bun.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Also in the box</h3>
+      <p>Themeable TUI (35+ themes) · desktop app · VS Code extension · LSP auto-loading · MCP support · parallel sessions · shareable session links.</p>
+      <p style="margin-top:12px">Young project, honest edges — <a href="https://github.com/Mosalah4351/COdo/issues" target="_blank" rel="noopener">open an issue</a> when you hit one. Found a vulnerability? Email a proof of concept instead of a public issue.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><b>COdo</b>
+      <p style="max-width:300px">Terminal-native, spec-driven AI coding agent. Set a goal. COdo gets it done.</p></div>
+    <div><b>Resources</b>
+      <a href="https://github.com/Mosalah4351/COdo" target="_blank" rel="noopener">GitHub Repository</a>
+      <a href="https://www.npmjs.com/package/codo-ai" target="_blank" rel="noopener">npm Package (codo-ai)</a>
+      <a href="https://github.com/Mosalah4351/COdo/issues" target="_blank" rel="noopener">Report an issue</a>
+      <a href="https://github.com/Mosalah4351/COdo/tree/main/docs" target="_blank" rel="noopener">Docs</a></div>
+    <div><b>Sec-Test suite</b>
+      <a href="#sec-test">Security Architect</a><a href="#sec-test">AppSec Engineer</a><a href="#sec-test">DevSecOps &amp; SBOM</a><a href="#sec-test">Penetration Tester</a><a href="#sec-test">Mutation QA Engineer</a><a href="#sec-test">Security Engineer</a></div>
+  </div>
+  <div class="fine">
+    <p>COdo is an independent open-source project (MIT). It started from <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener">OpenCode</a> (MIT) — some core engine components are still derived from OpenCode; see <a href="https://github.com/Mosalah4351/COdo/blob/main/NOTICES.md" target="_blank" rel="noopener">NOTICES.md</a> for attribution.</p>
+    <p>Created by <a href="https://www.linkedin.com/in/mohamed-salah-59bb41300/" target="_blank" rel="noopener">Mohamed Salah</a> · © 2026 COdo. Built for terminal purists. <span class="p">CO</span> purple / <span style="color:var(--green)">do</span> green.</p>
+  </div>
+</div></footer>
+
+<script>
+// copy install command
+document.getElementById('copy').addEventListener('click', function(){
+  navigator.clipboard && navigator.clipboard.writeText(document.getElementById('cmd').textContent);
+  this.textContent = 'COPIED'; setTimeout(() => this.textContent = 'COPY', 1400);
+});
+// duplicate ticker content for a seamless loop
+(function(){var t=document.getElementById('ticker');t.innerHTML+=t.innerHTML;})();
+// playpen (canned, client-side)
+(function(){
+  var out=document.getElementById('out'), form=document.getElementById('f'), inp=document.getElementById('in'), chips=document.getElementById('chips');
+  var R={
+    'who are you':"<span class='p'>+ Thought: 412ms // COdo core</span>\nI'm COdo — a spec-driven coding agent. I plan from your spec, build with parallel agents, run Sec-Test on every diff, and let an independent judge say when we're done. Try <span class='c'>/smart-judge</span> or <span class='c'>/workflow gsd</span>.",
+    '/smart-judge':"<span class='c'>codo $</span> /smart-judge \"all tests pass, no HIGH findings\"\n<span class='p'>judge armed</span> · builder runs · sec-test audits each diff\n<span class='c'>judge met</span> ✓ — verdict + reason saved to the history dialog",
+    '/joul':"<span class='p'>judge armed</span> · /joul is the short alias of /smart-judge",
+    '/sensei':"<span class='p'>Sensei</span> · keep it to two parts: one builder writes the parser and runs it once, one reviewer confirms the CLI exists. Risk: bullets with leading whitespace — strip each line before matching.",
+    '/workflow':"<span class='c'>/workflow gsd</span> · milestone plan + waves\n<span class='c'>/workflow gstack</span> · 23-specialist YC sprint\n<span class='c'>/workflow speckit</span> · spec-first pipeline\n<span class='c'>/workflow vibemode</span> · zero-overhead spike",
+    '/sec-test':"<span class='p'>Sec-Test dispatched</span> · AppSec Engineer on the diff\n[1] HIGH · unsanitized string concat in query builder → parameterized query\n[2] MED · hardcoded JWT fallback secret → env var + startup validation",
+    'help':"commands: <span class='c'>who are you</span> · <span class='c'>/smart-judge</span> · <span class='c'>/sensei</span> · <span class='c'>/workflow</span> · <span class='c'>/sec-test</span> · <span class='c'>clear</span>",
+    'clear':''
+  };
+  function run(cmd){
+    cmd=cmd.trim(); if(!cmd) return;
+    if(cmd==='clear'){out.innerHTML='';return;}
+    out.innerHTML+="<span class='c'>codo $</span> "+cmd.replace(/</g,'&lt;')+"\n";
+    out.innerHTML+=(R[cmd]||R[cmd.toLowerCase()]||"<span class='m'>unknown command — try 'help'</span>")+"\n\n";
+    out.scrollTop=out.scrollHeight;
+  }
+  ['who are you','/smart-judge','/sensei','/workflow','/sec-test','help'].forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=function(){run(c)};chips.appendChild(b);
+  });
+  form.addEventListener('submit',function(e){e.preventDefault();run(inp.value);inp.value='';});
+})();
+</script>
+</body>
+</html>
