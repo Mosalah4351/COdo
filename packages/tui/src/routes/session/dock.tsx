@@ -6,7 +6,9 @@ import { useLocal } from "../../context/local"
 import { RtlText } from "../../component/rtl-text"
 import { Locale } from "../../util/locale"
 import * as Model from "../../util/model"
-import { skipPermissions, neverAskMode } from "../../util/permission-modes"
+import { skipPermissions, neverAskMode, toggleSkipPermissions, toggleNeverAsk } from "../../util/permission-modes"
+import { useDialog } from "../../ui/dialog"
+import { DialogMcp } from "../../component/dialog-mcp"
 
 // Dock: three live status panels (GOAL / CHANGES / TOOLS) pinned above the prompt,
 // plus a one-line dense info bar (brand, agent, model, goal verdict) below them.
@@ -22,6 +24,7 @@ export function Dock(props: { sessionID: string }) {
   const sync = useSync()
   const local = useLocal()
   const dimensions = useTerminalDimensions()
+  const dialog = useDialog()
 
   const goal = createMemo(() => sync.goal.get(props.sessionID))
   const verdict = createMemo(() => {
@@ -59,7 +62,10 @@ export function Dock(props: { sessionID: string }) {
   })
 
   const lsp = createMemo(() => sync.data.lsp.length)
-  const mcp = createMemo(() => Object.values(sync.data.mcp).filter((x) => x.status === "connected").length)
+  // Count every configured MCP server, not only connected ones: a server that still needs
+  // sign-in is configured and shows up in the MCP dialog, so the dock must count it too.
+  const mcp = createMemo(() => Object.keys(sync.data.mcp ?? {}).length)
+  const mcpDown = createMemo(() => Object.values(sync.data.mcp ?? {}).some((x) => x.status !== "connected"))
 
   const agent = createMemo(() => local.agent.current()?.name ?? "agent")
   const model = createMemo(() => {
@@ -74,7 +80,7 @@ export function Dock(props: { sessionID: string }) {
   return (
     <box flexDirection="column" flexShrink={0} gap={1}>
       <Show when={panelsVisible()}>
-        <box flexDirection="row" gap={1} height={6} flexShrink={0}>
+        <box flexDirection="row" gap={1} height={7} flexShrink={0}>
           <box
             flexDirection="column"
             border={["left", "right", "top", "bottom"]}
@@ -139,13 +145,24 @@ export function Dock(props: { sessionID: string }) {
             overflow="hidden"
           >
             <RtlText fg={theme.secondary}>▸ TOOLS</RtlText>
-            <RtlText fg={theme.textMuted} wrapMode="none">{lsp()} LSP · {mcp()} MCP</RtlText>
-            <RtlText fg={skipPermissions() ? theme.success : theme.textMuted} wrapMode="none">
-              skip-perms: {skipPermissions() ? "on" : "off"}
-            </RtlText>
-            <RtlText fg={neverAskMode() ? theme.success : theme.textMuted} wrapMode="none">
-              never-ask: {neverAskMode() ? "on" : "off"}
-            </RtlText>
+            <box flexDirection="row" gap={1} height={1} flexShrink={0}>
+              <RtlText fg={theme.textMuted} wrapMode="none">{lsp()} LSP ·</RtlText>
+              <box height={1} flexShrink={0} onMouseUp={() => dialog.replace(() => <DialogMcp />)}>
+                <RtlText fg={mcpDown() ? theme.warning : theme.textMuted} wrapMode="none">
+                  {mcp()} MCP{mcpDown() ? " !" : ""} ▸
+                </RtlText>
+              </box>
+            </box>
+            <box height={1} flexShrink={0} onMouseUp={() => toggleSkipPermissions()}>
+              <RtlText fg={skipPermissions() ? theme.success : theme.textMuted} wrapMode="none">
+                skip-perms: {skipPermissions() ? "on" : "off"}
+              </RtlText>
+            </box>
+            <box height={1} flexShrink={0} onMouseUp={() => toggleNeverAsk()}>
+              <RtlText fg={neverAskMode() ? theme.success : theme.textMuted} wrapMode="none">
+                never-ask: {neverAskMode() ? "on" : "off"}
+              </RtlText>
+            </box>
           </box>
         </box>
       </Show>

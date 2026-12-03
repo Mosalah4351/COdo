@@ -56,7 +56,7 @@ function View(props: { api: TuiPluginApi }) {
                 >
                   •
                 </RtlText>
-                <RtlText fg={theme().text} wrapMode="word">
+                <RtlText fg={theme().text} wrapMode="word" flexGrow={1} flexShrink={1} flexBasis={0} minWidth={0}>
                   {item.name}{" "}
                   <span style={{ fg: theme().textMuted }}>
                     <Switch fallback={item.status}>

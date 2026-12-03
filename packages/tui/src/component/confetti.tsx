@@ -18,11 +18,13 @@ export const showGoalResult = (kind: Kind) => setResult({ kind, id: ++seq })
 
 const COLORS = [
   [224, 120, 79], [235, 176, 138], [127, 176, 105], [217, 164, 65], [123, 167, 188], [232, 228, 222],
+  [191, 95, 255], [57, 255, 20],
 ].map(([r, g, b]) => RGBA.fromInts(r, g, b))
 const GLYPHS = ["·", "•", "▪", "◦", "✦", "▫"]
 const TICK = 90
-const LIFE = 40 // ticks (~3.6s)
-const COUNT = 56
+const LIFE = 30 // ticks (~2.7s)
+const COUNT = 90
+const COUNT_LOW = 28 // weak machines still get a smaller, slower burst instead of nothing
 
 type P = { x: number; y: number; vx: number; vy: number; c: RGBA; g: string; phase: number; delay: number }
 
@@ -45,15 +47,15 @@ export function Confetti() {
   const start = (confetti: boolean) => {
     const w = dims().width
     ps = confetti
-      ? Array.from({ length: COUNT }, () => ({
+      ? Array.from({ length: LOW_POWER ? COUNT_LOW : COUNT }, () => ({
           x: Math.random() * w,
-          y: -1,
+          y: -Math.random() * (dims().height / 3),
           vx: (Math.random() - 0.5) * 0.3,
           vy: 0.5 + Math.random() * 0.6,
           c: COLORS[Math.floor(Math.random() * COLORS.length)],
           g: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
           phase: Math.random() * 6,
-          delay: Math.floor(Math.random() * 14),
+          delay: Math.floor(Math.random() * 8),
         }))
       : []
     if (timer) clearInterval(timer)
@@ -76,7 +78,7 @@ export function Confetti() {
     const r = result()
     if (r && r.id !== last) {
       last = r.id
-      start(r.kind === "met" && !LOW_POWER)
+      start(r.kind === "met")
     }
     return null
   }
