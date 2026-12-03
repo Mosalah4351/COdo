@@ -1,3 +1,4 @@
+import { CodoWordmark } from "@/servers/connect/codo-wordmark"
 import { createMemo, For, Show } from "solid-js"
 import { useNavigate } from "@solidjs/router"
 import { useQuery } from "@tanstack/solid-query"
@@ -81,6 +82,9 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
   return (
     <Show when={settings.appearance.workbenchPane()}>
       <div data-component="workbench-pane" style={{ width: `${settings.appearance.workbenchPaneWidth()}px` }}>
+        <div data-slot="workbench-pane-brand">
+          <CodoWordmark class="h-[22px] w-auto" />
+        </div>
         <div data-slot="workbench-pane-header">
           <span data-slot="workbench-pane-title">{language.t("workbench.pane.title")}</span>
           <span data-slot="workbench-pane-count">{sessions().length}</span>

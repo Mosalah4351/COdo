@@ -462,7 +462,11 @@ function SessionScreenContent(props: {
           stays shallower than the timeline's observed elements, so their resizes from its inset arrive in the same
           ResizeObserver pass. The COdo dock stacks directly above the composer here so the composer never covers it. */}
       <div class="relative z-[70] flex h-0 shrink-0 flex-col justify-end">
-        <CodoDock sessionID={() => session.identity.params.id} directory={location.directory} />
+        <CodoDock
+          sessionID={() => session.identity.params.id}
+          directory={location.directory}
+          projectID={() => session.data.info()?.projectID}
+        />
         <Show when={composer.active()} keyed>
           {(model) => (
             <ActiveSessionComposerRegion

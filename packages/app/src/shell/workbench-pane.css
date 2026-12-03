@@ -154,3 +154,9 @@
     display: none;
   }
 }
+
+[data-slot="workbench-pane-brand"] {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px 4px;
+}
