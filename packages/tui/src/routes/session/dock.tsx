@@ -168,7 +168,7 @@ export function Dock(props: { sessionID: string }) {
       </Show>
       <box flexDirection="row" gap={2} height={1} flexShrink={0} backgroundColor={theme.backgroundPanel}>
         <RtlText fg={theme.textMuted} wrapMode="none">
-          <span style={{ fg: theme.primary }}>▐ COdo ▌</span> {agent()} · {model()} · GOAL{" "}
+          {agent()} · {model()} · GOAL{" "}
           <span style={{ fg: verdictLabel().fg }}>{verdictLabel().text}</span>
         </RtlText>
       </box>
