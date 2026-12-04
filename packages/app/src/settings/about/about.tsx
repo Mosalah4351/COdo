@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createResource, createSignal, onCleanup, untrack } from "solid-js"
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js"
 import { writeClipboard } from "@opencode/session-ui/copy"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Tooltip } from "@opencode/ui/tooltip"
@@ -6,7 +6,6 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { ExternalLink } from "@/runtime/platform/external-link"
 import { showToast } from "@/shell/notifications/toast"
-import { FALLBACK_OTHER_CONTRIBUTORS, loadOtherContributorCount } from "./contributors"
 import {
   INITIAL_ABOUT_COPY_STATE,
   selectAboutCopyView,
@@ -14,27 +13,6 @@ import {
   type AboutCopyEffect,
   type AboutCopyEvent,
 } from "./machine"
-
-const writers = [
-  "thdxr",
-  "adamdotdev",
-  "rekram1-node",
-  "kitlangton",
-  "iamdavidhill",
-  "jayair",
-  "fwang",
-  "brendonovich",
-  "nexxeln",
-  "hona",
-  "kommander",
-  "jlongster",
-  "vimtor",
-  "r44vcorp",
-  "simonklee",
-  "arvsrn",
-] as const
-
-const illustrators = ["usrnk1", "ludvigrask_", "arvsrn", "iamdavidhill"] as const
 
 export function SettingsAbout(props: { active: boolean }) {
   const language = useLanguage()
@@ -45,12 +23,6 @@ export function SettingsAbout(props: { active: boolean }) {
   const version = () => platform.version ?? language.t("settings.about.devVersion")
   const versionLabel = () => language.t("settings.about.version", { version: version() })
   let copyTimer: ReturnType<typeof setTimeout> | undefined
-
-  const [otherContributors] = createResource(
-    () => props.active || undefined,
-    () => loadOtherContributorCount(platform.fetch ?? fetch),
-    { initialValue: FALLBACK_OTHER_CONTRIBUTORS },
-  )
 
   const dispatchCopy = (event: AboutCopyEvent) =>
     untrack(() => {
@@ -88,21 +60,6 @@ export function SettingsAbout(props: { active: boolean }) {
     if (!props.active) dispatchCopy({ type: "hidden" })
   })
   onCleanup(() => dispatchCopy({ type: "disposed" }))
-
-  const credit = (name: string) => (
-    <bdi dir="ltr">
-      <ExternalLink href={profile(name)}>{name}</ExternalLink>
-    </bdi>
-  )
-
-  const writerCredits = () => [
-    ...writers.map(credit),
-    <ExternalLink href="https://github.com/anomalyco/opencode/graphs/contributors">
-      {language.plural("settings.about.otherContributor", otherContributors.latest, {
-        count: otherContributors.latest,
-      })}
-    </ExternalLink>,
-  ]
 
   const showNotices = async () => {
     // The license texts load only when someone reads them.
@@ -149,15 +106,6 @@ export function SettingsAbout(props: { active: boolean }) {
         <span style={{ color: "#22c55e", "font-size": "34px", "font-weight": "300" }}>do</span>
       </div>
 
-      <div class="settings-about-credits">
-        <p>{language.rich("settings.about.writtenByNames", { names: language.list(writerCredits()) })}</p>
-        <p>
-          {language.rich("settings.about.illustratedByNames", {
-            names: language.list(illustrators.map(credit)),
-          })}
-        </p>
-      </div>
-
       <p class="settings-about-faint">
         <ExternalLink href="https://codo-ai.vercel.app">
           <bdi dir="ltr">{language.t("settings.about.website")}</bdi>
@@ -166,7 +114,6 @@ export function SettingsAbout(props: { active: boolean }) {
 
       <div class="settings-about-details">
         <p>{language.t("settings.about.description")}</p>
-        <p>{language.t("settings.about.trademark")}</p>
         <p>{language.t("settings.about.typeset")}</p>
         <p>
           <button type="button" class="settings-about-link" onClick={() => void showNotices()}>
@@ -175,17 +122,6 @@ export function SettingsAbout(props: { active: boolean }) {
         </p>
       </div>
 
-      <div class="settings-about-copyright">
-        <p>{language.t("settings.about.copyright")}</p>
-      </div>
     </div>
   )
-}
-
-function profile(name: string) {
-  if (name === "r44vcorp") return "https://github.com/R44VC0RP"
-
-  if (name === "ludvigrask_") return "https://x.com/ludvigrask_"
-
-  return `https://github.com/${name}`
 }

@@ -286,7 +286,7 @@ export const dict = {
   "error.chain.responseBody": "Atbildes saturs:\n{{body}}",
   "error.chain.didYouMean": "Vai domājāt: {{suggestions}}",
   "error.chain.modelNotFound": "Modelis nav atrasts: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Pārbaudiet konfigurāciju (opencode.json) pakalpojuma/modela nosaukumus",
+  "error.chain.checkConfig": "Pārbaudiet konfigurāciju (codo.json) pakalpojuma/modela nosaukumus",
   "error.chain.mcpFailed":
     'MCP serveris "{{name}}" neizdevās. Ņemiet vērā, COdo vēl neatbalsta MCP autentifikāciju.',
   "error.chain.providerAuthFailed": "Pakalpojuma autentifikācija neizdevās ({{provider}}): {{message}}",
@@ -596,7 +596,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Prasmes",
   "settings.extensions.availableAll": "Pieejams visiem projektiem",
-  "settings.extensions.manageConfig": "Pārvaldīt failā opencode.json",
+  "settings.extensions.manageConfig": "Pārvaldīt failā codo.json",
   "settings.extensions.addSkills": "Kā pievienot prasmes",
   "project.settings.extensions.description": "Skatiet šim projektam pieejamos paplašinājumus",
   "project.settings.extensions.tab.lsps": "LSP",
@@ -1312,7 +1312,7 @@ export const dict = {
   "settings.plugins.part.server": "Serveris",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Slēdži izslēdz tikai spraudņa darbvirsmas saskarni. Pievienojiet "-<id>" sadaļai plugins savā globālajā opencode.json, lai izslēgtu tā servera daļu, vai "-" un tā TUI spraudņa ID sadaļai plugins failā cli.json, lai izslēgtu tā TUI daļu.',
+    'Slēdži izslēdz tikai spraudņa darbvirsmas saskarni. Pievienojiet "-<id>" sadaļai plugins savā globālajā codo.json, lai izslēgtu tā servera daļu, vai "-" un tā TUI spraudņa ID sadaļai plugins failā cli.json, lai izslēgtu tā TUI daļu.',
   "settings.about.copyVersionFailed": "Neizdevās kopēt versiju",
   "settings.about.notices.title": "Trešo pušu paziņojumi",
   "settings.about.notices.description": "COdo ietver šādu atvērtā koda programmatūru.",

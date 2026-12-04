@@ -10,7 +10,8 @@ import { Project } from "../project.js"
 import { AbsolutePath } from "../schema.js"
 import type { Options } from "../config.js"
 
-export const names = ["opencode.json", "opencode.jsonc"]
+// codo.json(c) is COdo's own name; opencode.json(c) keeps working. Later names load after earlier ones, so codo wins.
+export const names = ["opencode.json", "opencode.jsonc", "codo.json", "codo.jsonc"]
 
 /** Eligible sources in priority order, including paths that may appear later. */
 export interface Sources {

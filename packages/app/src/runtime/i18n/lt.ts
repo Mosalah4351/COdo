@@ -287,7 +287,7 @@ export const dict = {
   "error.chain.responseBody": "Atsakymo turinys:\n{{body}}",
   "error.chain.didYouMean": "Ar turėjote omenyje: {{suggestions}}",
   "error.chain.modelNotFound": "Modelis nerastas: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Patikrinkite konfigūracijos (opencode.json) teikėjo / modelio pavadinimus",
+  "error.chain.checkConfig": "Patikrinkite konfigūracijos (codo.json) teikėjo / modelio pavadinimus",
   "error.chain.mcpFailed":
     "MCP serveris „{{name}}“ nepavyko. Atminkite, kad COdo dar nepalaiko MCP autentifikavimo.",
   "error.chain.providerAuthFailed": "Teikėjo autentifikavimas nepavyko ({{provider}}): {{message}}",
@@ -600,7 +600,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Įgūdžiai",
   "settings.extensions.availableAll": "Pasiekiama visiems projektams",
-  "settings.extensions.manageConfig": "Tvarkyti faile opencode.json",
+  "settings.extensions.manageConfig": "Tvarkyti faile codo.json",
   "settings.extensions.addSkills": "Kaip pridėti įgūdžių",
   "project.settings.extensions.description": "Peržiūrėkite šiam projektui pasiekiamus plėtinius",
   "project.settings.extensions.tab.lsps": "LSP",
@@ -1318,7 +1318,7 @@ export const dict = {
   "settings.plugins.part.server": "Serveris",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Jungikliai išjungia tik papildinio darbalaukio sąsają. Norėdami išjungti jo serverio dalį, pridėkite "-<id>" prie plugins globaliame opencode.json, o norėdami išjungti TUI dalį – pridėkite "-" ir jo TUI papildinio ID prie plugins faile cli.json.',
+    'Jungikliai išjungia tik papildinio darbalaukio sąsają. Norėdami išjungti jo serverio dalį, pridėkite "-<id>" prie plugins globaliame codo.json, o norėdami išjungti TUI dalį – pridėkite "-" ir jo TUI papildinio ID prie plugins faile cli.json.',
   "settings.about.copyVersionFailed": "Nepavyko nukopijuoti versijos",
   "settings.about.notices.title": "Trečiųjų šalių pranešimai",
   "settings.about.notices.description": "COdo apima šią atvirojo kodo programinę įrangą.",

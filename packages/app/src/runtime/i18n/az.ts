@@ -290,7 +290,7 @@ export const dict = {
   "error.chain.responseBody": "Cavab gövdəsi:\n{{body}}",
   "error.chain.didYouMean": "Bunu nəzərdə tuturdunuz: {{suggestions}}",
   "error.chain.modelNotFound": "Model tapılmadı: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Konfiqurasiyanızdakı (opencode.json) provayder/model adlarını yoxlayın",
+  "error.chain.checkConfig": "Konfiqurasiyanızdakı (codo.json) provayder/model adlarını yoxlayın",
   "error.chain.mcpFailed":
     'MCP server "{{name}}" uğursuz oldu. Qeyd: COdo hələ MCP autentifikasiyasını dəstəkləmir.',
   "error.chain.providerAuthFailed": "Provayder autentifikasiyası uğursuz oldu ({{provider}}): {{message}}",
@@ -566,7 +566,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP-lər",
   "settings.extensions.tab.skills": "Bacarıqlar",
   "settings.extensions.availableAll": "Bütün layihələr üçün mövcuddur",
-  "settings.extensions.manageConfig": "opencode.json-da idarə edin",
+  "settings.extensions.manageConfig": "codo.json-da idarə edin",
   "settings.extensions.addSkills": "Bacarıqları necə əlavə etməli",
   "project.settings.extensions.description": "Bu layihə üçün mövcud genişləndirmələrə baxın",
   "project.settings.extensions.tab.lsps": "LSP-lər",
@@ -1286,7 +1286,7 @@ export const dict = {
   "settings.plugins.part.server": "Server",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Açarlar yalnız plaginin masaüstü interfeysini söndürür. Server hissəsini söndürmək üçün qlobal opencode.json faylında plugins-ə "-<id>" əlavə edin, TUI hissəsini söndürmək üçün isə cli.json faylında plugins-ə "-" və onun TUI plagininin ID-sini əlavə edin.',
+    'Açarlar yalnız plaginin masaüstü interfeysini söndürür. Server hissəsini söndürmək üçün qlobal codo.json faylında plugins-ə "-<id>" əlavə edin, TUI hissəsini söndürmək üçün isə cli.json faylında plugins-ə "-" və onun TUI plagininin ID-sini əlavə edin.',
   "settings.about.copyVersionFailed": "Versiya kopyalana bilmədi",
   "settings.about.notices.title": "Üçüncü tərəf bildirişləri",
   "settings.about.notices.description": "COdo aşağıdakı açıq mənbəli proqram təminatını ehtiva edir.",

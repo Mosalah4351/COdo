@@ -497,7 +497,7 @@ export const dict = {
   "error.chain.responseBody": "Corpo da resposta:\n{{body}}",
   "error.chain.didYouMean": "Você quis dizer: {{suggestions}}",
   "error.chain.modelNotFound": "Modelo não encontrado: {{provider}}/{{model}}",
-  "error.chain.checkConfig": "Verifique os nomes de provedor/modelo na sua configuração (opencode.json)",
+  "error.chain.checkConfig": "Verifique os nomes de provedor/modelo na sua configuração (codo.json)",
   "error.chain.mcpFailed": 'Servidor MCP "{{name}}" falhou. Nota: COdo ainda não suporta autenticação MCP.',
   "error.chain.providerAuthFailed": "Autenticação do provedor falhou ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
@@ -790,7 +790,7 @@ export const dict = {
   "settings.extensions.tab.mcps": "MCP",
   "settings.extensions.tab.skills": "Habilidades",
   "settings.extensions.availableAll": "Disponível para todos os projetos",
-  "settings.extensions.manageConfig": "Gerenciar em opencode.json",
+  "settings.extensions.manageConfig": "Gerenciar em codo.json",
   "settings.extensions.addSkills": "Como adicionar habilidades",
   "project.settings.extensions.description": "Ver extensões disponíveis para este projeto",
   "project.settings.extensions.tab.lsps": "LSPs",
@@ -1326,7 +1326,7 @@ export const dict = {
   "settings.plugins.part.server": "Servidor",
   "settings.plugins.part.tui": "TUI",
   "settings.plugins.parts.note":
-    'Os botões de alternância desativam apenas a interface desktop de um plugin. Adicione "-<id>" a plugins no seu opencode.json global para desativar a parte do servidor, ou "-" seguido do ID do plugin da TUI a plugins no cli.json para desativar a parte da TUI.',
+    'Os botões de alternância desativam apenas a interface desktop de um plugin. Adicione "-<id>" a plugins no seu codo.json global para desativar a parte do servidor, ou "-" seguido do ID do plugin da TUI a plugins no cli.json para desativar a parte da TUI.',
   "settings.about.copyVersionFailed": "Falha ao copiar a versão",
   "settings.about.notices.title": "Avisos de terceiros",
   "settings.about.notices.description": "O COdo inclui os seguintes softwares de código aberto.",
