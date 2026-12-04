@@ -29,6 +29,7 @@ import { Keybind } from "@opencode/ui/keybind"
 import { Menu } from "@opencode/ui/menu"
 import { MenuScroll } from "@opencode/ui/menu-scroll"
 import { Tooltip } from "@opencode/ui/tooltip"
+import { CodoPromptToggles } from "@/session/codo-prompt-toggles"
 import { AttachmentCard } from "@opencode/session-ui/attachment-card"
 import { useMarkdown } from "@opencode/session-ui/context/markdown"
 import { ProgressCircle } from "@opencode/ui/progress-circle"
@@ -257,12 +258,9 @@ export function ComposerEditor(props: ComposerEditorProps) {
         ref={composer}
         data-component="composer"
         data-dock-border-underlay={props.borderUnderlay ? "true" : undefined}
-        class="group/composer relative w-full overflow-clip rounded-xl bg-v2-background-bg-base"
+        class="group/composer relative w-full overflow-clip border border-v2-border-border-strong bg-v2-background-bg-base"
         style={{ height: historyHeight() === undefined ? undefined : `${historyHeight()}px` }}
-        classList={{
-          "shadow-[var(--v2-elevation-raised)]": !props.borderUnderlay,
-          "flex flex-col": historyHeight() !== undefined,
-        }}
+        classList={{ "flex flex-col": historyHeight() !== undefined }}
         onSubmit={(event) => {
           event.preventDefault()
 
@@ -272,6 +270,20 @@ export function ComposerEditor(props: ComposerEditorProps) {
         onDragOver={props.controller.onDragOver}
         onDrop={props.controller.onDrop}
       >
+        <Show when={mode() === "normal" && !touch()}>
+          <div
+            data-slot="composer-titlebar"
+            class="flex h-7 shrink-0 items-center gap-2 border-b border-v2-border-border-base bg-v2-background-bg-layer-02 px-2.5"
+          >
+            <span class="font-mono text-[11px] leading-none text-v2-text-text-muted">
+              <b class="font-semibold text-[#bf5fff]">codo</b>
+              <span class="px-1 text-v2-text-text-faint">—</span>prompt
+            </span>
+            <span class="ms-auto flex items-center gap-1.5">
+              <CodoPromptToggles />
+            </span>
+          </div>
+        </Show>
         <div
           ref={content}
           data-slot="composer-content"
@@ -312,6 +324,13 @@ export function ComposerEditor(props: ComposerEditorProps) {
             onScroll={updateScroll}
             ref={viewport}
           >
+            <span
+              aria-hidden="true"
+              data-slot="composer-chevron"
+              class="pointer-events-none absolute start-3.5 top-[15px] z-20 font-mono text-[13px] font-bold leading-5 text-[#39ff14]"
+            >
+              ❯
+            </span>
             <div
               ref={(element) => {
                 editor = element
@@ -330,7 +349,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
               spellcheck={mode() === "normal"}
               // @ts-expect-error
               autocomplete="off"
-              class="relative z-10 block w-full whitespace-pre-wrap bg-transparent ps-4 pe-[var(--composer-scroll-end)] pt-4 pb-2 text-[13px] font-[440] leading-5 text-v2-text-text-base focus:outline-none [&_[data-mention=file]]:text-syntax-property [&_[data-mention=agent]]:text-syntax-type [&_[data-mention=reference]]:text-v2-text-text-muted"
+              class="relative z-10 block w-full whitespace-pre-wrap bg-transparent ps-8 pe-[var(--composer-scroll-end)] pt-4 pb-2 font-mono text-[13px] font-[440] leading-5 tracking-[-0.02em] text-v2-text-text-base focus:outline-none [&_[data-mention=file]]:text-syntax-property [&_[data-mention=agent]]:text-syntax-type [&_[data-mention=reference]]:text-v2-text-text-muted"
               classList={{ "font-mono! tracking-[-0.04px]": mode() === "shell", "opacity-50": props.disabled }}
               style={{
                 "unicode-bidi": mode() === "normal" ? "plaintext" : undefined,
@@ -447,7 +466,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
             <Show when={!props.controller.value()}>
               <div
                 dir={mode() === "normal" ? "auto" : "ltr"}
-                class="pointer-events-none absolute inset-x-0 top-0 ps-4 pe-[var(--composer-scroll-end)] pt-4 text-[13px] font-[440] leading-5 text-v2-text-text-faint"
+                class="pointer-events-none absolute inset-x-0 top-0 ps-8 pe-[var(--composer-scroll-end)] pt-4 font-mono text-[13px] font-[440] leading-5 tracking-[-0.02em] text-v2-text-text-faint"
                 classList={{ "font-mono! tracking-[-0.04px]": mode() === "shell" }}
                 style={{ "unicode-bidi": mode() === "normal" ? "plaintext" : undefined, "text-align": "start" }}
               >
@@ -482,6 +501,30 @@ export function ComposerEditor(props: ComposerEditorProps) {
                 onContext={props.controller.openContext}
                 onShell={props.controller.openShell}
               />
+              <Button
+                type="button"
+                data-action="composer-commands"
+                variant="ghost-muted"
+                size="small"
+                class="!h-7 px-1.5 font-mono text-[12px]"
+                title={i18n.t("ui.promptInput.commands")}
+                aria-label={i18n.t("ui.promptInput.commands")}
+                onClick={() => props.controller.openCommands()}
+              >
+                /
+              </Button>
+              <Button
+                type="button"
+                data-action="composer-context"
+                variant="ghost-muted"
+                size="small"
+                class="!h-7 px-1.5 font-mono text-[12px]"
+                title={i18n.t("ui.promptInput.context")}
+                aria-label={i18n.t("ui.promptInput.context")}
+                onClick={() => props.controller.openContext()}
+              >
+                @
+              </Button>
             </div>
           </Show>
           <div
@@ -582,6 +625,22 @@ export function ComposerEditor(props: ComposerEditorProps) {
             </div>
           </Show>
         </div>
+        <Show when={mode() === "normal" && !touch()}>
+          <div
+            data-slot="composer-hints"
+            class="hidden h-6 shrink-0 items-center gap-3 border-t border-v2-border-border-base bg-v2-background-bg-layer-02 px-2.5 font-mono text-[10.5px] text-v2-text-text-faint md:flex"
+          >
+            <span>
+              <b class="font-medium text-v2-text-text-muted">tab</b> complete
+            </span>
+            <span>
+              <b class="font-medium text-v2-text-text-muted">ctrl+p</b> commands
+            </span>
+            <span>
+              <b class="font-medium text-v2-text-text-muted">shift+enter</b> newline
+            </span>
+          </div>
+        </Show>
       </form>
       <Show when={touch()}>
         <Show when={dock()} fallback={<ComposerEditorTouchBar controller={props.controller} />}>

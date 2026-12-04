@@ -9,7 +9,7 @@ import { useServerSDK } from "@/runtime/server/client"
 import { projectSettingsKey, useSettings } from "@/settings/model"
 import { useLocal } from "@/providers/models/selection"
 import { configuredLanguageServers } from "@/settings/workspaces/project-lsp"
-import { neverAskMode, toggleNeverAsk } from "@/session/codo-permission-modes"
+import { neverAskMode } from "@/session/codo-permission-modes"
 import { CodoConfetti } from "@/components/codo-confetti"
 import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -121,7 +121,6 @@ export function CodoDock(props: {
   const dialog = useDialog()
   const [confetti, setConfetti] = createSignal(0)
   const [changes, setChanges] = createSignal<ChangedFile[]>([])
-  const [confirmSkip, setConfirmSkip] = createSignal(false)
   const [lsp, setLsp] = createSignal<{ disabled: boolean; servers: { name: string }[] }>({ disabled: false, servers: [] })
   const local = useLocal()
 
@@ -204,21 +203,6 @@ export function CodoDock(props: {
 
   const projectKey = () => projectSettingsKey(sdk.scope, props.projectID?.())
   const skipping = () => settings.permissions.autoApproves(projectKey())
-  // Turning skip-permissions on goes through a confirm step: it auto-approves every tool prompt for this project.
-  const applySkip = (active: boolean) => {
-    const project = projectKey()
-    if (!project) settings.permissions.setAutoApproveDefault(active)
-    else
-      settings.permissions.setAutoApproveOverride(
-        project,
-        active === settings.permissions.autoApproveDefault() ? undefined : active,
-      )
-    setConfirmSkip(false)
-  }
-  const toggleSkip = () => {
-    if (!skipping()) return setConfirmSkip(true)
-    applySkip(false)
-  }
 
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
   const removed = () => changes().reduce((n, f) => n + f.deletions, 0)
@@ -279,41 +263,7 @@ export function CodoDock(props: {
             <span>{mcpServers().length} MCP</span>
             <Icon name="chevron-right" class="ms-auto size-3.5 text-v2-icon-icon-muted" />
           </button>
-          <button
-            type="button"
-            data-slot="row"
-            role="switch"
-            aria-checked={skipping()}
-            data-on={skipping() ? "" : undefined}
-            onClick={toggleSkip}
-          >
-            <span data-slot="switch" />
-            <span>Skip permissions</span>
-          </button>
-          <button
-            type="button"
-            data-slot="row"
-            role="switch"
-            aria-checked={neverAskMode()}
-            data-on={neverAskMode() ? "" : undefined}
-            onClick={() => toggleNeverAsk()}
-          >
-            <span data-slot="switch" />
-            <span>Never ask</span>
-          </button>
-          <Show when={confirmSkip()}>
-            <div data-slot="confirm">
-              <p>Every tool prompt in this project runs without asking until you turn this off.</p>
-              <div data-slot="confirm-actions">
-                <button type="button" data-slot="confirm-on" onClick={() => applySkip(true)}>
-                  Turn on
-                </button>
-                <button type="button" data-slot="confirm-off" onClick={() => setConfirmSkip(false)}>
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </Show>
+          {/* The permission switches sit in the prompt's title bar, where they get used; this card keeps the readout. */}
         </section>
       </div>
       <div data-component="codo-status">

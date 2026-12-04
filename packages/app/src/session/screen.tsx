@@ -44,6 +44,7 @@ import { createTimelineQuote, TimelineQuote } from "./timeline/quote"
 import { createTimelineQuoteHighlight } from "./timeline/quote-highlight"
 import { ActiveSessionComposerRegion, createActiveSessionRegion } from "./composer/region"
 import { CodoDock } from "./codo-dock"
+import { CodoPromptProjectProvider } from "./codo-prompt-toggles"
 import { WorkbenchPane } from "@/shell/workbench-pane"
 import { SessionIdentityHeader, SessionLocation } from "./session-identity-header"
 import { SessionHeaderDrag, windowDragEnabled } from "./header/drag-area"
@@ -462,6 +463,7 @@ function SessionScreenContent(props: {
           stays shallower than the timeline's observed elements, so their resizes from its inset arrive in the same
           ResizeObserver pass. The COdo dock stacks directly above the composer here so the composer never covers it. */}
       <div class="relative z-[70] flex h-0 shrink-0 flex-col justify-end">
+        <CodoPromptProjectProvider projectID={() => session.data.info()?.projectID}>
         <CodoDock
           sessionID={() => session.identity.params.id}
           directory={location.directory}
@@ -478,6 +480,7 @@ function SessionScreenContent(props: {
             />
           )}
         </Show>
+        </CodoPromptProjectProvider>
       </div>
       <Show when={!isDesktop() && !!session.identity.params.id && bottomMobileTabs()}>{mobileTabs()}</Show>
     </>
