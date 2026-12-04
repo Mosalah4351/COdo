@@ -4,15 +4,12 @@ import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, type Accessor } from "solid-js"
-import { useData, useServer } from "@/runtime/server/current"
+import { useServer } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
-import { projectSettingsKey, useSettings } from "@/settings/model"
-import { useLocal } from "@/providers/models/selection"
-import { configuredLanguageServers } from "@/settings/workspaces/project-lsp"
-import { neverAskMode } from "@/session/codo-permission-modes"
 import { CodoConfetti } from "@/components/codo-confetti"
 import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useCodoStatus } from "@/session/codo-status"
 
 // COdo dock: the goal and smart-judge state of a session, ported from the TUI dock
 // (packages/tui/src/feature-plugins/codo/dock.tsx). Fetches through each plugin's RPC and
@@ -116,13 +113,10 @@ export function CodoDock(props: {
   const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
   const { goal, judge } = useCodoState(props.sessionID, props.directory)
   const sdk = useServerSDK()
-  const data = useData()
-  const settings = useSettings()
   const dialog = useDialog()
+  const status = useCodoStatus(props.directory)
   const [confetti, setConfetti] = createSignal(0)
   const [changes, setChanges] = createSignal<ChangedFile[]>([])
-  const [lsp, setLsp] = createSignal<{ disabled: boolean; servers: { name: string }[] }>({ disabled: false, servers: [] })
-  const local = useLocal()
 
   // Confetti once when the goal turns met (or the judge does), never for a state that was already met on load.
   const met = createMemo(() => goal()?.status === "complete" || judge()?.status === "met")
@@ -158,51 +152,6 @@ export function CodoDock(props: {
   const timer = setInterval(() => !document.hidden && refresh(), 6000)
   onCleanup(() => clearInterval(timer))
 
-  // Global servers live on the default location; a directory only adds its own. Merge them by name so the count is
-  // the same set the settings page shows.
-  const mcpServers = createMemo(() => {
-    const global = data.location.mcp.server.list(data.location.default()) ?? []
-    const directory = props.directory()
-    const active = directory ? (data.location.mcp.server.list({ directory }) ?? []) : []
-    const merged = global.map((server) => active.find((item) => item.name === server.name) ?? server)
-    for (const server of active) if (!merged.some((item) => item.name === server.name)) merged.push(server)
-    return merged
-  })
-  createEffect(() => {
-    const directory = props.directory()
-    void data.location.mcp.server.sync(data.location.default()).catch(() => undefined)
-    if (directory) void data.location.mcp.server.sync({ directory }).catch(() => undefined)
-  })
-  // Language servers are configured per directory rather than reported live by the server, so the count is the set
-  // the project config declares. Shown as a count, never as "connected".
-  createEffect(
-    on(
-      () => props.directory(),
-      (directory) => {
-        if (!directory) return
-        void sdk.api.config.get({ location: { directory } }).then(
-          (r) => setLsp(configuredLanguageServers(r.data as Parameters<typeof configuredLanguageServers>[0])),
-          () => undefined,
-        )
-      },
-    ),
-  )
-
-  const agentName = () => local.agent.current()?.name ?? "build"
-  const modelName = () => {
-    const current = local.model.current() as { name?: string; id?: string } | undefined
-    return current?.name ?? current?.id ?? "no model"
-  }
-
-  const mcpWarn = () => mcpServers().some((s) => s.status.status !== "connected" && s.status.status !== "disabled")
-  const openMcp = () => {
-    const directory = props.directory()
-    if (!directory) return
-    void import("@/providers/connect/mcp-dialog").then((x) => dialog.show(() => <x.DialogMcp directory={directory} />))
-  }
-
-  const projectKey = () => projectSettingsKey(sdk.scope, props.projectID?.())
-  const skipping = () => settings.permissions.autoApproves(projectKey())
 
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
   const removed = () => changes().reduce((n, f) => n + f.deletions, 0)
@@ -258,33 +207,13 @@ export function CodoDock(props: {
           <header>
             <span data-slot="title"><span data-slot="glyph" data-card="tools">⌘</span>Tools</span>
           </header>
-          <button type="button" data-slot="row" onClick={openMcp}>
-            <span data-slot="dot" data-warn={mcpWarn() ? "" : undefined} />
-            <span>{mcpServers().length} MCP</span>
+          <button type="button" data-slot="row" onClick={status.openMcp}>
+            <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
+            <span>{status.mcpServers().length} MCP</span>
             <Icon name="chevron-right" class="ms-auto size-3.5 text-v2-icon-icon-muted" />
           </button>
           {/* The permission switches sit in the prompt's title bar, where they get used; this card keeps the readout. */}
         </section>
-      </div>
-      <div data-component="codo-status">
-        <span data-slot="agent">{agentName()}</span>
-        <span data-slot="sep">·</span>
-        <span data-slot="model">{modelName()}</span>
-        <button type="button" data-slot="stat" onClick={openMcp} title="MCP servers">
-          <span data-slot="dot" data-warn={mcpWarn() ? "" : undefined} />
-          {mcpServers().length} MCP
-        </button>
-        <span data-slot="stat" title={lsp().disabled ? "Language servers are disabled" : "Language servers configured"}>
-          {lsp().servers.length} LSP
-        </span>
-        <Show when={skipping()}>
-          <span data-slot="flag" data-warn>
-            skip permissions
-          </span>
-        </Show>
-        <Show when={neverAskMode()}>
-          <span data-slot="flag">never ask</span>
-        </Show>
       </div>
       </div>
     </Show>

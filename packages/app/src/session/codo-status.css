@@ -1,0 +1,73 @@
+/* The session status, inline in the prompt's title bar: agent · model · MCP · LSP. Mono and quiet, the same weight as
+   the key hints, so it reads as chrome rather than content. */
+[data-component="codo-status-line"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--v2-text-text-muted);
+  white-space: nowrap;
+}
+
+[data-component="codo-status-line"] [data-slot="sep"] {
+  color: var(--v2-text-text-faint);
+}
+
+/* The model is the one part that may be long, so it gives way first. */
+[data-component="codo-status-line"] [data-slot="model"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 22ch;
+}
+
+[data-component="codo-status-line"] [data-slot="stat"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+}
+
+[data-component="codo-status-line"] button[data-slot="stat"] {
+  cursor: pointer;
+}
+
+[data-component="codo-status-line"] button[data-slot="stat"]:hover {
+  color: var(--v2-text-text-base);
+}
+
+[data-component="codo-status-line"] [data-slot="dot"] {
+  width: 6px;
+  height: 6px;
+  background: #39ff14;
+}
+
+[data-component="codo-status-line"] [data-slot="dot"][data-warn] {
+  background: #ffa733;
+}
+
+/* Narrow prompts keep the agent and the model, then give up the counts rather than clipping them. */
+@media (max-width: 1180px) {
+  [data-component="codo-status-line"] [data-slot-lsp] {
+    display: none;
+  }
+}
+
+@media (max-width: 1040px) {
+  [data-component="codo-status-line"] [data-slot="model"] {
+    max-width: 14ch;
+  }
+}
+
+@media (max-width: 920px) {
+  [data-component="codo-status-line"] [data-slot="stat"] {
+    display: none;
+  }
+}

@@ -197,100 +197,6 @@
   }
 }
 
-/* One-line status strip under the deck: agent · model on the left, live counts on the right. No brand tag, no goal
-   text here; the deck already carries the goal. */
-[data-component="codo-status"] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  width: min(100% - 24px, 840px);
-  margin: 0 auto 4px;
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--v2-text-text-muted);
-  pointer-events: auto;
-}
-
-[data-component="codo-status"] [data-slot="agent"] {
-  color: var(--v2-text-text-base);
-}
-
-[data-component="codo-status"] [data-slot="grow"] {
-  flex: 1 1 auto;
-}
-
-[data-component="codo-status"] [data-slot="stat"] {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-[data-component="codo-status"] [data-slot="stat"]:hover {
-  color: var(--v2-text-text-base);
-}
-
-[data-component="codo-status"] [data-slot="dot"] {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgb(57 255 20 / 0.9);
-}
-
-[data-component="codo-status"] [data-slot="dot"][data-warn] {
-  background: #ff9f1c;
-}
-
-[data-component="codo-status"] [data-slot="flag"] {
-  padding: 1px 7px;
-  border-radius: 999px;
-  border: 1px solid rgb(255 159 28 / 0.45);
-  color: #ffb457;
-}
-
-/* Skip-permissions confirm, inline in the TOOLS card so the toggle never flips on a single stray click. */
-[data-component="codo-deck"] [data-slot="confirm"] {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 2px;
-  padding: 7px 8px;
-  border-radius: 9px;
-  border: 1px solid rgb(255 159 28 / 0.4);
-  background: rgb(255 159 28 / 0.08);
-  font-size: 11px;
-  color: var(--v2-text-text-muted);
-}
-
-[data-component="codo-deck"] [data-slot="confirm-actions"] {
-  display: flex;
-  gap: 6px;
-}
-
-[data-component="codo-deck"] [data-slot="confirm"] button {
-  flex: 1 1 0;
-  padding: 3px 8px;
-  border-radius: 7px;
-  border: 1px solid rgb(191 95 255 / 0.35);
-  background: transparent;
-  font: inherit;
-  color: var(--v2-text-text-base);
-  cursor: pointer;
-}
-
-[data-component="codo-deck"] [data-slot="confirm"] button[data-slot="confirm-on"] {
-  border-color: rgb(255 159 28 / 0.6);
-  background: rgb(255 159 28 / 0.14);
-  color: #ffc07a;
-}
-
 [data-component="codo-deck"] [data-slot="title"] {
   display: inline-flex;
   align-items: center;
@@ -309,16 +215,6 @@
 
 [data-component="codo-deck"] [data-slot="glyph"][data-card="tools"] {
   color: rgb(191 95 255 / 0.7);
-}
-
-[data-component="codo-never-ask"] {
-  margin: 0 auto 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgb(191 95 255 / 0.35);
-  background: rgb(191 95 255 / 0.08);
-  font-size: 11px;
-  color: var(--v2-text-text-muted);
 }
 
 /* COdo: the chat column is centred in the pane and given more room, instead of hugging one side with dead space. */

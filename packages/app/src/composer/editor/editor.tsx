@@ -30,6 +30,7 @@ import { Menu } from "@opencode/ui/menu"
 import { MenuScroll } from "@opencode/ui/menu-scroll"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { CodoPromptToggles } from "@/session/codo-prompt-toggles"
+import { CodoStatusLine } from "@/session/codo-status"
 import { AttachmentCard } from "@opencode/session-ui/attachment-card"
 import { useMarkdown } from "@opencode/session-ui/context/markdown"
 import { ProgressCircle } from "@opencode/ui/progress-circle"
@@ -275,10 +276,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
             data-slot="composer-titlebar"
             class="flex h-7 shrink-0 items-center gap-2 border-b border-v2-border-border-base bg-v2-background-bg-layer-02 px-2.5"
           >
-            <span class="font-mono text-[11px] leading-none text-v2-text-text-muted">
-              <b class="font-semibold text-[#bf5fff]">codo</b>
-              <span class="px-1 text-v2-text-text-faint">—</span>prompt
-            </span>
+            <CodoStatusLine />
             <span class="ms-auto flex items-center gap-1.5">
               <CodoPromptToggles />
             </span>
