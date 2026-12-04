@@ -106,6 +106,10 @@ export function SettingsAbout(props: { active: boolean }) {
         <span style={{ color: "#22c55e", "font-size": "34px", "font-weight": "300" }}>do</span>
       </div>
 
+      <div class="settings-about-details">
+        <p>Created by Mohamed Salah</p>
+      </div>
+
       <div class="settings-about-details settings-about-links">
         <p>
           <ExternalLink href="https://codo-ai.vercel.app">
