@@ -1,4 +1,4 @@
-import { CodoWordmark } from "@/servers/connect/codo-wordmark"
+import { CodoLiquidLogo } from "@/servers/connect/codo-liquid-logo"
 import { useLanguage } from "@/runtime/i18n/language"
 import "./codo-hero.css"
 
@@ -9,7 +9,7 @@ export function CodoHero() {
   return (
     <div data-component="codo-hero">
       <div class="codo-hero-wordmark">
-        <CodoWordmark liquid class="w-full h-auto" />
+        <CodoLiquidLogo class="w-full" />
       </div>
       <p class="codo-hero-tagline">{language.t("home.hero.tagline")}</p>
     </div>
