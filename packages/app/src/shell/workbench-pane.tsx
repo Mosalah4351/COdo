@@ -85,6 +85,18 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
         <div data-slot="workbench-pane-brand">
           <CodoWordmark class="h-[22px] w-auto" />
         </div>
+        <div data-slot="workbench-pane-info">
+          <div data-slot="workbench-pane-info-row">
+            <span data-slot="workbench-pane-info-label">{language.t("workbench.pane.info.directory")}</span>
+            <span data-slot="workbench-pane-info-value" dir="auto">
+              {props.project?.worktree?.split("/").filter(Boolean).slice(-1)[0] ?? "—"}
+            </span>
+          </div>
+          <div data-slot="workbench-pane-info-row">
+            <span data-slot="workbench-pane-info-label">{language.t("workbench.pane.info.sessions")}</span>
+            <span data-slot="workbench-pane-info-value">{sessions().length}</span>
+          </div>
+        </div>
         <div data-slot="workbench-pane-header">
           <span data-slot="workbench-pane-title">{language.t("workbench.pane.title")}</span>
           <span data-slot="workbench-pane-count">{sessions().length}</span>

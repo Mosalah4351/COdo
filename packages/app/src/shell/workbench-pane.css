@@ -160,3 +160,37 @@
   align-items: center;
   padding: 12px 14px 4px;
 }
+
+/* Sidebar info block: the small facts that are worth keeping in view while switching sessions. */
+[data-slot="workbench-pane-info"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 10px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgb(191 95 255 / 0.22);
+  background: color-mix(in srgb, var(--v2-background-bg-base) 94%, #bf5fff 6%);
+  font-size: 11px;
+  color: var(--v2-text-text-muted);
+}
+
+[data-slot="workbench-pane-info-row"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+[data-slot="workbench-pane-info-label"] {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+[data-slot="workbench-pane-info-value"] {
+  color: var(--v2-text-text-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

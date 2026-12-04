@@ -7,6 +7,8 @@ import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, type 
 import { useData, useServer } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
 import { projectSettingsKey, useSettings } from "@/settings/model"
+import { useLocal } from "@/providers/models/selection"
+import { configuredLanguageServers } from "@/settings/workspaces/project-lsp"
 import { CodoConfetti } from "@/components/codo-confetti"
 import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -118,6 +120,9 @@ export function CodoDock(props: {
   const dialog = useDialog()
   const [confetti, setConfetti] = createSignal(0)
   const [changes, setChanges] = createSignal<ChangedFile[]>([])
+  const [confirmSkip, setConfirmSkip] = createSignal(false)
+  const [lsp, setLsp] = createSignal<{ disabled: boolean; servers: { name: string }[] }>({ disabled: false, servers: [] })
+  const local = useLocal()
 
   // Confetti once when the goal turns met (or the judge does), never for a state that was already met on load.
   const met = createMemo(() => goal()?.status === "complete" || judge()?.status === "met")
@@ -168,6 +173,27 @@ export function CodoDock(props: {
     void data.location.mcp.server.sync(data.location.default()).catch(() => undefined)
     if (directory) void data.location.mcp.server.sync({ directory }).catch(() => undefined)
   })
+  // Language servers are configured per directory rather than reported live by the server, so the count is the set
+  // the project config declares. Shown as a count, never as "connected".
+  createEffect(
+    on(
+      () => props.directory(),
+      (directory) => {
+        if (!directory) return
+        void sdk.api.config.get({ location: { directory } }).then(
+          (r) => setLsp(configuredLanguageServers(r.data as Parameters<typeof configuredLanguageServers>[0])),
+          () => undefined,
+        )
+      },
+    ),
+  )
+
+  const agentName = () => local.agent.current()?.name ?? "build"
+  const modelName = () => {
+    const current = local.model.current() as { name?: string; id?: string } | undefined
+    return current?.name ?? current?.id ?? "no model"
+  }
+
   const mcpWarn = () => mcpServers().some((s) => s.status.status !== "connected" && s.status.status !== "disabled")
   const openMcp = () => {
     const directory = props.directory()
@@ -177,15 +203,20 @@ export function CodoDock(props: {
 
   const projectKey = () => projectSettingsKey(sdk.scope, props.projectID?.())
   const skipping = () => settings.permissions.autoApproves(projectKey())
-  const toggleSkip = () => {
+  // Turning skip-permissions on goes through a confirm step: it auto-approves every tool prompt for this project.
+  const applySkip = (active: boolean) => {
     const project = projectKey()
-    const active = !skipping()
     if (!project) settings.permissions.setAutoApproveDefault(active)
     else
       settings.permissions.setAutoApproveOverride(
         project,
         active === settings.permissions.autoApproveDefault() ? undefined : active,
       )
+    setConfirmSkip(false)
+  }
+  const toggleSkip = () => {
+    if (!skipping()) return setConfirmSkip(true)
+    applySkip(false)
   }
 
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
@@ -257,7 +288,38 @@ export function CodoDock(props: {
             <span data-slot="switch" />
             <span>Skip permissions</span>
           </button>
+          <Show when={confirmSkip()}>
+            <div data-slot="confirm">
+              <p>Every tool prompt in this project runs without asking until you turn this off.</p>
+              <div data-slot="confirm-actions">
+                <button type="button" data-slot="confirm-on" onClick={() => applySkip(true)}>
+                  Turn on
+                </button>
+                <button type="button" data-slot="confirm-off" onClick={() => setConfirmSkip(false)}>
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </Show>
         </section>
+      </div>
+      <div data-component="codo-status">
+        <span data-slot="agent">{agentName()}</span>
+        <span data-slot="sep">·</span>
+        <span data-slot="model">{modelName()}</span>
+        <span data-slot="grow" />
+        <button type="button" data-slot="stat" onClick={openMcp} title="MCP servers">
+          <span data-slot="dot" data-warn={mcpWarn() ? "" : undefined} />
+          {mcpServers().length} MCP
+        </button>
+        <span data-slot="stat" title={lsp().disabled ? "Language servers are disabled" : "Language servers configured"}>
+          {lsp().servers.length} LSP
+        </span>
+        <Show when={skipping()}>
+          <span data-slot="flag" data-warn>
+            skip permissions
+          </span>
+        </Show>
       </div>
     </Show>
   )

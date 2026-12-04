@@ -694,6 +694,8 @@ export const dict = {
   "home.hero.tagline": "Set a goal. COdo gets it done.",
   "workbench.pane.toggle": "Sessions list",
   "workbench.pane.title": "Sessions",
+  "workbench.pane.info.directory": "Directory",
+  "workbench.pane.info.sessions": "Sessions",
   "workbench.pane.resize": "Drag to resize the sessions list, double-click to reset",
   "home.projects": "Projects",
   "home.projects.all": "All projects",
