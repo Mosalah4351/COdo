@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, on, type Accessor } from "solid-js"
+import { createEffect, createMemo, createSignal, on, Show, type Accessor } from "solid-js"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { useData } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
@@ -69,8 +69,30 @@ export function useCodoStatus(directory: Accessor<string | undefined>) {
   return { agentName, modelName, mcpServers, mcpWarn, lsp, openMcp }
 }
 
+// The prompt's title bar can be re-created outside the session's providers while a draft becomes a session, so the
+// strip reports whether its contexts are there before reading them: a missing provider leaves an empty strip instead of
+// throwing, which used to take the whole screen down with the app error page.
+function statusContextAvailable() {
+  try {
+    useWorkspaceLocation()
+    useLocal()
+
+    return true
+  } catch {
+    return false
+  }
+}
+
 // The one-line status the prompt's title bar carries: agent · model · MCP · LSP.
 export function CodoStatusLine(props: { directory?: Accessor<string | undefined> }) {
+  return (
+    <Show when={statusContextAvailable()} fallback={<span data-component="codo-status-line" />}>
+      <CodoStatusLineContent {...props} />
+    </Show>
+  )
+}
+
+function CodoStatusLineContent(props: { directory?: Accessor<string | undefined> }) {
   const location = useWorkspaceLocation()
   const status = useCodoStatus(() => props.directory?.() ?? location().directory)
 
