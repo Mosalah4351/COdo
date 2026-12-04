@@ -7,6 +7,12 @@ import { fileURLToPath } from "url"
 const dir = fileURLToPath(new URL("..", import.meta.url))
 process.chdir(dir)
 
+// The GitHub Actions publish workflow publishes npm packages only: the docker image, AUR and Homebrew updates need
+// credentials that live on the release machine. CODO_PACK_CHECK packs every package and validates the tarball with
+// `npm publish --dry-run`, which reports what would be uploaded and never uploads.
+const npmOnly = process.env.CODO_NPM_ONLY === "1"
+const packCheck = process.env.CODO_PACK_CHECK === "1"
+
 async function published(name: string, version: string) {
   return (await $`npm view ${name}@${version} version`.nothrow()).exitCode === 0
 }
@@ -15,11 +21,16 @@ async function publish(dir: string, name: string, version: string) {
   // GitHub artifact downloads can drop the executable bit, and Docker uses the
   // unpacked dist binaries directly rather than the published tarball.
   if (process.platform !== "win32") await $`chmod -R 755 .`.cwd(dir)
-  if (await published(name, version)) {
+  if (!packCheck && (await published(name, version))) {
     console.log(`already published ${name}@${version}`)
     return
   }
   await $`bun pm pack`.cwd(dir)
+  if (packCheck) {
+    // npm's own dry run does the full publish preparation and prints the tarball contents; any pack problem fails it.
+    await $`npm publish *.tgz --access public --tag ${Script.channel} --dry-run`.cwd(dir)
+    return
+  }
   await $`npm publish *.tgz --access public --provenance --tag ${Script.channel}`.cwd(dir)
 }
 
@@ -114,7 +125,7 @@ const tags = [`${image}:${version}`, `${image}:${Script.channel}`]
 const tagFlags = tags.flatMap((t) => ["-t", t])
 
 // registries
-if (!Script.preview) {
+if (!Script.preview && !npmOnly) {
   await $`docker buildx build --platform ${platforms} ${tagFlags} --push .`
   // Calculate SHA values
   const arm64Sha = await $`sha256sum ./dist/codo-linux-arm64.tar.gz | cut -d' ' -f1`.text().then((x) => x.trim())

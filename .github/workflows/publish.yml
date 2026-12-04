@@ -1,19 +1,26 @@
 name: publish
 
-# Builds COdo and publishes every package to npm from GitHub, so nothing is built or uploaded from a local machine.
-# Two ways in: pushing a v* tag, or publishing a GitHub release. The tag or release must match the package version.
+# Builds COdo and publishes its npm packages from GitHub Actions, so nothing is built or uploaded from a local machine.
+#
+# One release trigger only: a pushed v* tag. The tag has to equal the version in packages/codo/package.json, and that
+# version is what the build stamps into every package, so a tag push can never publish a mismatched version.
+#
+# A manual run is a dry run unless dry_run is turned off, and even then it must run from the matching version tag.
+# A dry run packs every package for real and validates the tarballs with `npm publish --dry-run`, which never uploads.
+#
+# This branch is built off main and is separate from feat/web-tui-redesign and port/opencode-v2: it publishes whatever
+# main contains, never those branches.
+
 on:
   push:
     tags:
       - "v*"
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Pack and check only, never publish"
+        description: "Pack and verify only, never publish (leave on unless you really mean to publish)"
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -24,6 +31,11 @@ concurrency:
   group: publish-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # Trusted Publishing needs Node 22.14+ and npm 11.5.1+; both are pinned, and the npm floor is checked below.
+  NODE_VERSION: "22.14.0"
+  NPM_VERSION: "11.5.1"
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -32,58 +44,187 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Pin npm and check it is new enough for Trusted Publishing
+        run: |
+          set -euo pipefail
+          npm install -g "npm@${NPM_VERSION}"
+          node -v
+          npm -v
+          node -e '
+            const [a, b, c] = process.argv[1].split(".").map(Number)
+            if (a < 11 || (a === 11 && (b < 5 || (b === 5 && c < 1)))) {
+              console.error(`npm ${process.argv[1]} is too old: Trusted Publishing needs 11.5.1+`)
+              process.exit(1)
+            }
+          ' "$(npm -v)"
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
 
-      - name: Use a current npm (Trusted Publishing needs npm 11.5+)
-        run: npm install -g npm@latest
+      - name: Resolve the version and decide whether this run may publish
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          pkg_version=$(node -p "require('./packages/codo/package.json').version")
+          echo "packages/codo version: $pkg_version"
+
+          dry_run=true
+          if [ "$EVENT" = "push" ]; then
+            tag="${REF_NAME#v}"
+            if [ "$tag" != "$pkg_version" ]; then
+              echo "::error::Tag $REF_NAME does not match packages/codo/package.json version $pkg_version"
+              exit 1
+            fi
+            dry_run=false
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$DRY_RUN_INPUT" = "true" ]; then
+              echo "Manual dry run on $REF_NAME: packing and verifying only."
+            else
+              if [ "$REF_TYPE" != "tag" ]; then
+                echo "::error::A manual publish has to run from the v$pkg_version tag, but this run is on the $REF_TYPE $REF_NAME"
+                exit 1
+              fi
+              tag="${REF_NAME#v}"
+              if [ "$tag" != "$pkg_version" ]; then
+                echo "::error::Tag $REF_NAME does not match packages/codo/package.json version $pkg_version"
+                exit 1
+              fi
+              dry_run=false
+            fi
+          fi
+
+          echo "version=$pkg_version" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$dry_run" >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
       - name: Build
+        env:
+          # The build stamps this version into every package, so it comes from the tag, not from whatever branch
+          # name CI happens to have checked out.
+          CODO_VERSION: ${{ steps.version.outputs.version }}
+          CODO_CHANNEL: latest
         run: bun run build
 
-      - name: Check the tag matches the package version
-        id: version
+      - name: Verify the platform package set
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          pkg_version=$(node -p "require('./packages/codo/package.json').version")
-          ref="${GITHUB_REF_NAME#v}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "Manual run, publishing $pkg_version from $GITHUB_REF_NAME"
-          elif [ "$ref" != "$pkg_version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match packages/codo/package.json version $pkg_version"
-            exit 1
-          fi
-          echo "version=$pkg_version" >> "$GITHUB_OUTPUT"
+          node - <<'JS'
+          const fs = require("fs")
+          const path = "packages/codo/dist"
+          const version = process.env.VERSION
+          const expected = [
+            "codo-linux-arm64",
+            "codo-linux-x64",
+            "codo-linux-x64-baseline",
+            "codo-linux-arm64-musl",
+            "codo-linux-x64-musl",
+            "codo-linux-x64-musl-baseline",
+            "codo-darwin-arm64",
+            "codo-darwin-x64",
+            "codo-darwin-x64-baseline",
+            "codo-windows-arm64",
+            "codo-windows-x64",
+            "codo-windows-x64-baseline",
+          ].sort()
+          const found = fs
+            .readdirSync(path, { withFileTypes: true })
+            .filter((entry) => entry.isDirectory() && fs.existsSync(`${path}/${entry.name}/package.json`))
+            .map((entry) => JSON.parse(fs.readFileSync(`${path}/${entry.name}/package.json`, "utf8")))
+            // Only the built platform packages here; the codo-ai package itself is generated later by script/publish.ts.
+            .filter((pkg) => pkg.name.startsWith("@codo-ai/"))
+          const names = found.map((pkg) => pkg.name).sort()
+          const want = expected.map((name) => `@codo-ai/${name}`).sort()
+          const problems = []
+          if (JSON.stringify(names) !== JSON.stringify(want)) {
+            problems.push(`package set is ${names.join(", ")} but should be ${want.join(", ")}`)
+          }
+          for (const pkg of found) {
+            if (pkg.version !== version) problems.push(`${pkg.name} is ${pkg.version}, expected ${version}`)
+          }
+          console.log(`platform packages (${found.length}):`)
+          for (const pkg of found) console.log(`  ${pkg.name}@${pkg.version}`)
+          if (problems.length) {
+            for (const problem of problems) console.error(`::error::${problem}`)
+            process.exit(1)
+          }
+          console.log("the codo-ai package itself is generated by script/publish.ts and checked after it runs")
+          JS
 
-      - name: Publish with Trusted Publishing (no token)
-        if: ${{ inputs.dry_run != true && secrets.NPM_TOKEN == '' }}
-        working-directory: packages/codo
-        run: bun run script/publish.ts
-
-      - name: Publish with the NPM_TOKEN secret
-        if: ${{ inputs.dry_run != true && secrets.NPM_TOKEN != '' }}
+      - name: Publish to npm, or pack and verify in a dry run
         working-directory: packages/codo
         env:
+          CODO_VERSION: ${{ steps.version.outputs.version }}
+          CODO_CHANNEL: latest
+          # npm packages only: the docker image, AUR and Homebrew updates need credentials that live on the release
+          # machine, not on a runner.
+          CODO_NPM_ONLY: "1"
+          DRY_RUN: ${{ steps.version.outputs.dry_run }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: bun run script/publish.ts
-
-      - name: Dry run
-        if: ${{ inputs.dry_run == true }}
-        working-directory: packages/codo
         run: |
           set -euo pipefail
-          ls -1 dist
-          bun pm pack --dry-run || true
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: packing every package for real and validating it with npm publish --dry-run."
+            CODO_PACK_CHECK=1 bun run script/publish.ts
+            exit 0
+          fi
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "Publishing with the NPM_TOKEN secret."
+          else
+            echo "Publishing with Trusted Publishing (OIDC), no token."
+            unset NODE_AUTH_TOKEN
+          fi
+          bun run script/publish.ts
+
+      - name: Verify the generated codo-ai package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          node - <<'JS'
+          const fs = require("fs")
+          const pkg = JSON.parse(fs.readFileSync("packages/codo/dist/codo/package.json", "utf8"))
+          const version = process.env.VERSION
+          const problems = []
+          if (pkg.name !== "codo-ai") problems.push(`name is ${pkg.name}, expected codo-ai`)
+          if (pkg.version !== version) problems.push(`version is ${pkg.version}, expected ${version}`)
+          const optional = Object.keys(pkg.optionalDependencies ?? {}).sort()
+          if (optional.length !== 12) problems.push(`${optional.length} optionalDependencies, expected the 12 platform packages`)
+          if (!optional.every((name) => name.startsWith("@codo-ai/codo-"))) {
+            problems.push(`unexpected optionalDependencies: ${optional.join(", ")}`)
+          }
+          if (Object.values(pkg.optionalDependencies ?? {}).some((value) => value !== version)) {
+            problems.push("an optionalDependency is not pinned to the release version")
+          }
+          console.log(`codo-ai@${pkg.version} with ${optional.length} platform packages`)
+          for (const name of optional) console.log(`  ${name}`)
+          if (problems.length) {
+            for (const problem of problems) console.error(`::error::${problem}`)
+            process.exit(1)
+          }
+          JS
 
       - name: Summary
+        if: ${{ always() }}
         run: |
           {
             echo "### COdo publish"
             echo ""
             echo "- version: ${{ steps.version.outputs.version }}"
             echo "- ref: ${{ github.ref_name }}"
+            echo "- dry run: ${{ steps.version.outputs.dry_run }}"
+            echo "- npm: $(npm -v) on node $(node -v)"
           } >> "$GITHUB_STEP_SUMMARY"
