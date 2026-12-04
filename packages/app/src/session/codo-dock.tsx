@@ -9,6 +9,7 @@ import { useServerSDK } from "@/runtime/server/client"
 import { projectSettingsKey, useSettings } from "@/settings/model"
 import { useLocal } from "@/providers/models/selection"
 import { configuredLanguageServers } from "@/settings/workspaces/project-lsp"
+import { neverAskMode, toggleNeverAsk } from "@/session/codo-permission-modes"
 import { CodoConfetti } from "@/components/codo-confetti"
 import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -227,10 +228,11 @@ export function CodoDock(props: {
       <Show when={confetti()} keyed>
         {() => <CodoConfetti onDone={() => setConfetti(0)} />}
       </Show>
+      <div data-component="codo-stack">
       <div data-component="codo-deck">
         <section data-card="goal" data-met={met() ? "" : undefined}>
           <header>
-            <span data-slot="title">Goal</span>
+            <span data-slot="title"><span data-slot="glyph" data-card="goal">◎</span>Goal</span>
             <Show when={goal()}>{(g) => <span data-slot="chip" data-status={g().status}>{goalLabel(t, g())}</span>}</Show>
           </header>
           <Show
@@ -251,7 +253,7 @@ export function CodoDock(props: {
 
         <section data-card="changes">
           <header>
-            <span data-slot="title">Changes</span>
+            <span data-slot="title"><span data-slot="glyph" data-card="changes">±</span>Changes</span>
             <Show when={changes().length > 0}>
               <span data-slot="diffstat">
                 <b data-add>+{added()}</b> <b data-del>−{removed()}</b>
@@ -270,7 +272,7 @@ export function CodoDock(props: {
 
         <section data-card="tools">
           <header>
-            <span data-slot="title">Tools</span>
+            <span data-slot="title"><span data-slot="glyph" data-card="tools">⌘</span>Tools</span>
           </header>
           <button type="button" data-slot="row" onClick={openMcp}>
             <span data-slot="dot" data-warn={mcpWarn() ? "" : undefined} />
@@ -287,6 +289,17 @@ export function CodoDock(props: {
           >
             <span data-slot="switch" />
             <span>Skip permissions</span>
+          </button>
+          <button
+            type="button"
+            data-slot="row"
+            role="switch"
+            aria-checked={neverAskMode()}
+            data-on={neverAskMode() ? "" : undefined}
+            onClick={() => toggleNeverAsk()}
+          >
+            <span data-slot="switch" />
+            <span>Never ask</span>
           </button>
           <Show when={confirmSkip()}>
             <div data-slot="confirm">
@@ -307,7 +320,6 @@ export function CodoDock(props: {
         <span data-slot="agent">{agentName()}</span>
         <span data-slot="sep">·</span>
         <span data-slot="model">{modelName()}</span>
-        <span data-slot="grow" />
         <button type="button" data-slot="stat" onClick={openMcp} title="MCP servers">
           <span data-slot="dot" data-warn={mcpWarn() ? "" : undefined} />
           {mcpServers().length} MCP
@@ -320,6 +332,10 @@ export function CodoDock(props: {
             skip permissions
           </span>
         </Show>
+        <Show when={neverAskMode()}>
+          <span data-slot="flag">never ask</span>
+        </Show>
+      </div>
       </div>
     </Show>
   )
