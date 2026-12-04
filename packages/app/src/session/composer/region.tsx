@@ -53,6 +53,7 @@ import { createSessionRequestModel } from "../requests/model"
 import type { Region } from "@/runtime/plugin/panels"
 import { SessionLocationMissing } from "./location-missing"
 import { SessionPluginPills } from "./plugin-pills"
+import { CodoDock } from "@/session/codo-dock"
 import { createTimelineActions, type TimelineActionsView, type TimelinePendingActions } from "./timeline-actions"
 import type { MountedSession, SessionScreen } from "@opencode/plugin/gui"
 
@@ -619,6 +620,14 @@ export function ActiveSessionComposerRegion(props: {
         </Show>
       }
       above={
+        <>
+        {/* The COdo deck sits in the composer region, not over the timeline: the region is what the timeline measures,
+            so the cards get their own space and the chat scrolls above them. */}
+        <CodoDock
+          sessionID={() => props.session.identity.params.id}
+          directory={() => props.session.data.info()?.location.directory}
+          projectID={() => props.session.data.info()?.projectID}
+        />
         <Show when={!missing() && !props.session.data.isChild()}>
           <SessionComposerLane>
             <SessionActivityChips
@@ -645,6 +654,7 @@ export function ActiveSessionComposerRegion(props: {
             selection={() => props.model.composer.model.selection}
           />
         </Show>
+        </>
       }
       composer={
         <Show
