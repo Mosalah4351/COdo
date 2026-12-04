@@ -106,11 +106,28 @@ export function SettingsAbout(props: { active: boolean }) {
         <span style={{ color: "#22c55e", "font-size": "34px", "font-weight": "300" }}>do</span>
       </div>
 
-      <p class="settings-about-faint">
-        <ExternalLink href="https://codo-ai.vercel.app">
-          <bdi dir="ltr">{language.t("settings.about.website")}</bdi>
-        </ExternalLink>
-      </p>
+      <div class="settings-about-details settings-about-links">
+        <p>
+          <ExternalLink href="https://codo-ai.vercel.app">
+            <bdi dir="ltr">codo-ai.vercel.app</bdi>
+          </ExternalLink>
+        </p>
+        <p>
+          <ExternalLink href="https://www.npmjs.com/package/codo-ai">
+            <bdi dir="ltr">npmjs.com/package/codo-ai</bdi>
+          </ExternalLink>
+        </p>
+        <p>
+          <ExternalLink href="https://github.com/Mosalah4351/COdo">
+            <bdi dir="ltr">github.com/Mosalah4351/COdo</bdi>
+          </ExternalLink>
+        </p>
+        <p>
+          <a href="mailto:Mosalah4351@gmail.com">
+            <bdi dir="ltr">Mosalah4351@gmail.com</bdi>
+          </a>
+        </p>
+      </div>
 
       <div class="settings-about-details">
         <p>{language.t("settings.about.description")}</p>

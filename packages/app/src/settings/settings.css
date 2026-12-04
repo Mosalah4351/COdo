@@ -2476,3 +2476,12 @@
   [data-slot="tabs-v2-trigger"] {
   padding-inline: 8px;
 }
+
+.settings-about-links a {
+  color: #a855f7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.settings-about-links a:hover {
+  color: #c084fc;
+}
