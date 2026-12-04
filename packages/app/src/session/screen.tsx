@@ -319,7 +319,7 @@ function SessionScreenContent(props: {
             follow={timeline.follow}
             onUserScroll={timeline.view.markUserScroll}
             onHistoryScroll={timeline.view.onHistoryScroll}
-            centered={screen.centered()}
+            centered
             reserveReviewToggle={!sideVisible()}
             reviewToggle={
               <div

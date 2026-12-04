@@ -320,3 +320,16 @@
   font-size: 11px;
   color: var(--v2-text-text-muted);
 }
+
+/* COdo: the chat column is centred in the pane and given more room, instead of hugging one side with dead space. */
+[data-slot="session-chat-panel"] .md\:max-w-session {
+  max-width: min(100%, 920px);
+}
+
+/* The chat panel must never outgrow the pane row: a panel wider than its row pushes the column off-centre and clips
+   it on the right. It takes the space left next to the workbench pane instead. */
+[data-slot="session-chat-panel"] {
+  max-width: 100%;
+  flex: 1 1 0%;
+  min-width: 0;
+}

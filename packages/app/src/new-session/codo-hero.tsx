@@ -9,7 +9,7 @@ export function CodoHero() {
   return (
     <div data-component="codo-hero">
       <div class="codo-hero-wordmark">
-        <CodoWordmark class="w-full h-auto" />
+        <CodoWordmark liquid class="w-full h-auto" />
       </div>
       <p class="codo-hero-tagline">{language.t("home.hero.tagline")}</p>
     </div>

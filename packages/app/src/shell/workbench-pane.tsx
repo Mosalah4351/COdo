@@ -83,7 +83,7 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
     <Show when={settings.appearance.workbenchPane()}>
       <div data-component="workbench-pane" style={{ width: `${settings.appearance.workbenchPaneWidth()}px` }}>
         <div data-slot="workbench-pane-brand">
-          <CodoWordmark class="h-[22px] w-auto" />
+          <CodoWordmark class="h-[22px] w-auto" liquid />
         </div>
         <div data-slot="workbench-pane-info">
           <div data-slot="workbench-pane-info-row">

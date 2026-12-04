@@ -1,0 +1,18 @@
+/* Liquid distortion for the COdo wordmark: applied only on hover, or for the first 900ms after mount. Idle costs
+   nothing; reduced-motion users never see it. */
+[data-codo-wordmark] [data-liquid-target] {
+  filter: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-codo-wordmark]:hover [data-liquid-target],
+  [data-codo-wordmark][data-boot] [data-liquid-target] {
+    filter: url(#codo-liquid);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-codo-wordmark] [data-liquid-target] {
+    filter: none !important;
+  }
+}
