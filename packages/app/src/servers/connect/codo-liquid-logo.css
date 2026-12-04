@@ -1,0 +1,29 @@
+/* WebGL liquid logo. The SVG logo underneath is what everyone sees; the canvas covers it only while the shader is
+   drawing, so an idle page shows a plain SVG and runs nothing. */
+[data-codo-liquid-logo] {
+  position: relative;
+  display: block;
+}
+
+[data-codo-liquid-logo] [data-liquid-svg],
+[data-codo-liquid-logo] [data-liquid-canvas] {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-codo-liquid-logo] [data-liquid-canvas] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+[data-codo-liquid-logo][data-mode="webgl"] [data-liquid-canvas] {
+  opacity: 1;
+}
+
+[data-codo-liquid-logo][data-running] [data-liquid-svg] {
+  opacity: 0;
+}
