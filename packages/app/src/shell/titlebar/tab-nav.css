@@ -579,3 +579,43 @@
   outline: 2px solid var(--v2-border-border-focus);
   outline-offset: -2px;
 }
+
+/* COdo process tabs: a terminal window tab, not a pill. A square edge, a rail on the leading side that carries the
+   state (green while this tab is the one on screen, purple on hover, red when the session failed), and the title in
+   mono. Everything here is a paint-only change: no extra elements, no shadow animation, nothing to recompute. */
+[data-titlebar-tab][data-orientation="horizontal"] {
+  border-radius: 0;
+  padding-inline: 4px 4px;
+  box-shadow: inset 2px 0 0 transparent;
+}
+
+[data-titlebar-tab][data-orientation="horizontal"]:hover:not([data-active="true"]) {
+  background: var(--v2-background-bg-layer-01);
+  box-shadow: inset 2px 0 0 rgb(191 95 255 / 0.55);
+}
+
+[data-titlebar-tab][data-orientation="horizontal"][data-active="true"] {
+  background: var(--v2-background-bg-layer-02);
+  box-shadow:
+    inset 2px 0 0 #39ff14,
+    inset 0 -1px 0 rgb(57 255 20 / 0.45);
+}
+
+[data-titlebar-tab][data-orientation="horizontal"][data-status="failed"] {
+  box-shadow: inset 2px 0 0 #ff4d5e;
+}
+
+/* The avatar becomes a project chip with square edges, so it reads as part of the tab and not as an app icon. */
+[data-titlebar-tab][data-orientation="horizontal"] [data-slot="project-avatar-slot"] > * {
+  border-radius: 0;
+}
+
+[data-titlebar-tab][data-orientation="horizontal"] [data-slot="tab-title"] {
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+}
+
+[data-titlebar-tab][data-orientation="horizontal"] [data-slot="tab-close"] > button {
+  border-radius: 0;
+}

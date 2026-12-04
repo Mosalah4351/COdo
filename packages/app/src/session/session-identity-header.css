@@ -140,3 +140,65 @@
   font-size: 13px;
   line-height: var(--line-height-compact);
 }
+
+/* COdo session header: a terminal status bar rather than a breadcrumb. The project is a square mono chip, the title
+   follows a green pointer, and the bar closes with a hairline so the timeline starts under a real edge. */
+.session-header-layout {
+  block-size: 40px;
+  gap: 6px;
+  padding-inline-start: 6px;
+  border-block-end: 1px solid var(--v2-border-border-base);
+}
+
+/* The project segment reads as a chip, so the header has one anchor instead of a line of loose text. */
+.session-header-location [data-slot="session-location-trigger"] {
+  border: 1px solid var(--v2-border-border-base);
+  border-radius: 0;
+  padding: 1px 6px 1px 4px;
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v2-text-text-muted);
+}
+
+.session-header-location [data-slot="session-location-trigger"]:hover {
+  border-color: var(--v2-border-border-strong);
+  color: var(--v2-text-text-base);
+}
+
+/* No slash: the pointer carries the separation, and it is the one brand mark in the bar. */
+.session-header-separator {
+  display: none;
+}
+
+.session-header-title::before {
+  content: "▸";
+  flex: none;
+  margin-inline-end: 2px;
+  font-size: 11px;
+  line-height: 1;
+  color: #39ff14;
+}
+
+.session-header-title :is(h1, [data-slot="session-title-child"]) {
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+
+/* The actions keep their own rail, so the right side reads as the bar's controls and not as part of the title. */
+.session-header-actions {
+  gap: 2px;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--v2-border-border-base);
+}
+
+.session-header-actions :is(button, [data-component="button-v2"], [data-component="icon-button-v2"]) {
+  border-radius: 0;
+}
+
+.session-header-actions :is(button, [data-component="button-v2"]) {
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
