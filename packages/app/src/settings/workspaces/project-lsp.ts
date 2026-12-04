@@ -2,10 +2,12 @@ import type { ConfigEntry } from "@opencode/client/promise"
 
 type ConfiguredServer = { name: string; disabled: boolean; extensions: readonly string[] }
 
-export function configuredLanguageServers(entries: readonly ConfigEntry[]) {
-  const state = entries.reduce(
+export function configuredLanguageServers(entries: readonly ConfigEntry[] | undefined) {
+  // The config request can resolve before its entries exist, so a missing list counts as no language servers
+  // rather than throwing and taking the session screen down with it.
+  const state = (entries ?? []).reduce(
     (state, entry) => {
-      if (entry.type !== "document" || entry.info.lsp === undefined) return state
+      if (entry.type !== "document" || entry.info?.lsp === undefined) return state
       const config = entry.info.lsp
 
       // A boolean replaces the object form, so earlier named entries no longer apply.
