@@ -2,9 +2,9 @@
 // big capital C and O in violet and small lowercase d and o in green. Pure SVG paths: no fonts, no images.
 // `mark` renders the favicon alone, for tight places such as the sidebar header.
 //
-// `liquid` adds a liquid distortion: one feTurbulence + feDisplacementMap, applied only while hovered and for a short
-// moment on load. Nothing animates while idle, so a low-end machine pays nothing for it, and it is off under
-// prefers-reduced-motion. The filter id is shared: every instance renders the same defs and the first one wins.
+// `liquid` adds the liquid treatment: green goo blobs flow through and around the wordmark, some behind the letters
+// and some in front, while the letters themselves warp. It is three SVG filters and CSS keyframes only, and it renders
+// only while hovered or for 900ms after mount, so an idle page pays nothing. Reduced motion turns all of it off.
 import { createSignal, onCleanup, onMount } from "solid-js"
 import "./codo-wordmark.css"
 
@@ -22,7 +22,7 @@ export function CodoWordmark(props: { class?: string; coColor?: string; doColor?
   onMount(() => {
     if (!props.liquid || reduced()) return
     setBoot(true)
-    const timer = setTimeout(() => setBoot(false), 900)
+    const timer = setTimeout(() => setBoot(false), 1100)
     onCleanup(() => clearTimeout(timer))
   })
 
@@ -39,21 +39,43 @@ export function CodoWordmark(props: { class?: string; coColor?: string; doColor?
     >
       {props.liquid ? (
         <defs>
-          <filter id={LIQUID_ID} x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="1" seed="7" result="noise">
+          <filter id={LIQUID_ID} x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.016 0.022" numOctaves="2" seed="7" result="noise">
               <animate
                 attributeName="baseFrequency"
-                dur="6s"
-                values="0.012 0.016;0.02 0.026;0.012 0.016"
+                dur="4s"
+                values="0.016 0.022;0.034 0.042;0.016 0.022"
                 repeatCount="indefinite"
               />
             </feTurbulence>
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G">
-              <animate attributeName="scale" dur="1.2s" values="0;9;0" repeatCount="indefinite" />
+              <animate attributeName="scale" dur="1.6s" values="0;26;0" repeatCount="indefinite" />
             </feDisplacementMap>
+          </filter>
+          {/* Metaballs: blur the circles, then ramp the alpha so neighbouring blobs fuse into one goo. */}
+          <filter id={`${LIQUID_ID}-goo`} x="-30%" y="-120%" width="160%" height="340%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="blur" />
+            <feColorMatrix
+              in="blur"
+              mode="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"
+              result="goo"
+            />
+            <feGaussianBlur in="goo" stdDeviation="0.6" />
           </filter>
         </defs>
       ) : null}
+
+      {props.liquid ? (
+        <g data-blobs="back" filter={`url(#${LIQUID_ID}-goo)`} fill={dd()} aria-hidden="true">
+          <circle data-blob="a" cx="60" cy="52" r="14" />
+          <circle data-blob="b" cx="120" cy="38" r="10" />
+          <circle data-blob="c" cx="60" cy="60" r="9" />
+          <circle data-blob="d" cx="200" cy="44" r="12" />
+          <circle data-blob="e" cx="200" cy="62" r="8" />
+        </g>
+      ) : null}
+
       <g data-liquid-target>
         <g>
           <rect width="100" height="100" fill="#050805" />
@@ -75,6 +97,14 @@ export function CodoWordmark(props: { class?: string; coColor?: string; doColor?
           </g>
         )}
       </g>
+
+      {props.liquid ? (
+        <g data-blobs="front" filter={`url(#${LIQUID_ID}-goo)`} fill={dd()} aria-hidden="true">
+          <circle data-blob="f" cx="150" cy="70" r="11" />
+          <circle data-blob="g" cx="320" cy="30" r="9" />
+          <circle data-blob="h" cx="470" cy="56" r="12" />
+        </g>
+      ) : null}
     </svg>
   )
 }

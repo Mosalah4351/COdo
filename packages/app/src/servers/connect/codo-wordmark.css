@@ -1,16 +1,80 @@
-/* Liquid distortion for the COdo wordmark: applied only on hover, or for the first 900ms after mount. Idle costs
-   nothing, and reduced-motion users never see it. The filter itself lives in the SVG defs next to the logo. */
+/* Liquid COdo wordmark: green goo blobs drift through the letters, one layer behind them and one in front, while the
+   letters themselves warp. Everything runs only while the logo is hovered, or for about a second after it mounts, so
+   an idle page costs nothing. Reduced motion turns the whole treatment off. */
 [data-codo-wordmark] [data-liquid-target] {
   filter: none;
 }
+
+[data-codo-wordmark] [data-blobs] {
+  opacity: 0;
+}
+
+[data-codo-wordmark] [data-blobs="front"] {
+  mix-blend-mode: screen;
+}
+
+[data-codo-wordmark] [data-blob] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: 3.2s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-play-state: paused;
+}
+
+/* Behind the letters: a stream that crosses the whole wordmark, letters get eaten and re-formed as it passes. */
+[data-codo-wordmark] [data-blob="a"] { animation-name: codo-flow-back; animation-duration: 3.2s; }
+[data-codo-wordmark] [data-blob="b"] { animation-name: codo-flow-back; animation-duration: 2.4s; animation-delay: -0.9s; }
+[data-codo-wordmark] [data-blob="c"] { animation-name: codo-flow-back; animation-duration: 3.8s; animation-delay: -1.8s; }
+[data-codo-wordmark] [data-blob="d"] { animation-name: codo-flow-back; animation-duration: 2.9s; animation-delay: -2.2s; }
+[data-codo-wordmark] [data-blob="e"] { animation-name: codo-flow-back; animation-duration: 3.5s; animation-delay: -0.4s; }
+
+/* In front: fewer, slower, softer, so they read as depth rather than as dots. */
+[data-codo-wordmark] [data-blob="f"] { animation-name: codo-flow-front; animation-duration: 4.2s; }
+[data-codo-wordmark] [data-blob="g"] { animation-name: codo-flow-front; animation-duration: 3.6s; animation-delay: -1.4s; }
+[data-codo-wordmark] [data-blob="h"] { animation-name: codo-flow-front; animation-duration: 4.8s; animation-delay: -2.6s; }
 
 [data-codo-wordmark]:hover [data-liquid-target],
 [data-codo-wordmark][data-boot] [data-liquid-target] {
   filter: url(#codo-liquid);
 }
 
+[data-codo-wordmark]:hover [data-blobs="back"],
+[data-codo-wordmark][data-boot] [data-blobs="back"] {
+  opacity: 0.95;
+}
+
+[data-codo-wordmark]:hover [data-blobs="front"],
+[data-codo-wordmark][data-boot] [data-blobs="front"] {
+  opacity: 0.5;
+}
+
+[data-codo-wordmark]:hover [data-blob],
+[data-codo-wordmark][data-boot] [data-blob] {
+  animation-play-state: running;
+}
+
+@keyframes codo-flow-back {
+  0% { transform: translate(-70px, 10px) scale(0.5); }
+  25% { transform: translate(40px, -12px) scale(1.25); }
+  50% { transform: translate(180px, 8px) scale(0.7); }
+  75% { transform: translate(320px, -10px) scale(1.35); }
+  100% { transform: translate(470px, 6px) scale(0.5); }
+}
+
+@keyframes codo-flow-front {
+  0% { transform: translate(470px, -14px) scale(0.45); }
+  30% { transform: translate(300px, 10px) scale(1); }
+  60% { transform: translate(150px, -8px) scale(0.6); }
+  100% { transform: translate(-60px, 12px) scale(1.1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-codo-wordmark] [data-liquid-target] {
     filter: none !important;
+  }
+
+  [data-codo-wordmark] [data-blobs] {
+    opacity: 0 !important;
   }
 }
