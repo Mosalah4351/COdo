@@ -1,5 +1,5 @@
 export const dict = {
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "COdo",
   "desktop.menu.file": "Файл",
   "desktop.menu.edit": "Правка",
   "desktop.menu.view": "Вид",
@@ -38,19 +38,19 @@ export const dict = {
   "desktop.menu.nextProject": "Следующий проект",
   "desktop.menu.minimize": "Свернуть",
   "desktop.menu.maximize": "Развернуть",
-  "desktop.menu.documentation": "Документация OpenCode",
+  "desktop.menu.documentation": "Документация COdo",
   "desktop.menu.supportForum": "Форум поддержки",
   "desktop.menu.shareFeedback": "Отправить отзыв",
   "desktop.menu.reportBug": "Сообщить об ошибке",
-  "desktop.menu.ariaLabel": "Меню OpenCode",
+  "desktop.menu.ariaLabel": "Меню COdo",
 
   "desktop.recovery.action.relaunch": "Запустить снова",
   "desktop.recovery.action.exportLogs": "Экспортировать журналы",
   "desktop.recovery.action.keepWaiting": "Продолжить ожидание",
   "desktop.recovery.action.quit": "Выйти",
-  "desktop.recovery.loadFailed": "Не удалось загрузить OpenCode",
-  "desktop.recovery.terminated": "Окно OpenCode неожиданно завершило работу",
-  "desktop.recovery.unresponsive": "OpenCode не отвечает",
+  "desktop.recovery.loadFailed": "Не удалось загрузить COdo",
+  "desktop.recovery.terminated": "Окно COdo неожиданно завершило работу",
+  "desktop.recovery.unresponsive": "COdo не отвечает",
   "desktop.recovery.unresponsive.detail": "Можно снова запустить приложение, открыть журналы или продолжить ожидание.",
   "desktop.recovery.loadFailed.detail": "Окно: {{window}}\nURL: {{url}}\nОшибка: {{code}} {{description}}",
   "desktop.recovery.terminated.detail": "Окно: {{window}}\nПричина: {{reason}}\nКод: {{code}}",
@@ -166,7 +166,7 @@ export const dict = {
   "provider.connect.status.waiting": "Ожидание авторизации",
   "provider.connect.status.failed": "Ошибка авторизации: {{error}}",
   "provider.connect.apiKey.description":
-    "Введите ключ API {{provider}}, чтобы подключить аккаунт и использовать модели {{provider}} в OpenCode.",
+    "Введите ключ API {{provider}}, чтобы подключить аккаунт и использовать модели {{provider}} в COdo.",
   "provider.connect.apiKey.label": "Ключ API {{provider}}",
   "provider.connect.apiKey.placeholder": "Ключ API",
   "provider.connect.apiKey.required": "Требуется ключ API",
@@ -294,7 +294,7 @@ export const dict = {
   "error.page.action.checking": "Проверка…",
   "error.page.action.checkUpdates": "Проверить обновления",
   "error.page.action.updateTo": "Обновить до {{version}}",
-  "error.page.report.prefix": "Пожалуйста, сообщите об этой ошибке команде OpenCode",
+  "error.page.report.prefix": "Пожалуйста, сообщите об этой ошибке команде COdo",
   "error.page.report.discord": "в Discord",
   "error.page.version": "Версия: {{version}}",
 
@@ -313,7 +313,7 @@ export const dict = {
   "error.chain.modelNotFound": "Модель не найдена: {{provider}}/{{model}}",
   "error.chain.checkConfig": "Проверьте названия провайдера и модели в конфигурации (opencode.json)",
   "error.chain.mcpFailed":
-    'MCP-сервер "{{name}}" завершился с ошибкой. Обратите внимание: OpenCode пока не поддерживает MCP-авторизацию.',
+    'MCP-сервер "{{name}}" завершился с ошибкой. Обратите внимание: COdo пока не поддерживает MCP-авторизацию.',
   "error.chain.providerAuthFailed": "Ошибка аутентификации провайдера ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
     'Не удалось инициализировать провайдера "{{provider}}". Проверьте учётные данные и конфигурацию.',
@@ -405,16 +405,16 @@ export const dict = {
   "settings.general.section.sounds": "Звуковые эффекты",
 
   "settings.general.row.language.title": "Язык",
-  "settings.general.row.language.description": "Изменить язык отображения OpenCode",
+  "settings.general.row.language.description": "Изменить язык отображения COdo",
   "settings.general.row.shell.title": "Оболочка терминала",
   "settings.general.row.shell.description":
     "Выберите оболочку для терминала. Совместимые оболочки также используются агентом при вызове инструментов.",
   "settings.general.row.shell.autoDefault": "Авто (по умолчанию)",
   "settings.general.row.shell.terminalOnly": "только терминал",
   "settings.general.row.colorScheme.title": "Цветовая схема",
-  "settings.general.row.colorScheme.description": "Выберите, следует ли OpenCode системной, светлой или тёмной теме",
+  "settings.general.row.colorScheme.description": "Выберите, следует ли COdo системной, светлой или тёмной теме",
   "settings.general.row.theme.title": "Тема",
-  "settings.general.row.theme.description": "Настройте оформление OpenCode.",
+  "settings.general.row.theme.description": "Настройте оформление COdo.",
   "settings.general.row.font.title": "Шрифт кода",
   "settings.general.row.font.description": "Настройте шрифт, используемый в блоках кода",
   "settings.general.row.terminalFont.title": "Шрифт терминала",
@@ -679,7 +679,7 @@ export const dict = {
   "command.project.copyID": "Копировать идентификатор проекта",
   "command.session.copyID": "Копировать идентификатор сеанса",
   "server.row.incompatible":
-    "На этом сервере работает OpenCode {{version}}, несовместимый с приложением. Чтобы продолжить, обновите его до OpenCode V2.",
+    "На этом сервере работает COdo {{version}}, несовместимый с приложением. Чтобы продолжить, обновите его до COdo V2.",
   "toast.session.copyID.failed.title": "Не удалось скопировать идентификатор сеанса",
   "toast.session.copyID.failed.description": "При копировании идентификатора сеанса произошла ошибка",
   "toast.project.copyID.failed.title": "Не удалось скопировать идентификатор проекта",
@@ -689,7 +689,7 @@ export const dict = {
   "error.page.action.reload": "Перезагрузить",
   "session.error.incompatible": "Эта версия сервера не поддерживается",
   "session.error.incompatible.description":
-    "На сервере {{server}} работает OpenCode {{version}}, несовместимый с приложением. Чтобы продолжить, обновите сервер до OpenCode V2.",
+    "На сервере {{server}} работает COdo {{version}}, несовместимый с приложением. Чтобы продолжить, обновите сервер до COdo V2.",
   "session.background.moveInline": "Нажмите {{keybind}}, чтобы перенести текущую работу в фоновый режим",
   "session.background.runningCount.few": "{{count}} задачи выполняются в фоновом режиме",
   "session.background.runningCount.many": "{{count}} задач выполняются в фоновом режиме",
@@ -807,7 +807,7 @@ export const dict = {
   "server.connect.failed": "Не удалось подключиться. Проверьте адрес сервера и пароль, затем попробуйте снова.",
   "server.connect.scan": "Сканировать QR-код",
   "server.connect.scan.description": "Наведите камеру на QR-код, показанный парой opencode.",
-  "server.connect.scan.invalid": "Это не код пары OpenCode. Сканируйте код, показанный парой opencode.",
+  "server.connect.scan.invalid": "Это не код пары COdo. Сканируйте код, показанный парой opencode.",
   "server.connect.camera": "Сопряжение камеры",
   "server.connect.camera.starting": "Открытие камеры…",
   "server.connect.mixedContent":
@@ -848,7 +848,7 @@ export const dict = {
     "Выберите провайдера поиска, которым агенты будут пользоваться для поиска в сети",
   "settings.projects.search.placeholder": "Проекты поиска",
   "project.settings.name.title": "Название проекта",
-  "project.settings.name.description": "Имя, отображаемое для этого проекта во всей системе OpenCode",
+  "project.settings.name.description": "Имя, отображаемое для этого проекта во всей системе COdo",
   "project.settings.icon.description":
     "Рекомендуется: 128×128 пикселей. Нажмите или перетащите для загрузки изображения.",
   "project.settings.color.description": "Используется для иконки проекта, когда не задано пользовательское изображение",
@@ -856,11 +856,11 @@ export const dict = {
   "project.settings.worktree.startup.hint.base": "Используйте $OPENCODE_WORKTREE_BASE для базового рабочего дерева.",
   "project.settings.worktree.startup.hint.new": "Используйте $OPENCODE_WORKTREE_PATH для нового рабочего дерева.",
   "project.settings.extensions.empty.mcps.title": "Еще нет MCP",
-  "project.settings.extensions.empty.mcps.description": "MCP, доступные для OpenCode, будут отображаться здесь",
+  "project.settings.extensions.empty.mcps.description": "MCP, доступные для COdo, будут отображаться здесь",
   "project.settings.extensions.empty.plugins.title": "Еще нет плагинов",
-  "project.settings.extensions.empty.plugins.description": "Плагины, доступные для OpenCode, будут отображаться здесь",
+  "project.settings.extensions.empty.plugins.description": "Плагины, доступные для COdo, будут отображаться здесь",
   "project.settings.extensions.empty.skills.title": "Еще нет навыков",
-  "project.settings.extensions.empty.skills.description": "Навыки, доступные для OpenCode, будут отображаться здесь",
+  "project.settings.extensions.empty.skills.description": "Навыки, доступные для COdo, будут отображаться здесь",
   "project.settings.extensions.lsp.configured": "Настроенные языковые серверы",
   "project.settings.extensions.lsp.status.enabled": "Включено в настройках",
   "project.settings.extensions.lsp.status.disabled": "Отключено в настройках",
@@ -880,7 +880,7 @@ export const dict = {
   "settings.timeline.collapsed.label": "{{activity}} свернуто",
   "session.new.workspace.search.empty": "Совпадающих рабочих деревьев нет",
   "settings.workspaces.description": "Просмотрите рабочие деревья и управляйте использованием диска",
-  "settings.workspaces.empty.description": "Рабочие деревья, созданные в OpenCode, появятся здесь",
+  "settings.workspaces.empty.description": "Рабочие деревья, созданные в COdo, появятся здесь",
   "settings.workspaces.sessions.filtered.one": "{{count}} сессия",
   "settings.workspaces.sessions.filtered.other": "{{count}} сессии",
   "settings.workspaces.deleteAll.confirm.one": "Это навсегда удалит {{count}} выбранное рабочее дерево.",
@@ -926,22 +926,22 @@ export const dict = {
   "voice.captions.hide": "Скрыть субтитры",
   "voice.connecting": "Подключение…",
   "voice.you": "Вы:",
-  "voice.assistant": "OpenCode:",
+  "voice.assistant": "COdo:",
   "voice.failure.unavailable": "Для голосовых звонков на этом сервере нужен ключ API OpenAI.",
   "voice.failure.microphone": "Для звонка нужен доступ к микрофону.",
   "voice.failure.dropped": "Звонок прервался.",
   "voice.failure.connection": "Не удалось подключить звонок.",
-  "desktop.microphoneUsage": "OpenCode использует микрофон для голосовых звонков.",
+  "desktop.microphoneUsage": "COdo использует микрофон для голосовых звонков.",
   "desktop.documentsFolderUsage":
-    "OpenCode использует файлы в папке «Документы» для открытых вами проектов и запускаемых в них команд.",
+    "COdo использует файлы в папке «Документы» для открытых вами проектов и запускаемых в них команд.",
   "desktop.desktopFolderUsage":
-    "OpenCode использует файлы на рабочем столе для открытых вами проектов и запускаемых в них команд.",
+    "COdo использует файлы на рабочем столе для открытых вами проектов и запускаемых в них команд.",
   "desktop.downloadsFolderUsage":
-    "OpenCode использует файлы в папке «Загрузки» для открытых вами проектов и запускаемых в них команд.",
+    "COdo использует файлы в папке «Загрузки» для открытых вами проектов и запускаемых в них команд.",
   "desktop.networkVolumesUsage":
-    "OpenCode использует файлы на сетевых томах для открытых вами проектов и запускаемых в них команд.",
+    "COdo использует файлы на сетевых томах для открытых вами проектов и запускаемых в них команд.",
   "desktop.removableVolumesUsage":
-    "OpenCode использует файлы на съёмных носителях для открытых вами проектов и запускаемых в них команд.",
+    "COdo использует файлы на съёмных носителях для открытых вами проектов и запускаемых в них команд.",
   "desktop.contextMenu.spellcheck": "Проверка орфографии",
   "desktop.contextMenu.spellcheckLanguages": "Языки проверки орфографии",
   "session.location.unavailable": "Расположение сессии недоступно",
@@ -981,7 +981,7 @@ export const dict = {
   "palette.group.settings": "Настройки",
   "palette.session.location": "{{project}} · {{server}}",
   "dialog.provider.title": "Интеграции",
-  "dialog.provider.description": "Подключите сервисы, чтобы OpenCode мог ими пользоваться.",
+  "dialog.provider.description": "Подключите сервисы, чтобы COdo мог ими пользоваться.",
   "dialog.provider.group.services": "Сервисы",
   "dialog.provider.environmentOnly": "Только из окружения",
   "dialog.provider.signInRequired": "Требуется вход →",
@@ -1039,7 +1039,7 @@ export const dict = {
   "provider.connect.models.description": "Выберите модель для начала. Сменить модель можно в любой момент.",
   "provider.connect.models.available": "Доступные модели",
   "provider.connect.chatgptWelcome.title": "ChatGPT подключён",
-  "provider.connect.chatgptWelcome.description": "Подходящие запросы в OpenCode могут использовать ваш план ChatGPT.",
+  "provider.connect.chatgptWelcome.description": "Подходящие запросы в COdo могут использовать ваш план ChatGPT.",
   "provider.connect.chatgptWelcome.usage": "Управляйте использованием в настройках ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Понятно",
   "provider.connect.models.list": "Модели, доступные у {{provider}}",
@@ -1057,7 +1057,7 @@ export const dict = {
   "provider.connect.console.openingBrowser": "Открытие браузера",
   "provider.connect.remote.label": "на {{server}}",
   "provider.connect.remote.description":
-    "Ваши учётные данные OpenCode будут храниться на этом сервере. Модели будут доступны через этот сервер.",
+    "Ваши учётные данные COdo будут храниться на этом сервере. Модели будут доступны через этот сервер.",
   "provider.connect.claudeAgent.description":
     "Используйте свой план Claude или другой вход в Claude Code. Сначала установите Claude Code и войдите.",
   "provider.connect.claudeAgent.install": "Установить Claude Code",
@@ -1089,7 +1089,7 @@ export const dict = {
   "provider.connect.oauth.browserFailed": "Не удалось открыть браузер. Нажмите «Открыть браузер», чтобы повторить.",
   "provider.connect.oauth.paste.toggle": "Входите с другого устройства?",
   "provider.connect.oauth.paste.description":
-    "Если браузер не может достучаться до компьютера, на котором запущен OpenCode, вставьте URL, на который он был перенаправлен.",
+    "Если браузер не может достучаться до компьютера, на котором запущен COdo, вставьте URL, на который он был перенаправлен.",
   "provider.connect.oauth.expired": "Срок авторизации истёк",
   "model.details.input.text": "Текст",
   "model.details.input.image": "Изображение",
@@ -1126,7 +1126,7 @@ export const dict = {
   "dialog.mcp.signIn": "Войти",
   "dialog.mcp.signIn.open": "Войти в {{name}}",
   "dialog.mcp.signIn.description":
-    "Откроется браузер, чтобы вы могли войти в {{name}}. Если он не может достучаться до компьютера, на котором запущен OpenCode, вставьте ниже URL, на который он был перенаправлен.",
+    "Откроется браузер, чтобы вы могли войти в {{name}}. Если он не может достучаться до компьютера, на котором запущен COdo, вставьте ниже URL, на который он был перенаправлен.",
   "dialog.mcp.signIn.syncFailed": "Вход выполнен, но не удалось обновить {{name}}: {{error}}",
   "dialog.mcp.error.details":
     "Сервер MCP: {{name}}\nСтатус: ошибка\nКонфигурация: mcp.servers.{{name}}\nОшибка: {{error}}",
@@ -1154,22 +1154,22 @@ export const dict = {
   "server.connect.link": "Ссылка сопряжения",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Вставьте полную ссылку сопряжения из opencode pair или из «Настройки → Сопряжение» на компьютере с сервером.",
+    "Вставьте полную ссылку сопряжения из codo pair или из «Настройки → Сопряжение» на компьютере с сервером.",
   "server.connect.password.prompt": "Нет ссылки сопряжения?",
   "server.connect.password.use": "Использовать пароль",
   "server.connect.password.hint":
-    "Чтобы его увидеть, выполните opencode service get password на компьютере с сервером.",
+    "Чтобы его увидеть, выполните codo service get password на компьютере с сервером.",
   "server.connect.link.prompt": "Есть ссылка сопряжения?",
   "server.connect.link.use": "Использовать ссылку сопряжения",
   "server.connect.pair.link":
     "Выполните эту команду на компьютере с сервером, чтобы получить ссылку сопряжения и QR-код.",
   "server.connect.scan.failed": "Этот браузер не смог прочитать QR-код. Введите данные подключения вручную.",
   "server.connect.link.expired":
-    "Срок действия ссылки сопряжения истёк или она уже использована. Выполните opencode pair, чтобы получить новую.",
+    "Срок действия ссылки сопряжения истёк или она уже использована. Выполните codo pair, чтобы получить новую.",
   "server.connect.link.unreachable":
     "Не удалось подключиться к {{url}}. Проверьте, что это устройство может достучаться до сервера, и повторите попытку.",
   "server.connect.link.legacy":
-    "Этот код сопряжения из старой версии OpenCode. Обновите OpenCode на сервере, затем снова выполните opencode pair.",
+    "Этот код сопряжения из старой версии COdo. Обновите COdo на сервере, затем снова выполните codo pair.",
   "server.connect.camera.native": "Эта страница не может использовать камеру по HTTP. Вставьте ссылку сопряжения выше.",
   "dialog.server.signedOut":
     "Ваш вход на этот сервер больше не действителен. Вставьте новую ссылку сопряжения или введите пароль сервера.",
@@ -1191,7 +1191,7 @@ export const dict = {
   "home.sessions.load.timeout": "Сервер слишком долго не отвечал",
   "tips.browse.title": "Управляйте браузером",
   "tips.browse.description":
-    "Позвольте OpenCode работать в вашем браузере с вашими вкладками, входами в аккаунты и расширениями.",
+    "Позвольте COdo работать в вашем браузере с вашими вкладками, входами в аккаунты и расширениями.",
   "tips.browse.install": "Установить",
   "tips.hex.title": "Используйте голос",
   "tips.hex.description":
@@ -1397,7 +1397,7 @@ export const dict = {
   "settings.about.copyVersionFailed": "Не удалось скопировать версию",
   "settings.about.notices.title": "Уведомления о стороннем ПО",
   "settings.about.notices.description":
-    "OpenCode включает следующее программное обеспечение с открытым исходным кодом.",
+    "COdo включает следующее программное обеспечение с открытым исходным кодом.",
   "settings.about.notices.license": "Текст лицензии",
   "settings.about.notices.fonts.title": "Шрифты в предпросмотре Office",
   "settings.about.notices.fonts.description":

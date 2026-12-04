@@ -1,5 +1,5 @@
 export const dict = {
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "COdo",
   "desktop.menu.file": "Failas",
   "desktop.menu.edit": "Taisa",
   "desktop.menu.view": "Rodymas",
@@ -39,11 +39,11 @@ export const dict = {
   "desktop.menu.nextProject": "Kitas projektas",
   "desktop.menu.minimize": "Suskleisti",
   "desktop.menu.maximize": "Išskleisti",
-  "desktop.menu.documentation": "OpenCode dokumentacija",
+  "desktop.menu.documentation": "COdo dokumentacija",
   "desktop.menu.supportForum": "Pagalbos forumas",
   "desktop.menu.shareFeedback": "Pateikti atsiliepimą",
   "desktop.menu.reportBug": "Pranešti apie klaidą",
-  "desktop.menu.ariaLabel": "OpenCode meniu",
+  "desktop.menu.ariaLabel": "COdo meniu",
   "desktop.cli.installed.title": "CLI įdiegtas",
   "desktop.cli.installed.message":
     "CLI įdiegtas į {{path}}\n\nPaleiskite terminalą iš naujo, kad galėtumėte naudoti komandą 'opencode2'.",
@@ -53,9 +53,9 @@ export const dict = {
   "desktop.recovery.action.exportLogs": "Eksportuoti žurnalus",
   "desktop.recovery.action.keepWaiting": "Laukti toliau",
   "desktop.recovery.action.quit": "Baigti darbą",
-  "desktop.recovery.loadFailed": "OpenCode įkelti nepavyko",
-  "desktop.recovery.terminated": "OpenCode langas netikėtai užsidarė",
-  "desktop.recovery.unresponsive": "OpenCode neatsako",
+  "desktop.recovery.loadFailed": "COdo įkelti nepavyko",
+  "desktop.recovery.terminated": "COdo langas netikėtai užsidarė",
+  "desktop.recovery.unresponsive": "COdo neatsako",
   "desktop.recovery.unresponsive.detail": "Galite paleisti programą iš naujo, atverti žurnalus arba laukti toliau.",
   "desktop.recovery.loadFailed.detail": "Langas: {{window}}\nURL: {{url}}\nKlaida: {{code}} {{description}}",
   "desktop.recovery.terminated.detail": "Langas: {{window}}\nPriežastis: {{reason}}\nKodas: {{code}}",
@@ -153,7 +153,7 @@ export const dict = {
   "provider.connect.status.waiting": "Laukiama įgaliojimo",
   "provider.connect.status.failed": "Autorizacija nepavyko: {{error}}",
   "provider.connect.apiKey.description":
-    "Įveskite {{provider}} API raktą, kad susietumėte paskyrą ir naudotumėte {{provider}} modelius programoje OpenCode.",
+    "Įveskite {{provider}} API raktą, kad susietumėte paskyrą ir naudotumėte {{provider}} modelius programoje COdo.",
   "provider.connect.apiKey.label": "{{provider}} API raktas",
   "provider.connect.apiKey.placeholder": "API raktas",
   "provider.connect.apiKey.required": "Reikalingas API raktas",
@@ -267,7 +267,7 @@ export const dict = {
   "error.page.action.checkUpdates": "Patikrinkite, ar nėra atnaujinimų",
   "error.page.action.updateTo": "Atnaujinkite į {{version}}",
   "error.page.circular": "[Aplinkraštis]",
-  "error.page.report.prefix": "Praneškite apie šią klaidą OpenCode komandai",
+  "error.page.report.prefix": "Praneškite apie šią klaidą COdo komandai",
   "error.page.report.discord": "ant Discord",
   "error.page.version": "Versija: {{version}}",
   "error.dev.rootNotFound":
@@ -289,7 +289,7 @@ export const dict = {
   "error.chain.modelNotFound": "Modelis nerastas: {{provider}}/{{model}}",
   "error.chain.checkConfig": "Patikrinkite konfigūracijos (opencode.json) teikėjo / modelio pavadinimus",
   "error.chain.mcpFailed":
-    "MCP serveris „{{name}}“ nepavyko. Atminkite, kad OpenCode dar nepalaiko MCP autentifikavimo.",
+    "MCP serveris „{{name}}“ nepavyko. Atminkite, kad COdo dar nepalaiko MCP autentifikavimo.",
   "error.chain.providerAuthFailed": "Teikėjo autentifikavimas nepavyko ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
     "Nepavyko inicijuoti teikėjo „{{provider}}“. Patikrinkite kredencialus ir konfigūraciją.",
@@ -394,15 +394,15 @@ export const dict = {
   "settings.general.section.notifications": "Sistemos pranešimai",
   "settings.general.section.sounds": "Garso efektai",
   "settings.general.row.language.title": "Kalba",
-  "settings.general.row.language.description": "Pakeiskite OpenCode ekrano kalbą",
+  "settings.general.row.language.description": "Pakeiskite COdo ekrano kalbą",
   "settings.general.row.shell.title": "Terminalo apvalkalas",
   "settings.general.row.shell.description": "Terminalo ir agento įrankių naudojamas apvalkalas",
   "settings.general.row.shell.autoDefault": "Automatinis (numatytasis)",
   "settings.general.row.shell.terminalOnly": "tik terminalas",
   "settings.general.row.colorScheme.title": "Spalvų schema",
-  "settings.general.row.colorScheme.description": "Pasirinkite, ar OpenCode seka sistemos, šviesios ar tamsios temos",
+  "settings.general.row.colorScheme.description": "Pasirinkite, ar COdo seka sistemos, šviesios ar tamsios temos",
   "settings.general.row.theme.title": "tema",
-  "settings.general.row.theme.description": "Tinkinkite OpenCode temą.",
+  "settings.general.row.theme.description": "Tinkinkite COdo temą.",
   "settings.general.row.font.title": "Kodo šriftas",
   "settings.general.row.font.description": "Tinkinkite kodo blokuose naudojamą šriftą",
   "settings.general.row.terminalFont.title": "Šriftas Terminal",
@@ -611,7 +611,7 @@ export const dict = {
   "command.project.copyID": "Kopijuoti projekto ID",
   "command.session.copyID": "Kopijuoti seanso ID",
   "server.row.incompatible":
-    "Šiame serveryje veikia OpenCode {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į OpenCode V2.",
+    "Šiame serveryje veikia COdo {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į COdo V2.",
   "toast.session.copyID.failed.title": "Nepavyko nukopijuoti seanso ID",
   "toast.session.copyID.failed.description": "Kopijuojant seanso ID įvyko klaida",
   "toast.project.copyID.failed.title": "Nepavyko nukopijuoti projekto ID",
@@ -621,7 +621,7 @@ export const dict = {
   "error.page.action.reload": "Įkelti iš naujo",
   "session.error.incompatible": "Ši serverio versija nepalaikoma",
   "session.error.incompatible.description":
-    "Serveryje {{server}} veikia OpenCode {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į OpenCode V2.",
+    "Serveryje {{server}} veikia COdo {{version}}, nesuderinama su šia programa. Norėdami tęsti, atnaujinkite serverį į COdo V2.",
   "session.background.moveInline": "Paspauskite {{keybind}}, kad perkeltumėte vykdomą darbą į foną",
   "session.background.runningCount.few": "{{count}} elementai vykdomi fone",
   "session.background.runningCount.many": "{{count}} elementų vykdoma fone",
@@ -727,8 +727,8 @@ export const dict = {
   "server.connect.failed":
     "Nepavyko prisijungti. Patikrinkite serverio adresą ir slaptažodį, tada bandykite dar kartą.",
   "server.connect.scan": "Nuskaitykite QR kodą",
-  "server.connect.scan.description": "Nukreipkite fotoaparatą į QR kodą, rodomą opencode pair.",
-  "server.connect.scan.invalid": "Tai nėra OpenCode susiejimo kodas. Nuskaitykite kodą, kurį rodo opencode pair.",
+  "server.connect.scan.description": "Nukreipkite fotoaparatą į QR kodą, rodomą codo pair.",
+  "server.connect.scan.invalid": "Tai nėra COdo susiejimo kodas. Nuskaitykite kodą, kurį rodo codo pair.",
   "server.connect.camera": "Kameros susiejimas",
   "server.connect.camera.starting": "Atidaroma kamera…",
   "server.connect.mixedContent":
@@ -763,7 +763,7 @@ export const dict = {
     "Pasirinkite paieškos teikėjo agentus, kuriuos naudoja ieškodami žiniatinklyje",
   "settings.projects.search.placeholder": "Ieškoti projektų",
   "project.settings.name.title": "Projekto pavadinimas",
-  "project.settings.name.description": "Šio projekto pavadinimas rodomas visame OpenCode",
+  "project.settings.name.description": "Šio projekto pavadinimas rodomas visame COdo",
   "project.settings.icon.description":
     "Rekomenduojama: 128 × 128 pikselių. Spustelėkite arba vilkite, kad įkeltumėte vaizdą.",
   "project.settings.color.description": "Naudojama projekto piktogramai, kai nenustatytas joks pasirinktinis vaizdas",
@@ -771,11 +771,11 @@ export const dict = {
   "project.settings.worktree.startup.hint.base": "Naudokite $OPENCODE_WORKTREE_BASE pagrindiniam darbo medžiui.",
   "project.settings.worktree.startup.hint.new": "Naujam darbiniam medžiui naudokite $OPENCODE_WORKTREE_PATH.",
   "project.settings.extensions.empty.mcps.title": "Dar nėra MCPs",
-  "project.settings.extensions.empty.mcps.description": "MCPs, pasiekiamas OpenCode, bus rodomas čia",
+  "project.settings.extensions.empty.mcps.description": "MCPs, pasiekiamas COdo, bus rodomas čia",
   "project.settings.extensions.empty.plugins.title": "Papildinių dar nėra",
-  "project.settings.extensions.empty.plugins.description": "Čia bus rodomi OpenCode prieinami papildiniai",
+  "project.settings.extensions.empty.plugins.description": "Čia bus rodomi COdo prieinami papildiniai",
   "project.settings.extensions.empty.skills.title": "Dar nėra įgūdžių",
-  "project.settings.extensions.empty.skills.description": "Čia bus rodomi OpenCode įgūdžiai",
+  "project.settings.extensions.empty.skills.description": "Čia bus rodomi COdo įgūdžiai",
   "project.settings.extensions.lsp.configured": "Sukonfigūruoti kalbos serveriai",
   "project.settings.extensions.lsp.status.enabled": "Įjungta konfigūracijose",
   "project.settings.extensions.lsp.status.disabled": "Išjungta konfigūracijose",
@@ -795,7 +795,7 @@ export const dict = {
   "settings.timeline.collapsed.label": "{{activity}} sugriuvo",
   "session.new.workspace.search.empty": "Nėra atitinkamų darbmedžių",
   "settings.workspaces.description": "Peržiūrėkite darbo medžius ir tvarkykite disko naudojimą",
-  "settings.workspaces.empty.description": "Čia bus rodomi OpenCode sukurti darbo medžiai",
+  "settings.workspaces.empty.description": "Čia bus rodomi COdo sukurti darbo medžiai",
   "settings.workspaces.sessions.filtered.one": "{{count}} sesija",
   "settings.workspaces.sessions.filtered.other": "{{count}} sesijos",
   "settings.workspaces.deleteAll.confirm.one": "Tai visam laikui ištrins pasirinktą {{count}} darbo medį.",
@@ -855,7 +855,7 @@ export const dict = {
   "voice.captions.hide": "Slėpti subtitrus",
   "voice.connecting": "Jungiamasi…",
   "voice.you": "Jūs:",
-  "voice.assistant": "OpenCode:",
+  "voice.assistant": "COdo:",
   "voice.failure.unavailable": "Balso skambučiams šiame serveryje reikia OpenAI API rakto.",
   "voice.failure.microphone": "Norint skambinti, reikia prieigos prie mikrofono.",
   "voice.failure.dropped": "Skambutis nutrūko.",
@@ -905,7 +905,7 @@ export const dict = {
   "palette.group.settings": "Nustatymai",
   "palette.session.location": "{{project}} · {{server}}",
   "dialog.provider.title": "Integracijos",
-  "dialog.provider.description": "Prijunkite paslaugas, kad OpenCode galėtų jomis naudotis.",
+  "dialog.provider.description": "Prijunkite paslaugas, kad COdo galėtų jomis naudotis.",
   "dialog.provider.group.services": "Paslaugos",
   "dialog.provider.environmentOnly": "Tik aplinka",
   "dialog.provider.signInRequired": "Reikia prisijungti →",
@@ -963,7 +963,7 @@ export const dict = {
   "provider.connect.models.description": "Pasirinkite modelį pradžiai. Modelį galite pakeisti bet kada.",
   "provider.connect.models.available": "Pasiekiami modeliai",
   "provider.connect.chatgptWelcome.title": "ChatGPT prijungtas",
-  "provider.connect.chatgptWelcome.description": "Tinkamos OpenCode užklausos gali naudoti jūsų ChatGPT planą.",
+  "provider.connect.chatgptWelcome.description": "Tinkamos COdo užklausos gali naudoti jūsų ChatGPT planą.",
   "provider.connect.chatgptWelcome.usage": "Tvarkykite naudojimą ChatGPT nustatymuose",
   "provider.connect.chatgptWelcome.confirm": "Supratau",
   "provider.connect.models.list": "{{provider}} pasiekiami modeliai",
@@ -981,7 +981,7 @@ export const dict = {
   "provider.connect.console.openingBrowser": "Atveriama naršyklė",
   "provider.connect.remote.label": "serveryje {{server}}",
   "provider.connect.remote.description":
-    "Jūsų OpenCode prisijungimo duomenys bus saugomi šiame serveryje. Modeliai bus pasiekiami per šį serverį.",
+    "Jūsų COdo prisijungimo duomenys bus saugomi šiame serveryje. Modeliai bus pasiekiami per šį serverį.",
   "provider.connect.claudeAgent.description":
     "Naudokite savo Claude planą arba kitą Claude Code prisijungimą. Pirmiausia įdiekite Claude Code ir prisijunkite.",
   "provider.connect.claudeAgent.install": "Įdiegti Claude Code",
@@ -1015,7 +1015,7 @@ export const dict = {
     "Nepavyko atverti naršyklės. Pasirinkite „Atverti naršyklę“, kad bandytumėte dar kartą.",
   "provider.connect.oauth.paste.toggle": "Jungiatės iš kito įrenginio?",
   "provider.connect.oauth.paste.description":
-    "Jei naršyklė negali pasiekti kompiuterio, kuriame veikia OpenCode, įklijuokite URL, į kurį buvote nukreipti.",
+    "Jei naršyklė negali pasiekti kompiuterio, kuriame veikia COdo, įklijuokite URL, į kurį buvote nukreipti.",
   "provider.connect.oauth.expired": "Autorizacija nebegalioja",
   "model.details.input.text": "Tekstas",
   "model.details.input.image": "Vaizdas",
@@ -1052,7 +1052,7 @@ export const dict = {
   "dialog.mcp.signIn": "Prisijungti",
   "dialog.mcp.signIn.open": "Prisijungti prie {{name}}",
   "dialog.mcp.signIn.description":
-    "Atsivers naršyklė, kad galėtumėte prisijungti prie {{name}}. Jei ji negali pasiekti kompiuterio, kuriame veikia OpenCode, žemiau įklijuokite URL, į kurį buvote nukreipti.",
+    "Atsivers naršyklė, kad galėtumėte prisijungti prie {{name}}. Jei ji negali pasiekti kompiuterio, kuriame veikia COdo, žemiau įklijuokite URL, į kurį buvote nukreipti.",
   "dialog.mcp.signIn.syncFailed": "Prisijungta, tačiau nepavyko atnaujinti {{name}}: {{error}}",
   "dialog.mcp.error.details":
     "MCP serveris: {{name}}\nBūsena: nepavyko\nKonfigūracija: mcp.servers.{{name}}\nKlaida: {{error}}",
@@ -1080,22 +1080,22 @@ export const dict = {
   "server.connect.link": "Susiejimo nuoroda",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Įklijuokite visą susiejimo nuorodą iš opencode pair arba iš Nustatymai → Susiejimas serverio kompiuteryje.",
+    "Įklijuokite visą susiejimo nuorodą iš codo pair arba iš Nustatymai → Susiejimas serverio kompiuteryje.",
   "server.connect.password.prompt": "Neturite susiejimo nuorodos?",
   "server.connect.password.use": "Naudoti slaptažodį",
   "server.connect.password.hint":
-    "Norėdami jį pamatyti, serverio kompiuteryje paleiskite opencode service get password.",
+    "Norėdami jį pamatyti, serverio kompiuteryje paleiskite codo service get password.",
   "server.connect.link.prompt": "Turite susiejimo nuorodą?",
   "server.connect.link.use": "Naudoti susiejimo nuorodą",
   "server.connect.pair.link":
     "Paleiskite šią komandą serverio kompiuteryje, kad gautumėte susiejimo nuorodą ir QR kodą.",
   "server.connect.scan.failed": "Ši naršyklė negalėjo nuskaityti QR kodo. Įveskite ryšio duomenis rankiniu būdu.",
   "server.connect.link.expired":
-    "Ši susiejimo nuoroda nebegalioja arba jau buvo panaudota. Paleiskite opencode pair, kad gautumėte naują.",
+    "Ši susiejimo nuoroda nebegalioja arba jau buvo panaudota. Paleiskite codo pair, kad gautumėte naują.",
   "server.connect.link.unreachable":
     "Nepavyko pasiekti {{url}}. Patikrinkite, ar šis įrenginys gali pasiekti serverį, ir bandykite dar kartą.",
   "server.connect.link.legacy":
-    "Šis susiejimo kodas yra iš senesnės OpenCode versijos. Atnaujinkite OpenCode serveryje, tada vėl paleiskite opencode pair.",
+    "Šis susiejimo kodas yra iš senesnės COdo versijos. Atnaujinkite COdo serveryje, tada vėl paleiskite codo pair.",
   "server.connect.camera.native":
     "Šis puslapis negali naudoti kameros per HTTP. Įklijuokite susiejimo nuorodą aukščiau.",
   "dialog.server.signedOut":
@@ -1117,7 +1117,7 @@ export const dict = {
   "home.sessions.load.timeout": "Serveris per ilgai neatsakė",
   "tips.browse.title": "Valdykite naršyklę",
   "tips.browse.description":
-    "Leiskite OpenCode dirbti jūsų naršyklėje su jūsų skirtukais, prisijungimais ir plėtiniais.",
+    "Leiskite COdo dirbti jūsų naršyklėje su jūsų skirtukais, prisijungimais ir plėtiniais.",
   "tips.browse.install": "Įdiegti",
   "tips.hex.title": "Naudokite balsą",
   "tips.hex.description":
@@ -1321,7 +1321,7 @@ export const dict = {
     'Jungikliai išjungia tik papildinio darbalaukio sąsają. Norėdami išjungti jo serverio dalį, pridėkite "-<id>" prie plugins globaliame opencode.json, o norėdami išjungti TUI dalį – pridėkite "-" ir jo TUI papildinio ID prie plugins faile cli.json.',
   "settings.about.copyVersionFailed": "Nepavyko nukopijuoti versijos",
   "settings.about.notices.title": "Trečiųjų šalių pranešimai",
-  "settings.about.notices.description": "OpenCode apima šią atvirojo kodo programinę įrangą.",
+  "settings.about.notices.description": "COdo apima šią atvirojo kodo programinę įrangą.",
   "settings.about.notices.license": "Licencijos tekstas",
   "settings.about.notices.fonts.title": "Office peržiūrose naudojami šriftai",
   "settings.about.notices.fonts.description":

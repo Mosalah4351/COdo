@@ -1,5 +1,5 @@
 export const dict = {
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "COdo",
   "desktop.menu.file": "Файл",
   "desktop.menu.edit": "Редактиране",
   "desktop.menu.view": "Преглед",
@@ -38,18 +38,18 @@ export const dict = {
   "desktop.menu.nextProject": "Следващ проект",
   "desktop.menu.minimize": "Минимизиране",
   "desktop.menu.maximize": "Увеличете максимално",
-  "desktop.menu.documentation": "OpenCode Документация",
+  "desktop.menu.documentation": "COdo Документация",
   "desktop.menu.supportForum": "Форум за поддръжка",
   "desktop.menu.shareFeedback": "Споделете обратна връзка",
   "desktop.menu.reportBug": "Докладване за грешка",
-  "desktop.menu.ariaLabel": "OpenCode меню",
+  "desktop.menu.ariaLabel": "COdo меню",
   "desktop.recovery.action.relaunch": "Рестартирайте",
   "desktop.recovery.action.exportLogs": "Експортиране на регистрационни файлове",
   "desktop.recovery.action.keepWaiting": "Продължете да чакате",
   "desktop.recovery.action.quit": "Откажете се",
-  "desktop.recovery.loadFailed": "OpenCode не успя да се зареди",
-  "desktop.recovery.terminated": "Прозорецът OpenCode приключи неочаквано",
-  "desktop.recovery.unresponsive": "OpenCode не отговаря",
+  "desktop.recovery.loadFailed": "COdo не успя да се зареди",
+  "desktop.recovery.terminated": "Прозорецът COdo приключи неочаквано",
+  "desktop.recovery.unresponsive": "COdo не отговаря",
   "desktop.recovery.unresponsive.detail":
     "Можете да рестартирате приложението, да отворите регистрационните файлове или да продължите да чакате.",
   "desktop.recovery.loadFailed.detail": "Прозорец: {{window}}\nURL: {{url}}\nГрешка: {{code}} {{description}}",
@@ -152,7 +152,7 @@ export const dict = {
   "provider.connect.status.waiting": "Чака се оторизация",
   "provider.connect.status.failed": "Упълномощаването е неуспешно: {{error}}",
   "provider.connect.apiKey.description":
-    "Въведете своя {{provider}} API ключ, за да свържете акаунта си и да използвате {{provider}} модели в OpenCode.",
+    "Въведете своя {{provider}} API ключ, за да свържете акаунта си и да използвате {{provider}} модели в COdo.",
   "provider.connect.apiKey.label": "{{provider}} API ключ",
   "provider.connect.apiKey.placeholder": "API ключ",
   "provider.connect.apiKey.required": "Изисква се ключ API",
@@ -266,7 +266,7 @@ export const dict = {
   "error.page.action.checkUpdates": "Проверете за актуализации",
   "error.page.action.updateTo": "Актуализиране до {{version}}",
   "error.page.circular": "[Кръгло]",
-  "error.page.report.prefix": "Моля, докладвайте тази грешка на екипа на OpenCode",
+  "error.page.report.prefix": "Моля, докладвайте тази грешка на екипа на COdo",
   "error.page.report.discord": "на Discord",
   "error.page.version": "Версия: {{version}}",
   "error.dev.rootNotFound":
@@ -288,7 +288,7 @@ export const dict = {
   "error.chain.modelNotFound": "Моделът не е намерен: {{provider}}/{{model}}",
   "error.chain.checkConfig": "Проверете имената на доставчика/модела на вашата конфигурация (opencode.json).",
   "error.chain.mcpFailed":
-    'MCP сървър "{{name}}" не успя. Имайте предвид, че OpenCode все още не поддържа MCP удостоверяване.',
+    'MCP сървър "{{name}}" не успя. Имайте предвид, че COdo все още не поддържа MCP удостоверяване.',
   "error.chain.providerAuthFailed": "Неуспешно удостоверяване на доставчика ({{provider}}): {{message}}",
   "error.chain.providerInitFailed":
     "Неуспешно инициализиране на доставчика „{{provider}}“. Проверете идентификационните данни и конфигурацията.",
@@ -391,15 +391,15 @@ export const dict = {
   "settings.general.section.notifications": "Системни известия",
   "settings.general.section.sounds": "Звукови ефекти",
   "settings.general.row.language.title": "език",
-  "settings.general.row.language.description": "Променете езика на дисплея за OpenCode",
+  "settings.general.row.language.description": "Променете езика на дисплея за COdo",
   "settings.general.row.shell.title": "Терминал shell",
   "settings.general.row.shell.description": "Shell използвани от инструментите на терминала и агента",
   "settings.general.row.shell.autoDefault": "Автоматично (по подразбиране)",
   "settings.general.row.shell.terminalOnly": "само терминал",
   "settings.general.row.colorScheme.title": "Цветова схема",
-  "settings.general.row.colorScheme.description": "Изберете дали OpenCode следва системната, светла или тъмна тема",
+  "settings.general.row.colorScheme.description": "Изберете дали COdo следва системната, светла или тъмна тема",
   "settings.general.row.theme.title": "Тема",
-  "settings.general.row.theme.description": "Персонализирайте как е тематично OpenCode.",
+  "settings.general.row.theme.description": "Персонализирайте как е тематично COdo.",
   "settings.general.row.font.title": "Шрифт на кода",
   "settings.general.row.font.description": "Персонализирайте шрифта, използван в кодовите блокове",
   "settings.general.row.terminalFont.title": "Терминален шрифт",
@@ -614,7 +614,7 @@ export const dict = {
   "command.project.copyID": "Копиране на идентификатора на проекта",
   "command.session.copyID": "Копиране на идентификатора на сесията",
   "server.row.incompatible":
-    "Този сървър работи с OpenCode {{version}}, който не е съвместим с приложението. Надстройте го до OpenCode V2, за да продължите.",
+    "Този сървър работи с COdo {{version}}, който не е съвместим с приложението. Надстройте го до COdo V2, за да продължите.",
   "toast.session.copyID.failed.title": "Идентификаторът на сесията не можа да бъде копиран",
   "toast.session.copyID.failed.description": "Възникна грешка при копирането на идентификатора на сесията",
   "toast.project.copyID.failed.title": "Идентификаторът на проекта не можа да бъде копиран",
@@ -624,7 +624,7 @@ export const dict = {
   "error.page.action.reload": "Презареждане",
   "session.error.incompatible": "Тази версия на сървъра не се поддържа",
   "session.error.incompatible.description":
-    "{{server}} работи с OpenCode {{version}}, който не е съвместим с приложението. Надстройте сървъра до OpenCode V2, за да продължите.",
+    "{{server}} работи с COdo {{version}}, който не е съвместим с приложението. Надстройте сървъра до COdo V2, за да продължите.",
   "session.background.moveInline": "Натиснете {{keybind}}, за да преместите текущата работа във фонов режим",
   "dialog.server.menu.hide": "Скриване от списъка с проекти",
   "dialog.server.menu.show": "Показване в списъка с проекти",
@@ -730,8 +730,8 @@ export const dict = {
   "server.connect.address.invalid": "Въведете валиден HTTP или HTTPS адрес на сървър.",
   "server.connect.failed": "Свързването е неуспешно. Проверете адреса и паролата на сървъра и опитайте отново.",
   "server.connect.scan": "Сканиране на QR код",
-  "server.connect.scan.description": "Насочете камерата към QR кода, показан от opencode pair.",
-  "server.connect.scan.invalid": "Това не е код за сдвояване с OpenCode. Сканирайте кода, показан от opencode pair.",
+  "server.connect.scan.description": "Насочете камерата към QR кода, показан от codo pair.",
+  "server.connect.scan.invalid": "Това не е код за сдвояване с COdo. Сканирайте кода, показан от codo pair.",
   "server.connect.camera": "Камера за сдвояване",
   "server.connect.camera.starting": "Отваряне на камерата…",
   "server.connect.mixedContent":
@@ -771,7 +771,7 @@ export const dict = {
     "Изберете доставчика, който агентите използват за търсене в уеб пространството",
   "settings.projects.search.placeholder": "Търсене на проекти",
   "project.settings.name.title": "Име на проекта",
-  "project.settings.name.description": "Името, което се показва за този проект в OpenCode",
+  "project.settings.name.description": "Името, което се показва за този проект в COdo",
   "project.settings.icon.description": "Препоръчително: 128×128 px. Щракнете или плъзнете, за да качите изображение.",
   "project.settings.color.description":
     "Използва се за иконата на проекта, когато няма зададено персонализирано изображение",
@@ -779,11 +779,11 @@ export const dict = {
   "project.settings.worktree.startup.hint.base": "Използвайте $OPENCODE_WORKTREE_BASE за основното работно дърво.",
   "project.settings.worktree.startup.hint.new": "Използвайте $OPENCODE_WORKTREE_PATH за новото работно дърво.",
   "project.settings.extensions.empty.mcps.title": "Все още няма MCP сървъри",
-  "project.settings.extensions.empty.mcps.description": "Наличните за OpenCode MCP сървъри ще се показват тук",
+  "project.settings.extensions.empty.mcps.description": "Наличните за COdo MCP сървъри ще се показват тук",
   "project.settings.extensions.empty.plugins.title": "Все още няма добавки",
-  "project.settings.extensions.empty.plugins.description": "Наличните за OpenCode добавки ще се показват тук",
+  "project.settings.extensions.empty.plugins.description": "Наличните за COdo добавки ще се показват тук",
   "project.settings.extensions.empty.skills.title": "Все още няма умения",
-  "project.settings.extensions.empty.skills.description": "Наличните за OpenCode умения ще се показват тук",
+  "project.settings.extensions.empty.skills.description": "Наличните за COdo умения ще се показват тук",
   "project.settings.extensions.lsp.configured": "Конфигурирани езикови сървъри",
   "project.settings.extensions.lsp.status.enabled": "Активиран в конфигурацията",
   "project.settings.extensions.lsp.status.disabled": "Деактивиран в конфигурацията",
@@ -804,7 +804,7 @@ export const dict = {
   "settings.timeline.collapsed.label": "{{activity}} е свито",
   "session.new.workspace.search.empty": "Няма съответстващи работни дървета",
   "settings.workspaces.description": "Преглед на работните дървета и управление на дисковото пространство",
-  "settings.workspaces.empty.description": "Създадените в OpenCode работни дървета ще се показват тук",
+  "settings.workspaces.empty.description": "Създадените в COdo работни дървета ще се показват тук",
   "settings.workspaces.sessions.filtered.one": "{{count}} сесия",
   "settings.workspaces.sessions.filtered.other": "{{count}} сесии",
   "settings.workspaces.deleteAll.confirm.one": "Това ще изтрие окончателно {{count}} избрано работно дърво.",
@@ -841,22 +841,22 @@ export const dict = {
   "voice.captions.hide": "Скриване на субтитри",
   "voice.connecting": "Свързване…",
   "voice.you": "Вие:",
-  "voice.assistant": "OpenCode:",
+  "voice.assistant": "COdo:",
   "voice.failure.unavailable": "Гласовите разговори изискват OpenAI API ключ на този сървър.",
   "voice.failure.microphone": "За обаждане е нужен достъп до микрофона.",
   "voice.failure.dropped": "Разговорът прекъсна.",
   "voice.failure.connection": "Разговорът не можа да бъде свързан.",
-  "desktop.microphoneUsage": "OpenCode използва микрофона ви за гласови разговори.",
+  "desktop.microphoneUsage": "COdo използва микрофона ви за гласови разговори.",
   "desktop.documentsFolderUsage":
-    "OpenCode използва файлове в папката „Документи“ за проектите, които отваряте, и командите, които изпълнявате там.",
+    "COdo използва файлове в папката „Документи“ за проектите, които отваряте, и командите, които изпълнявате там.",
   "desktop.desktopFolderUsage":
-    "OpenCode използва файлове на работния плот за проектите, които отваряте, и командите, които изпълнявате там.",
+    "COdo използва файлове на работния плот за проектите, които отваряте, и командите, които изпълнявате там.",
   "desktop.downloadsFolderUsage":
-    "OpenCode използва файлове в папката „Изтегляния“ за проектите, които отваряте, и командите, които изпълнявате там.",
+    "COdo използва файлове в папката „Изтегляния“ за проектите, които отваряте, и командите, които изпълнявате там.",
   "desktop.networkVolumesUsage":
-    "OpenCode използва файлове в мрежови томове за проектите, които отваряте, и командите, които изпълнявате там.",
+    "COdo използва файлове в мрежови томове за проектите, които отваряте, и командите, които изпълнявате там.",
   "desktop.removableVolumesUsage":
-    "OpenCode използва файлове на преносими томове за проектите, които отваряте, и командите, които изпълнявате там.",
+    "COdo използва файлове на преносими томове за проектите, които отваряте, и командите, които изпълнявате там.",
   "desktop.contextMenu.spellcheck": "Проверка на правописа",
   "desktop.contextMenu.spellcheckLanguages": "Езици за проверка на правописа",
   "session.location.unavailable": "Местоположението на сесията е недостъпно",
@@ -897,7 +897,7 @@ export const dict = {
   "palette.group.settings": "Настройки",
   "palette.session.location": "{{project}} · {{server}}",
   "dialog.provider.title": "Интеграции",
-  "dialog.provider.description": "Свържете услуги, за да може OpenCode да ги използва.",
+  "dialog.provider.description": "Свържете услуги, за да може COdo да ги използва.",
   "dialog.provider.group.services": "Услуги",
   "dialog.provider.environmentOnly": "Само от средата",
   "dialog.provider.signInRequired": "Изисква се вход →",
@@ -954,7 +954,7 @@ export const dict = {
   "provider.connect.models.available": "Налични модели",
   "provider.connect.chatgptWelcome.title": "ChatGPT е свързан",
   "provider.connect.chatgptWelcome.description":
-    "Допустимите заявки в OpenCode могат да използват плана ви за ChatGPT.",
+    "Допустимите заявки в COdo могат да използват плана ви за ChatGPT.",
   "provider.connect.chatgptWelcome.usage": "Управлявайте използването в настройките на ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Разбрах",
   "provider.connect.models.list": "Налични модели от {{provider}}",
@@ -972,7 +972,7 @@ export const dict = {
   "provider.connect.console.openingBrowser": "Отваряне на браузъра",
   "provider.connect.remote.label": "на {{server}}",
   "provider.connect.remote.description":
-    "Идентификационните ви данни за OpenCode ще се съхраняват на този сървър. Моделите ще бъдат достъпни чрез този сървър.",
+    "Идентификационните ви данни за COdo ще се съхраняват на този сървър. Моделите ще бъдат достъпни чрез този сървър.",
   "provider.connect.claudeAgent.description":
     "Използвайте своя план за Claude или друг вход в Claude Code. Първо инсталирайте Claude Code и влезте.",
   "provider.connect.claudeAgent.install": "Инсталиране на Claude Code",
@@ -1006,7 +1006,7 @@ export const dict = {
     "Браузърът не можа да бъде отворен. Изберете „Отваряне на браузъра“, за да опитате отново.",
   "provider.connect.oauth.paste.toggle": "Влизате от друго устройство?",
   "provider.connect.oauth.paste.description":
-    "Ако браузърът ви няма достъп до машината, на която работи OpenCode, поставете URL адреса, към който е бил пренасочен.",
+    "Ако браузърът ви няма достъп до машината, на която работи COdo, поставете URL адреса, към който е бил пренасочен.",
   "provider.connect.oauth.expired": "Оторизацията е изтекла",
   "model.details.input.text": "Текст",
   "model.details.input.image": "Изображение",
@@ -1043,7 +1043,7 @@ export const dict = {
   "dialog.mcp.signIn": "Вход",
   "dialog.mcp.signIn.open": "Вход в {{name}}",
   "dialog.mcp.signIn.description":
-    "Браузърът ви ще се отвори, за да влезете в {{name}}. Ако няма достъп до машината, на която работи OpenCode, поставете по-долу URL адреса, към който е бил пренасочен.",
+    "Браузърът ви ще се отвори, за да влезете в {{name}}. Ако няма достъп до машината, на която работи COdo, поставете по-долу URL адреса, към който е бил пренасочен.",
   "dialog.mcp.signIn.syncFailed": "Влязохте, но {{name}} не можа да бъде обновен: {{error}}",
   "dialog.mcp.error.details":
     "MCP сървър: {{name}}\nСъстояние: неуспешно\nКонфигурация: mcp.servers.{{name}}\nГрешка: {{error}}",
@@ -1071,21 +1071,21 @@ export const dict = {
   "server.connect.link": "Връзка за сдвояване",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Поставете пълната връзка за сдвояване от opencode pair или от Настройки → Сдвояване на компютъра със сървъра.",
+    "Поставете пълната връзка за сдвояване от codo pair или от Настройки → Сдвояване на компютъра със сървъра.",
   "server.connect.password.prompt": "Нямате връзка за сдвояване?",
   "server.connect.password.use": "Използване на парола",
-  "server.connect.password.hint": "За да я видите, изпълнете opencode service get password на компютъра със сървъра.",
+  "server.connect.password.hint": "За да я видите, изпълнете codo service get password на компютъра със сървъра.",
   "server.connect.link.prompt": "Имате връзка за сдвояване?",
   "server.connect.link.use": "Използване на връзка за сдвояване",
   "server.connect.pair.link":
     "Изпълнете тази команда на компютъра със сървъра, за да получите връзка за сдвояване и QR код.",
   "server.connect.scan.failed": "Този браузър не можа да прочете QR кода. Въведете ръчно данните за връзка.",
   "server.connect.link.expired":
-    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете opencode pair, за да получите нова.",
+    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете codo pair, за да получите нова.",
   "server.connect.link.unreachable":
     "Няма връзка с {{url}}. Проверете дали това устройство има достъп до сървъра и опитайте отново.",
   "server.connect.link.legacy":
-    "Този код за сдвояване е от по-стара версия на OpenCode. Актуализирайте OpenCode на сървъра и изпълнете opencode pair отново.",
+    "Този код за сдвояване е от по-стара версия на COdo. Актуализирайте COdo на сървъра и изпълнете codo pair отново.",
   "server.connect.camera.native":
     "Тази страница не може да използва камерата през HTTP. Поставете връзката за сдвояване по-горе.",
   "dialog.server.signedOut":
@@ -1108,7 +1108,7 @@ export const dict = {
   "home.sessions.load.timeout": "Сървърът отговаря твърде бавно",
   "tips.browse.title": "Управлявайте браузъра си",
   "tips.browse.description":
-    "Позволете на OpenCode да работи в браузъра ви с вашите раздели, данни за вход и разширения.",
+    "Позволете на COdo да работи в браузъра ви с вашите раздели, данни за вход и разширения.",
   "tips.browse.install": "Инсталиране",
   "tips.hex.title": "Използвайте гласа си",
   "tips.hex.description":
@@ -1296,7 +1296,7 @@ export const dict = {
     'Превключвателите изключват само десктоп интерфейса на плъгина. Добавете "-<id>" в plugins в глобалния opencode.json, за да изключите сървърната му част, или "-" и ID на TUI плъгина му в plugins в cli.json, за да изключите TUI частта му.',
   "settings.about.copyVersionFailed": "Версията не можа да бъде копирана",
   "settings.about.notices.title": "Известия за трети страни",
-  "settings.about.notices.description": "OpenCode включва следния софтуер с отворен код.",
+  "settings.about.notices.description": "COdo включва следния софтуер с отворен код.",
   "settings.about.notices.license": "Текст на лиценза",
   "settings.about.notices.fonts.title": "Шрифтове в прегледите на Office",
   "settings.about.notices.fonts.description":
