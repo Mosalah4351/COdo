@@ -39,6 +39,8 @@ import {
 import { BaseBranchPicker } from "./workspace/selector"
 import { CodoHero } from "./codo-hero"
 import { CodoTips } from "./codo-tips"
+import { CodoRecentSessions } from "./codo-recent"
+import "./codo-main-screen.css"
 
 export const WorkspaceOnboardingSchema = Persistence.struct({
   used: Schema.Boolean,
@@ -79,7 +81,7 @@ export function NewSessionView(props: {
           active={props.composer.state.drag === "active"}
           input={props.composer.model.selection.current()?.capabilities.input}
         />
-        <div class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
+        <div class="absolute inset-x-0 top-[13.9%] flex justify-center px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
             <CodoHero />
             <div class="mt-8 flex flex-col gap-3">
@@ -104,9 +106,10 @@ export function NewSessionView(props: {
                 <PromptProjectAddButton controller={props.project} />
               </Show>
             </div>
+            <CodoRecentSessions />
+            <CodoTips />
           </div>
         </div>
-        <CodoTips />
         <NewSessionTips selection={props.composer.model.selection} onDone={props.composer.restoreFocus} />
       </div>
     </div>
@@ -144,7 +147,7 @@ function fitPath(value: string, width: number, font: string) {
 }
 
 const TRIGGER =
-  "flex h-7 items-center gap-1.5 rounded-[4px] text-start ps-1.5 pe-2 text-v2-text-text-muted transition-[background-color,color] hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base"
+  "flex h-7 items-center gap-1.5 rounded-[4px] text-start ps-1.5 pe-2 text-v2-text-text-muted codo-loc-chip transition-[background-color,color] hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base"
 
 function NewSessionLocation(props: {
   project: PromptProject
@@ -357,7 +360,7 @@ function NewSessionLocation(props: {
               >
                 <span
                   data-slot="new-session-location-path"
-                  class="min-w-0 cursor-text select-text overflow-hidden whitespace-nowrap text-v2-text-text-faint [direction:rtl] [text-align:end]"
+                  class="codo-loc-path min-w-0 cursor-text select-text overflow-hidden whitespace-nowrap text-v2-text-text-faint [direction:rtl] [text-align:end]"
                   onCopy={(event) => {
                     if (!event.clipboardData || window.getSelection()?.toString() !== fitted().text) return
                     event.clipboardData.setData("text/plain", directory)

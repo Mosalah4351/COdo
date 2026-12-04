@@ -11,7 +11,12 @@ export function CodoHero() {
       <div class="codo-hero-wordmark">
         <CodoLiquidLogo class="w-full" />
       </div>
-      <p class="codo-hero-tagline">{language.t("home.hero.tagline")}</p>
+      <p class="codo-hero-tagline">
+        {language.t("home.hero.tagline")}
+        <span class="codo-hero-caret" aria-hidden="true">
+          _
+        </span>
+      </p>
     </div>
   )
 }

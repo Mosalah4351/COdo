@@ -56,7 +56,7 @@ export function CodoTips() {
   onCleanup(() => timer && clearInterval(timer))
 
   return (
-    <div class="pointer-events-none absolute inset-x-0 bottom-12 flex justify-center px-10">
+    <div class="pointer-events-none flex justify-center px-1 pt-3">
       <Show when={tips().length > 0}>
         <p
           data-component="codo-tip"
