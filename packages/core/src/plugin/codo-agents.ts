@@ -2,17 +2,16 @@ export * as CodoAgentsPlugin from "./codo-agents.js"
 
 import { define } from "@opencode/plugin/effect/plugin"
 import { Effect } from "effect"
-import fs from "fs"
-import path from "path"
-import { fileURLToPath } from "url"
+import { AGENT_TEXTS } from "../../codo-agents/index"
 import { Agent } from "../agent.js"
 import { SEC_AGENTS } from "./codo/sec.js"
 import { SCRAPE_AGENTS } from "./codo/scrape-topic.js"
 import { GSD_AGENTS } from "./codo/gsd.js"
 import { Permission } from "./codo/permission-shim.js"
 
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../codo-agents")
-const prompt = (name: string) => fs.readFileSync(path.join(dir, name), "utf8")
+// Prompts come from the bundled map so the compiled binary carries them; reading them from disk breaks
+// once the binary is a single file, where this module's directory no longer sits next to codo-agents/.
+const prompt = (name: string) => AGENT_TEXTS[name.replace(/\.txt$/, "")]!
 
 // COdo's own agents: four primary orchestrators plus the security and scrape personas they dispatch.
 const primaries = [
