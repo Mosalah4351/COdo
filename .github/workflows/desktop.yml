@@ -1,0 +1,89 @@
+name: desktop
+
+# Builds the COdo desktop apps (Electron) for Windows, macOS and Linux.
+# Unsigned. Installers are uploaded as workflow artifacts only: no release, no tag, no publish.
+
+on:
+  push:
+    branches: [feat/web-tui-redesign]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  OPENCODE_CHANNEL: prod
+  OPENCODE_VERSION: 3.0.0
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+  NODE_OPTIONS: --max-old-space-size=4096
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64 (AppImage, deb)
+            host: ubuntu-24.04
+            cli_target: linux-x64-baseline
+            desktop_target: linux-x64
+            builder_flags: --linux AppImage deb --x64
+            artifact: codo-desktop-linux
+            files: |
+              packages/desktop/dist/codo-desktop-linux-*.AppImage
+              packages/desktop/dist/codo-desktop-linux-*.deb
+          - name: Windows x64 (NSIS exe)
+            host: windows-2025
+            cli_target: windows-x64-baseline
+            desktop_target: windows-x64
+            builder_flags: --win nsis --x64
+            artifact: codo-desktop-windows
+            files: |
+              packages/desktop/dist/codo-desktop-win-*.exe
+          - name: macOS Apple Silicon (dmg)
+            host: macos-14
+            cli_target: darwin-arm64
+            desktop_target: darwin-arm64
+            builder_flags: --mac dmg --arm64 -c.mac.identity=null
+            artifact: codo-desktop-macos
+            files: |
+              packages/desktop/dist/codo-desktop-mac-*.dmg
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Build the COdo CLI for this target
+        working-directory: packages/cli
+        run: bun run script/build.ts
+        env:
+          OPENCODE_TARGET: ${{ matrix.cli_target }}
+
+      - name: Build the desktop app
+        working-directory: packages/desktop
+        run: bun run build
+        env:
+          OPENCODE_TARGET: ${{ matrix.desktop_target }}
+
+      - name: Package the installer (unsigned, never published)
+        working-directory: packages/desktop
+        run: bunx electron-builder ${{ matrix.builder_flags }} --publish never --config electron-builder.config.ts
+        env:
+          OPENCODE_TARGET: ${{ matrix.desktop_target }}
+
+      - name: Upload installer as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 14
