@@ -1,3 +1,4 @@
+import { activeProbe } from "./channel.js"
 import { AGENT_TEXTS } from "../../../codo-agents/index"
 import fs from "fs"
 import { Global } from "@opencode/util/global"
@@ -430,7 +431,9 @@ export function equippedSecPrompt(spec: SecAgentSpec, projectDir: string | undef
   return `${secExecutionContext(spec, projectDir)}\n\n${spec.prompt}`
 }
 
-export const SEC_AGENTS = specs.map((s) => ({
+export const SEC_AGENTS = specs
+  .filter((s) => activeProbe || s.name !== "sec-pentest")
+  .map((s) => ({
   name: s.name,
   description: s.description,
   color: s.color,
@@ -444,5 +447,5 @@ export const SEC_AGENTS = specs.map((s) => ({
 }))
 
 /** Spec list for tests and docs generation. */
-export const SEC_AGENT_SPECS = specs
+export const SEC_AGENT_SPECS = specs.filter((s) => activeProbe || s.name !== "sec-pentest")
 

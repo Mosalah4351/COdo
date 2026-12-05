@@ -12,6 +12,7 @@ import { evaluateGate, type GateBlockReason } from "./security/scope-gate.js"
 import { FindingInput, fingerprintFinding } from "./security/finding.js"
 import { loadBaseline } from "./security/baseline.js"
 import { safeFs } from "./security/fs.js"
+declare const OPENCODE_CHANNEL: string | undefined
 
 const PROBE_DESCRIPTION = AGENT_TEXTS["sec_probe-tool"]!
 const FINDING_DESCRIPTION = AGENT_TEXTS["sec_finding-tool"]!
@@ -96,7 +97,15 @@ export const Plugin = {
     const budget = new Map<string, { count: number; last: number }>()
 
     yield* ctx.tool.transform((editor) => {
-      editor.add({
+      // Release builds leave the active probe out of the binary entirely. The condition is written
+      // inline so the bundle's channel define folds it to `false` and drops this whole block; a
+      // value read from another module would only be checked at runtime. See ./channel.ts.
+      if (
+        typeof OPENCODE_CHANNEL === "undefined"
+          ? process.env.OPENCODE_CHANNEL !== "prod"
+          : OPENCODE_CHANNEL !== "prod"
+      )
+        editor.add({
         name: "sec_probe",
         description: PROBE_DESCRIPTION,
         input: ProbeInput,
