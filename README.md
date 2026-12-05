@@ -37,6 +37,36 @@ cd your-project && codo
 
 Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node 18+ or Bun.
 
+## Web UI
+
+The same engine with a full graphical interface. Sessions, parallel agents, the composer, providers, themes, extensions and preferences all live in the browser view.
+
+<img src="docs/web/home.png" alt="COdo web UI home screen with the session list and the COdo wordmark" width="780"/>
+
+<img src="docs/web/preferences.jpg" alt="COdo web UI preferences: interface layout, language, default environment, permissions" width="780"/>
+
+Both screenshots are of the current build, not mockups. Run it yourself with `bun run dev:web` in the repo.
+
+## Desktop apps
+
+The Electron build of that same interface. Each platform is packaged by CI into an installer:
+
+| Platform | Format | Artifact name |
+|---|---|---|
+| Windows x64 | NSIS installer | `codo-desktop-win-x64.exe` |
+| macOS Apple Silicon | dmg (arm64) | `codo-desktop-mac-arm64.dmg` |
+| Linux x64 | AppImage and deb | `codo-desktop-linux-x86_64.AppImage`, `codo-desktop-linux-amd64.deb` |
+
+**Where they are today:** they are CI build artifacts, not a release. There is no download page and no signed build yet, and nothing is auto-updated. If you want one, open an issue and we will hand you the current build for your platform.
+
+**They are unsigned, so your OS will warn you:**
+
+- **macOS:** Gatekeeper refuses a plain double-click. Right-click the app, choose Open, or after copying it into Applications run `xattr -d com.apple.quarantine /Applications/COdo.app`.
+- **Windows:** SmartScreen says "Windows protected your PC". Choose More info, then Run anyway.
+- **Linux:** `chmod +x COdo-*.AppImage && ./COdo-*.AppImage`, or `sudo dpkg -i codo-desktop-linux-amd64.deb`.
+
+You can also build it yourself: `bun run dev:desktop` to run it, `bun run --cwd packages/desktop build` to produce the app.
+
 ## Why COdo
 
 Most AI coding tools are a chat box. COdo is a working loop: plan, build, secure, ship.
