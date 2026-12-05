@@ -32,10 +32,15 @@ for:
       - cmd: bun --version
     build_script:
       - cmd: bun install --frozen-lockfile
-      - cmd: set "OPENCODE_TARGET=windows-x64-baseline" && bun --cwd packages\cli run script/build.ts
-      - cmd: set "OPENCODE_TARGET=windows-x64" && bun --cwd packages\desktop run build
-      - cmd: cd packages\desktop && bunx electron-builder --win nsis --x64 --publish never --config electron-builder.config.ts
-      - cmd: dir packages\desktop\dist
+      - cmd: cd packages\cli
+      - cmd: set "OPENCODE_TARGET=windows-x64-baseline"
+      - cmd: bun run script/build.ts
+      - cmd: dir dist
+      - cmd: cd ..\..\packages\desktop
+      - cmd: set "OPENCODE_TARGET=windows-x64"
+      - cmd: bun run build
+      - cmd: bunx electron-builder --win nsis --x64 --publish never --config electron-builder.config.ts
+      - cmd: dir dist
     artifacts:
       - path: packages\desktop\dist\*.exe
         name: codo-desktop-windows-nsis
