@@ -1,0 +1,51 @@
+# Codemagic CI: builds the COdo desktop app for macOS Apple Silicon (dmg).
+# Free, no card: Codemagic personal accounts get 500 free macOS M2 minutes per month.
+# Artifacts only. No signing, no release, no tag, no publish.
+workflows:
+  codo-macos-arm64:
+    name: COdo macOS Apple Silicon (dmg)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      node: 22.20.0
+      vars:
+        OPENCODE_CHANNEL: prod
+        OPENCODE_VERSION: 3.0.0
+        CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        NODE_OPTIONS: --max-old-space-size=6144
+        OPENCODE_TARGET: darwin-arm64
+        BUN_VERSION: 1.4.4
+    scripts:
+      - name: Install Bun
+        script: |
+          set -e
+          curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}"
+          export PATH="$HOME/.bun/bin:$PATH"
+          bun --version
+      - name: Install dependencies
+        script: |
+          set -e
+          export PATH="$HOME/.bun/bin:$PATH"
+          bun install --frozen-lockfile
+      - name: Build the COdo CLI for darwin-arm64
+        script: |
+          set -e
+          export PATH="$HOME/.bun/bin:$PATH"
+          cd packages/cli
+          bun run script/build.ts
+      - name: Build the desktop app
+        script: |
+          set -e
+          export PATH="$HOME/.bun/bin:$PATH"
+          cd packages/desktop
+          bun run build
+      - name: Package the dmg (unsigned, never published)
+        script: |
+          set -e
+          export PATH="$HOME/.bun/bin:$PATH"
+          cd packages/desktop
+          bunx electron-builder --mac dmg --arm64 -c.mac.identity=null --publish never --config electron-builder.config.ts
+          ls -la dist
+    artifacts:
+      - packages/desktop/dist/*.dmg
+      - packages/desktop/dist/*.zip
