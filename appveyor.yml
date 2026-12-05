@@ -1,0 +1,62 @@
+version: 3.0.0.{build}
+
+# Builds the COdo desktop apps for Windows (NSIS x64) and Linux (AppImage + deb).
+# Unsigned. Artifacts only: no release, no tag, no publish.
+# macOS Apple Silicon is built by Codemagic (codemagic.yaml), not here.
+
+branches:
+  only:
+    - feat/web-tui-redesign
+
+clone_depth: 1
+skip_tags: true
+
+environment:
+  OPENCODE_CHANNEL: prod
+  OPENCODE_VERSION: 3.0.0
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+  NODE_OPTIONS: --max-old-space-size=4096
+
+image:
+  - Visual Studio 2026
+  - Ubuntu2404
+
+for:
+  - matrix:
+      only:
+        - image: Visual Studio 2026
+    cache:
+      - "%USERPROFILE%\\.bun\\install\\cache -> bun.lock"
+    install:
+      - ps: iwr https://bun.sh/install.ps1 -UseBasicParsing | iex
+      - cmd: set PATH=%USERPROFILE%\.bun\bin;%PATH%
+      - cmd: bun --version
+    build_script:
+      - cmd: bun install --frozen-lockfile
+      - cmd: cd packages\cli && set OPENCODE_TARGET=windows-x64-baseline && bun run script/build.ts
+      - cmd: cd packages\desktop && set OPENCODE_TARGET=windows-x64 && bun run build
+      - cmd: bunx electron-builder --win nsis --x64 --publish never --config electron-builder.config.ts
+    artifacts:
+      - path: packages\desktop\dist\*.exe
+        name: codo-desktop-windows-nsis
+  - matrix:
+      only:
+        - image: Ubuntu2404
+    cache:
+      - "/home/appveyor/.bun/install/cache -> bun.lock"
+    install:
+      - curl -fsSL https://bun.sh/install | bash
+      - export PATH="$HOME/.bun/bin:$PATH"
+      - bun --version
+    build_script:
+      - export PATH="$HOME/.bun/bin:$PATH"
+      - bun install --frozen-lockfile
+      - cd packages/cli && OPENCODE_TARGET=linux-x64-baseline bun run script/build.ts
+      - cd ../desktop && OPENCODE_TARGET=linux-x64 bun run build
+      - bunx electron-builder --linux AppImage deb --x64 --publish never --config electron-builder.config.ts
+      - ls -la dist
+    artifacts:
+      - path: packages/desktop/dist/*.AppImage
+        name: codo-desktop-linux-appimage
+      - path: packages/desktop/dist/*.deb
+        name: codo-desktop-linux-deb
