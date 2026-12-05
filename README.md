@@ -67,6 +67,23 @@ The Electron build of that same interface. Each platform is packaged by CI into 
 
 You can also build it yourself: `bun run dev:desktop` to run it, `bun run --cwd packages/desktop build` to produce the app.
 
+## Code signing policy
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+Windows builds of the COdo desktop app are signed through SignPath Foundation. The signed installer is the one published on the release page; CI artifacts built from a branch stay unsigned. The first signed release is the first published release, so until that release exists the artifacts above are unsigned.
+
+**Team roles and members**
+
+- Committers and reviewers: Mohamed Salah, [repository owner](https://github.com/Mosalah4351)
+- Approvers: Mohamed Salah, [repository owner](https://github.com/Mosalah4351)
+
+COdo is maintained by one person, so the same person holds both roles. Changes from anyone else arrive as pull requests and are reviewed before merge, and every signing request is approved by the owner.
+
+**Privacy**
+
+See [PRIVACY.md](PRIVACY.md). This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
 ## Why COdo
 
 Most AI coding tools are a chat box. COdo is a working loop: plan, build, secure, ship.
