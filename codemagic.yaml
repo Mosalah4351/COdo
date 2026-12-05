@@ -46,6 +46,40 @@ workflows:
           cd packages/desktop
           bunx electron-builder --mac dmg --arm64 -c.mac.identity=null --publish never --config electron-builder.config.ts
           ls -la dist
+      - name: Verify the app actually launches (non-fatal, never blocks the dmg)
+        ignore_failure: true
+        script: |
+          set +e
+          cd packages/desktop
+          OUT="$(pwd)/dist"
+          : > "$OUT/launch-stdout.log"
+          : > "$OUT/launch-note.txt"
+          echo "dist contents:" >> "$OUT/launch-note.txt"
+          ls -la "$OUT" >> "$OUT/launch-note.txt" 2>&1
+          APP="$OUT/mac-arm64/COdo.app"
+          if [ ! -d "$APP" ]; then
+            echo "NO_APP_BUNDLE at $APP" >> "$OUT/launch-note.txt"
+          else
+            BIN="$APP/Contents/MacOS/$(ls "$APP/Contents/MacOS" | head -1)"
+            echo "binary: $BIN" >> "$OUT/launch-note.txt"
+            "$BIN" > "$OUT/launch-stdout.log" 2>&1 &
+            PID=$!
+            echo "pid: $PID" >> "$OUT/launch-note.txt"
+            sleep 20
+            if kill -0 "$PID" 2>/dev/null; then
+              echo "RESULT: process still alive after 20s (no crash)" >> "$OUT/launch-note.txt"
+            else
+              wait "$PID"
+              echo "RESULT: process exited early with code $?" >> "$OUT/launch-note.txt"
+            fi
+            screencapture -x "$OUT/launch.png" && echo "screencapture: ok" >> "$OUT/launch-note.txt" || echo "screencapture: FAILED (no window server)" >> "$OUT/launch-note.txt"
+            kill "$PID" 2>/dev/null
+          fi
+          cat "$OUT/launch-note.txt"
+          exit 0
     artifacts:
       - packages/desktop/dist/*.dmg
       - packages/desktop/dist/*.zip
+      - packages/desktop/dist/launch.png
+      - packages/desktop/dist/launch-stdout.log
+      - packages/desktop/dist/launch-note.txt
