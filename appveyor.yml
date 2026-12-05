@@ -11,6 +11,13 @@ branches:
 clone_depth: 1
 skip_tags: true
 
+# README and docs changes do not need a rebuild.
+skip_commits:
+  files:
+    - '*.md'
+    - 'docs/**/*'
+    - 'codemagic.yaml'
+
 environment:
   OPENCODE_CHANNEL: prod
   OPENCODE_VERSION: 3.0.0
