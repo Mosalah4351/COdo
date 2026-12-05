@@ -39,6 +39,8 @@ import t36 from "./scrape-topic.txt"
 import t37 from "./sec-appsec.txt"
 import t38 from "./sec-architect.txt"
 import t39 from "./sec-devsecops.txt"
+declare const OPENCODE_CHANNEL: string | undefined
+
 import t40 from "./sec-pentest.txt"
 import t41 from "./sec-qa.txt"
 import t42 from "./sec-secops.txt"
@@ -89,12 +91,14 @@ export const AGENT_TEXTS: Record<string, string> = {
   "sec-appsec": t37,
   "sec-architect": t38,
   "sec-devsecops": t39,
-  "sec-pentest": t40,
+  // Active-probe texts are not part of release builds (see plugin/codo/sec.ts and
+  // plugin/codo/security-tools.ts). The inline condition lets the bundle drop them.
+  ...((typeof OPENCODE_CHANNEL === "undefined" ? process.env.OPENCODE_CHANNEL !== "prod" : OPENCODE_CHANNEL !== "prod") ? { "sec-pentest": t40 } : {}),
   "sec-qa": t41,
   "sec-secops": t42,
   "sec-test": t43,
   "sec_finding-tool": t44,
-  "sec_probe-tool": t45,
+  ...((typeof OPENCODE_CHANNEL === "undefined" ? process.env.OPENCODE_CHANNEL !== "prod" : OPENCODE_CHANNEL !== "prod") ? { "sec_probe-tool": t45 } : {}),
   "sensei": t46,
   "workflow-tool": t47,
 }

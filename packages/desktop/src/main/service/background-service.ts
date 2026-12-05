@@ -13,6 +13,7 @@ import { cleanStages } from "./cli-stages"
 import { keptStages, serviceVersion, shouldRetryEnsure } from "./cli-version"
 import { DesktopCli } from "./desktop-cli"
 import { getKeepServiceRunning } from "./keep-running"
+import { registrationFile } from "./registration-file"
 import { SidecarCredentials } from "./sidecar-credentials"
 import { takeSidecarProbe } from "./sidecar-probe"
 
@@ -117,21 +118,19 @@ const ensure = Effect.fn("BackgroundService.ensure")(function* (mode: Background
 })
 
 const stop = Effect.fn("BackgroundService.stop")(function* () {
-  const path = yield* Path.Path
   const reuse = !app.isPackaged && process.env.OPENCODE_DESKTOP_REUSE_SERVER === "1"
 
   // A reused development server belongs to whoever started it.
   if (reuse) return
   const client = yield* Effect.promise(() => import("@opencode/client/service"))
   yield* Effect.logInfo("stopping v2 background service on quit")
-  yield* Effect.tryPromise(() => client.Service.stop({ file: serviceFile(path, false), pty: "clear" })).pipe(
+  yield* Effect.tryPromise(() => client.Service.stop({ file: registrationFile(), pty: "clear" })).pipe(
     Effect.catch((error) => Effect.logError("failed to stop v2 background service on quit", { error })),
   )
 })
 
 const prepare = Effect.fn("BackgroundService.prepare")(function* (mode: BackgroundServiceMachine.ConnectMode) {
   yield* Effect.logInfo("starting v2 background service")
-  const path = yield* Path.Path
   const desktopCli = yield* DesktopCli.Service
   const reuse = !app.isPackaged && process.env.OPENCODE_DESKTOP_REUSE_SERVER === "1"
   const isolated = !app.isPackaged && !reuse && process.env.OPENCODE_DESKTOP_ISOLATED_SERVER === "1"
@@ -141,22 +140,10 @@ const prepare = Effect.fn("BackgroundService.prepare")(function* (mode: Backgrou
   if (isolated) process.env.XDG_STATE_HOME = app.getPath("userData")
   const client = yield* Effect.promise(() => import("@opencode/client/service"))
 
-  const file = serviceFile(path, reuse)
+  const file = registrationFile(reuse)
 
   return { cli, client, file, isolated, version }
 })
-
-function serviceFile(path: Path.Path, reuse: boolean) {
-  if (reuse) return process.env.OPENCODE_DESKTOP_REUSE_SERVICE_FILE || undefined
-
-  return process.env.OPENCODE_DESKTOP_SERVER_CHANNEL === "local"
-    ? path.join(
-        process.env.XDG_STATE_HOME ?? path.join(app.getPath("home"), ".local", "state"),
-        "opencode",
-        "service-local.json",
-      )
-    : undefined
-}
 
 const adopt = Effect.fn("BackgroundService.adopt")(function* (
   setup: Effect.Success<ReturnType<typeof prepare>>,

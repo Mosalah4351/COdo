@@ -55,7 +55,7 @@ The Electron build of that same interface. Each platform is packaged by CI into 
 |---|---|---|
 | Windows x64 | NSIS installer | `codo-desktop-win-x64.exe` |
 | macOS Apple Silicon | dmg (arm64) | `codo-desktop-mac-arm64.dmg` |
-| Linux x64 | AppImage and deb | `codo-desktop-linux-x64.AppImage`, `codo-desktop-linux-x64.deb` |
+| Linux x64 | AppImage and deb | `codo-desktop-linux-x86_64.AppImage`, `codo-desktop-linux-amd64.deb` |
 
 **Where they are today:** they are CI build artifacts, not a release. There is no download page and no signed build yet, and nothing is auto-updated. If you want one, open an issue and we will hand you the current build for your platform.
 
@@ -63,7 +63,7 @@ The Electron build of that same interface. Each platform is packaged by CI into 
 
 - **macOS:** Gatekeeper refuses a plain double-click. Right-click the app, choose Open, or after copying it into Applications run `xattr -d com.apple.quarantine /Applications/COdo.app`.
 - **Windows:** SmartScreen says "Windows protected your PC". Choose More info, then Run anyway.
-- **Linux:** `chmod +x COdo-*.AppImage && ./COdo-*.AppImage`, or `sudo dpkg -i codo-desktop-linux-x64.deb`.
+- **Linux:** `chmod +x COdo-*.AppImage && ./COdo-*.AppImage`, or `sudo dpkg -i codo-desktop-linux-amd64.deb`.
 
 You can also build it yourself: `bun run dev:desktop` to run it, `bun run --cwd packages/desktop build` to produce the app.
 

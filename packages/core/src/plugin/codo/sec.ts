@@ -1,4 +1,3 @@
-import { activeProbe } from "./channel.js"
 import { AGENT_TEXTS } from "../../../codo-agents/index"
 import fs from "fs"
 import { Global } from "@opencode/util/global"
@@ -13,7 +12,6 @@ const toolchainLine = (_name: string): string | undefined => undefined
 const PROMPT_SEC_ARCHITECT = prompt("sec-architect.txt")
 const PROMPT_SEC_APPSEC = prompt("sec-appsec.txt")
 const PROMPT_SEC_DEVSECOPS = prompt("sec-devsecops.txt")
-const PROMPT_SEC_PENTEST = prompt("sec-pentest.txt")
 const PROMPT_SEC_SECOPS = prompt("sec-secops.txt")
 const PROMPT_SEC_QA = prompt("sec-qa.txt")
 
@@ -94,6 +92,8 @@ const auditBase: PermissionInfo = {
 
 const readonlyExternal: PermissionInfo["external_directory"] = { "*": "ask" }
 
+declare const OPENCODE_CHANNEL: string | undefined
+
 export interface SecAgentSpec {
   name: string
   description: string
@@ -113,6 +113,7 @@ export interface SecAgentSpec {
   /** Skill the persona MUST load before doing anything else. */
   firstSkill: string
 }
+
 
 const specs: SecAgentSpec[] = [
   {
@@ -233,44 +234,91 @@ const specs: SecAgentSpec[] = [
       external_directory: readonlyExternal,
     },
   },
-  {
-    name: "sec-pentest",
-    description:
-      "Scope-gated validation persona (PTES/WSTG). All network access goes through the sec_probe tool, which refuses any target outside a valid, unexpired .codo/security-scope.json.",
-    color: "#f7768e",
-    prompt: PROMPT_SEC_PENTEST,
-    phase: "validate — on demand, gated",
-    deliverable: ".planning/security/findings/YYYY-MM-DD-pentest-<target-slug>.md",
-    firstSkill: "sec-test:scope-gate",
-    skills: [
-      "sec-test:pentest",
-      "sec-test:scope-gate",
-      "sec-test:api-security-test",
-      "sec-test:auth-test",
-      "sec-test:exploit-verify",
-      "sec-test:fuzz",
-      "sec-test:context",
-    ],
-    permission: {
-      ...auditBase,
-      // `sec_probe` is the ONLY network path. Raw scanners are denied outright
-      // because nothing in the bash layer can enforce the scope gate — the
-      // tool validates every target against evaluateGate() before it sends.
-      sec_probe: "allow",
-      bash: { "*": "deny" },
-      skill: {
-        "*": "deny",
-        "sec-test:pentest": "allow",
-        "sec-test:scope-gate": "allow",
-        "sec-test:api-security-test": "allow",
-        "sec-test:auth-test": "allow",
-        "sec-test:exploit-verify": "allow",
-        "sec-test:fuzz": "allow",
-        "sec-test:context": "allow",
-      },
-      external_directory: { "*": "deny" },
-    },
-  },
+  ...(typeof OPENCODE_CHANNEL === "undefined"
+    ? process.env.OPENCODE_CHANNEL !== "prod"
+      ? [
+        {
+            name: "sec-pentest",
+            description:
+              "Scope-gated validation persona (PTES/WSTG). All network access goes through the sec_probe tool, which refuses any target outside a valid, unexpired .codo/security-scope.json.",
+            color: "#f7768e",
+            prompt: prompt("sec-pentest.txt"),
+            phase: "validate — on demand, gated",
+            deliverable: ".planning/security/findings/YYYY-MM-DD-pentest-<target-slug>.md",
+            firstSkill: "sec-test:scope-gate",
+            skills: [
+              "sec-test:pentest",
+              "sec-test:scope-gate",
+              "sec-test:api-security-test",
+              "sec-test:auth-test",
+              "sec-test:exploit-verify",
+              "sec-test:fuzz",
+              "sec-test:context",
+            ],
+            permission: {
+              ...auditBase,
+              // `sec_probe` is the ONLY network path. Raw scanners are denied outright
+              // because nothing in the bash layer can enforce the scope gate — the
+              // tool validates every target against evaluateGate() before it sends.
+              sec_probe: "allow",
+              bash: { "*": "deny" },
+              skill: {
+                "*": "deny",
+                "sec-test:pentest": "allow",
+                "sec-test:scope-gate": "allow",
+                "sec-test:api-security-test": "allow",
+                "sec-test:auth-test": "allow",
+                "sec-test:exploit-verify": "allow",
+                "sec-test:fuzz": "allow",
+                "sec-test:context": "allow",
+              },
+              external_directory: { "*": "deny" },
+            },
+          }
+        ]
+      : []
+    : OPENCODE_CHANNEL !== "prod"
+      ? [
+        {
+            name: "sec-pentest",
+            description:
+              "Scope-gated validation persona (PTES/WSTG). All network access goes through the sec_probe tool, which refuses any target outside a valid, unexpired .codo/security-scope.json.",
+            color: "#f7768e",
+            prompt: prompt("sec-pentest.txt"),
+            phase: "validate — on demand, gated",
+            deliverable: ".planning/security/findings/YYYY-MM-DD-pentest-<target-slug>.md",
+            firstSkill: "sec-test:scope-gate",
+            skills: [
+              "sec-test:pentest",
+              "sec-test:scope-gate",
+              "sec-test:api-security-test",
+              "sec-test:auth-test",
+              "sec-test:exploit-verify",
+              "sec-test:fuzz",
+              "sec-test:context",
+            ],
+            permission: {
+              ...auditBase,
+              // `sec_probe` is the ONLY network path. Raw scanners are denied outright
+              // because nothing in the bash layer can enforce the scope gate — the
+              // tool validates every target against evaluateGate() before it sends.
+              sec_probe: "allow",
+              bash: { "*": "deny" },
+              skill: {
+                "*": "deny",
+                "sec-test:pentest": "allow",
+                "sec-test:scope-gate": "allow",
+                "sec-test:api-security-test": "allow",
+                "sec-test:auth-test": "allow",
+                "sec-test:exploit-verify": "allow",
+                "sec-test:fuzz": "allow",
+                "sec-test:context": "allow",
+              },
+              external_directory: { "*": "deny" },
+            },
+          }
+        ]
+      : []),
   {
     name: "sec-secops",
     description:
@@ -431,9 +479,7 @@ export function equippedSecPrompt(spec: SecAgentSpec, projectDir: string | undef
   return `${secExecutionContext(spec, projectDir)}\n\n${spec.prompt}`
 }
 
-export const SEC_AGENTS = specs
-  .filter((s) => activeProbe || s.name !== "sec-pentest")
-  .map((s) => ({
+export const SEC_AGENTS = specs.map((s) => ({
   name: s.name,
   description: s.description,
   color: s.color,
@@ -447,5 +493,5 @@ export const SEC_AGENTS = specs
 }))
 
 /** Spec list for tests and docs generation. */
-export const SEC_AGENT_SPECS = specs.filter((s) => activeProbe || s.name !== "sec-pentest")
+export const SEC_AGENT_SPECS = specs
 

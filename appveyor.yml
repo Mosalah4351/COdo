@@ -49,40 +49,10 @@ for:
       - cmd: bun run build
       - cmd: bunx electron-builder --win nsis --x64 --publish never --config electron-builder.config.ts
       - cmd: dir dist
-    # Non-fatal launch check: start the unpacked app, prove it stays alive, try a screen capture.
-    # Wrapped so a failure here can never cost us the installer artifact.
+    # Non-fatal launch check: starts the unpacked app and tries a screenshot. The script always
+    # exits 0, and the `|| exit /b 0` keeps the step green even if PowerShell itself fails.
     after_build:
-      - ps: |
-          $ErrorActionPreference = "Continue"
-          $note = "launch check: started"
-          $png = $null
-          try {
-            $exe = Get-ChildItem "packages\desktop\dist\win-unpacked\*.exe" -ErrorAction Stop | Select-Object -First 1
-            $note = "launch check: exe=$($exe.Name)"
-            $p = Start-Process -FilePath $exe.FullName -PassThru
-            Start-Sleep -Seconds 25
-            $note = $note + "; alive_after_25s=" + (-not $p.HasExited)
-            try {
-              Add-Type -AssemblyName System.Windows.Forms
-              Add-Type -AssemblyName System.Drawing
-              $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-              $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-              $g = [System.Drawing.Graphics]::FromImage($bmp)
-              $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-              $png = (Join-Path (Resolve-Path "packages\desktop\dist").Path "launch-windows.png")
-              $bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)
-              $note = $note + "; screenshot=ok"
-            } catch {
-              $note = $note + "; screenshot=FAILED: " + $_.Exception.Message
-            }
-            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-          } catch {
-            $note = $note + "; error=" + $_.Exception.Message
-          }
-          New-Item -ItemType Directory -Force -Path "packages\desktop\dist" | Out-Null
-          Set-Content -Path "packages\desktop\dist\launch-note.txt" -Value $note
-          Get-Content "packages\desktop\dist\launch-note.txt"
-          exit 0
+      - cmd: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows-launch-check.ps1 || exit /b 0
     artifacts:
       - path: packages\desktop\dist\*.exe
         name: codo-desktop-windows-nsis
