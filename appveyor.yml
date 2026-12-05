@@ -28,8 +28,7 @@ for:
     cache:
       - "%USERPROFILE%\\.bun\\install\\cache -> bun.lock"
     install:
-      - ps: iwr https://bun.sh/install.ps1 -UseBasicParsing | iex
-      - cmd: set PATH=%USERPROFILE%\.bun\bin;%PATH%
+      - cmd: npm install -g bun@1.4.4
       - cmd: bun --version
     build_script:
       - cmd: bun install --frozen-lockfile
