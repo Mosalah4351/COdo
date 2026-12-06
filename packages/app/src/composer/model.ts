@@ -360,11 +360,27 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
     // mistake, which is what happened when the palette's own query was still in it.
     if (adapter.kind === "active-session") {
       const session = adapter.session()
-      void session.api.command({
-        sessionID: session.id,
-        name: "workflow-set",
-        text: text.slice("/workflow-set".length).trim(),
-      })
+      const name = workflowOptions.find((option) => option.id === workflow)?.name ?? workflow
+      // GSD installs its skills into the scope the picker chose; the toast only claims that once the command resolved.
+      const skills = workflow === "gsd" ? (scope === "global" ? "~/.agents/skills" : ".agents/skills") : undefined
+      void session.api
+        .command({
+          sessionID: session.id,
+          name: "workflow-set",
+          text: text.slice("/workflow-set".length).trim(),
+        })
+        .then(
+          () =>
+            showToast({
+              variant: "success",
+              title: `Workflow set: ${name}`,
+              description: skills
+                ? `Skills installed in ${skills}`
+                : "COdo follows it for this and later sessions",
+            }),
+          (cause: unknown) =>
+            showToast({ variant: "error", title: "Workflow not set", description: formatServerError(cause) }),
+        )
       return
     }
 

@@ -6,7 +6,6 @@ import { initGsd, initGStack, initSpecKit, saveWorkflow, type WorkflowChoice } f
 
 const USAGE = "Usage: /workflow-set <gsd|speckit|gstack|vibe> [local|global]"
 const CHOICES = ["gsd", "speckit", "gstack", "vibe"] as const
-const NAMES: Record<WorkflowChoice, string> = { gsd: "GSD", speckit: "Spec Kit", gstack: "GStack", vibe: "Vibe Mode" }
 
 // Same choices and installs as the TUI's "Select development workflow" picker. The apps open the picker, then send this.
 export const Plugin = define({
@@ -45,12 +44,9 @@ export const Plugin = define({
               },
               catch: (cause) => (cause instanceof Error ? cause : new Error("Failed to initialize workflow")),
             })
-            yield* ctx.session.synthetic({
-              sessionID: input.sessionID,
-              text: `The development workflow is now ${NAMES[workflow]}. ${message}.`,
-              description: `Workflow: ${NAMES[workflow]}. ${message}`,
-              resume: false,
-            })
+            // The apps confirm the choice with a toast once this resolves. A synthetic prompt here would sit in the
+            // inbox as an empty "Updates" row until some later run consumed it, which reads as a broken install.
+            yield* Effect.logInfo("workflow set", { workflow, scope, message })
           }).pipe(Effect.asVoid),
       })
     })
