@@ -212,6 +212,10 @@ export function CodoDock(props: {
             <span>{status.mcpServers().length} MCP</span>
             <Icon name="chevron-right" class="ms-auto size-3.5 text-v2-icon-icon-muted" />
           </button>
+          <div data-slot="row" title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}>
+            <span data-slot="dot" data-warn={status.lsp().disabled ? "" : undefined} />
+            <span>{status.lsp().disabled ? "LSP disabled" : `${status.lsp().servers.length} LSP`}</span>
+          </div>
           {/* The permission switches sit in the prompt's title bar, where they get used; this card keeps the readout. */}
         </section>
       </div>

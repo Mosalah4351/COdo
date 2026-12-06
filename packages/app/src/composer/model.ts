@@ -37,6 +37,7 @@ import { composerSubmitView } from "./machine"
 import { isComposerPopoverOpen } from "./suggestions/machine"
 import { useAttachmentDestination } from "./attachments/destination"
 import { parseClientSlashCommand } from "./client-slash-command"
+import { DialogWorkflow, workflowOptions, type WorkflowChoice, type WorkflowScope } from "./workflow-dialog"
 
 export type ComposerModel = ComposerEditorModel & {
   readonly model: ComposerControls["model"]
@@ -349,6 +350,39 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
       }
     },
   })
+
+  // The TUI's "Select development workflow". The picker only chooses; the install runs on the server through the
+  // /workflow-set command, so it works the same on a new-session screen and inside a session.
+  const setWorkflow = (workflow: WorkflowChoice, scope?: WorkflowScope) => {
+    const text = `/workflow-set ${workflow}${workflow === "gsd" ? ` ${scope ?? "local"}` : ""}`
+    prompt.set([{ type: "text", content: text, start: 0, end: text.length }], text.length)
+    void submission.submit(new Event("submit"))
+  }
+
+  command.register("composer-workflow", () => [
+    {
+      id: "workflow.select",
+      title: "Select development workflow",
+      description: "GSD, Spec Kit, GStack or Vibe Mode",
+      category: "Workflow",
+      slash: "workflow",
+      slashArguments: true,
+      onSelect: (_source, input) => {
+        const [word, scope] = (input ?? "").trim().toLowerCase().split(/\s+/)
+        const chosen = workflowOptions.find((option) => option.id === word)
+
+        if (chosen) return setWorkflow(chosen.id, scope === "global" ? "global" : "local")
+        void dialog.show(() =>
+          createComponent(DialogWorkflow, {
+            onSelect: (workflow, scope) => {
+              dialog.close()
+              setWorkflow(workflow, scope)
+            },
+          }),
+        )
+      },
+    },
+  ])
 
   const submitView = createMemo(() => composerSubmitView(submission.state()))
 
