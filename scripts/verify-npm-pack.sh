@@ -39,7 +39,7 @@ for t in $TARGETS codo-ai; do
       linux-x64*) echo "$info" | grep -q 'ELF 64-bit.*x86-64' || fail "$name: $info";;
       darwin-arm64) echo "$info" | grep -q 'Mach-O 64-bit.*arm64' || fail "$name: $info";;
       darwin-x64*) echo "$info" | grep -q 'Mach-O 64-bit.*x86_64' || fail "$name: $info";;
-      windows-arm64) echo "$info" | grep -q 'PE32+.*ARM64' || fail "$name: $info";;
+      windows-arm64) echo "$info" | grep -Eqi 'PE32+.*(ARM64|Aarch64)' || fail "$name: $info";;
       windows-x64*) echo "$info" | grep -q 'PE32+.*x86-64' || fail "$name: $info";;
     esac
     fmt="$info"
