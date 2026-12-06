@@ -356,7 +356,12 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   const setWorkflow = (workflow: WorkflowChoice, scope?: WorkflowScope) => {
     const text = `/workflow-set ${workflow}${workflow === "gsd" ? ` ${scope ?? "local"}` : ""}`
     prompt.set([{ type: "text", content: text, start: 0, end: text.length }], text.length)
-    void submission.submit(new Event("submit"))
+    // The picker closes first: a submit in this same tick reads the composer before the write above lands, and then
+    // whatever the palette had typed is what gets sent.
+    setTimeout(() => {
+      prompt.set([{ type: "text", content: text, start: 0, end: text.length }], text.length)
+      void submission.submit(new Event("submit"))
+    }, 0)
   }
 
   command.register("composer-workflow", () => [
