@@ -68,6 +68,7 @@ export function Composer(props: {
         readOnly={props.readOnly}
         class={props.class}
         modelControlsVisible={!props.model.model.loading || !!props.model.model.preview}
+        workflowControl={<ComposerWorkflowControl workflow={props.model.workflow()} onOpen={props.model.openWorkflowPicker} />}
         attachKeybind={command.keybindParts("file.attach")}
         attachShortcut={command.keybind("file.attach")}
         alternateKeybind={[formatKeybind("mod", language.t), "↵"]}
@@ -266,6 +267,34 @@ function ComposerModelControl(props: {
           />
         </Show>
       </Tooltip>
+    </Show>
+  )
+}
+
+// The workflow the session follows, named exactly as the picker named it, with where its skills were installed. It
+// stays in the footer for the whole session, so the choice is visible long after the toast that confirmed it.
+function ComposerWorkflowControl(props: {
+  workflow: { name: string; scope?: "local" | "global" } | undefined
+  onOpen: () => void
+}) {
+  return (
+    <Show when={props.workflow}>
+      {(picked) => (
+        <Button
+          data-action="composer-workflow"
+          variant="ghost-muted"
+          size="normal"
+          style={{ height: "28px" }}
+          class="min-w-0 max-w-[40cqw] justify-start ![font-weight:440]"
+          onMouseDown={(event: MouseEvent) => event.preventDefault()}
+          onClick={props.onOpen}
+        >
+          <bdi class="min-w-0 truncate">{picked().name}</bdi>
+          <Show when={picked().scope}>
+            <span class="shrink-0 opacity-60">· {picked().scope}</span>
+          </Show>
+        </Button>
+      )}
     </Show>
   )
 }

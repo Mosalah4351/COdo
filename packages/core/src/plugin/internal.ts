@@ -223,6 +223,7 @@ const pre = [
   CommandPlugin.Plugin,
   GoalPlugin.Plugin,
   WorkflowCommand.Plugin,
+  WorkflowCommand.SeedPlugin,
   SmartJudgePlugin.Plugin,
   SkillPlugin.Plugin,
   VcsHgPlugin.Plugin,

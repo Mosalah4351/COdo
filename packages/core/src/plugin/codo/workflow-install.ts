@@ -217,9 +217,30 @@ export async function initSpecKit(projectDir: string) {
 }
 
 export type WorkflowChoice = "gsd" | "speckit" | "gstack" | "vibe"
+export type WorkflowScope = "local" | "global"
 
-export async function saveWorkflow(workflow: WorkflowChoice) {
-  const file = join(homedir(), ".codo", "workflow.json")
+export type SavedWorkflow = { workflow: WorkflowChoice; scope?: WorkflowScope }
+
+function workflowFile() {
+  return join(homedir(), ".codo", "workflow.json")
+}
+
+// The picker's choice is durable and global: it applies to this and later sessions, on every surface.
+export async function saveWorkflow(workflow: WorkflowChoice, scope?: WorkflowScope) {
+  const file = workflowFile()
   await mkdir(join(homedir(), ".codo"), { recursive: true })
-  await writeFile(file, JSON.stringify({ workflow }, null, 2))
+  const saved: SavedWorkflow = scope ? { workflow, scope } : { workflow }
+  await writeFile(file, JSON.stringify(saved, null, 2))
+}
+
+export async function readWorkflow(): Promise<SavedWorkflow | undefined> {
+  try {
+    const parsed = JSON.parse(await readFile(workflowFile(), "utf8")) as SavedWorkflow
+    if (!parsed || typeof parsed.workflow !== "string") return undefined
+    if (!["gsd", "speckit", "gstack", "vibe"].includes(parsed.workflow)) return undefined
+    const scope = parsed.scope === "global" || parsed.scope === "local" ? parsed.scope : undefined
+    return { workflow: parsed.workflow, scope }
+  } catch {
+    return undefined
+  }
 }

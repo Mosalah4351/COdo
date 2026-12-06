@@ -41,6 +41,10 @@ import { DialogWorkflow, workflowOptions, type WorkflowChoice, type WorkflowScop
 
 export type ComposerModel = ComposerEditorModel & {
   readonly model: ComposerControls["model"]
+  /** The workflow this session follows, as the picker named it, with its install scope. */
+  readonly workflow: () => { name: string; scope?: WorkflowScope } | undefined
+  /** Opens the same picker the /workflow command opens. */
+  readonly openWorkflowPicker: () => void
 }
 
 const sendFailedTitle = {
@@ -394,6 +398,30 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
     }, 350)
   }
 
+  // The composer footer shows what the session follows, so it stays visible after the toast is gone.
+  const workflow = () => {
+    if (adapter.kind !== "active-session") return undefined
+    const metadata = data.session.get(adapter.session().id)?.metadata as
+      | { workflow?: { id?: string; scope?: string } }
+      | undefined
+    const picked = metadata?.workflow
+    if (!picked?.id) return undefined
+    const name = workflowOptions.find((option) => option.id === picked.id)?.name
+    if (!name) return undefined
+    const scope = picked.scope === "global" ? "global" : picked.scope === "local" ? "local" : undefined
+    return { name, scope }
+  }
+
+  const openWorkflowPicker = () =>
+    dialog.show(() =>
+      createComponent(DialogWorkflow, {
+        onSelect: (choice, scope) => {
+          dialog.close()
+          setWorkflow(choice, scope)
+        },
+      }),
+    )
+
   command.register("composer-workflow", () => [
     {
       id: "workflow.select",
@@ -407,14 +435,7 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
         const chosen = workflowOptions.find((option) => option.id === word)
 
         if (chosen) return setWorkflow(chosen.id, scope === "global" ? "global" : "local")
-        void dialog.show(() =>
-          createComponent(DialogWorkflow, {
-            onSelect: (workflow, scope) => {
-              dialog.close()
-              setWorkflow(workflow, scope)
-            },
-          }),
-        )
+        openWorkflowPicker()
       },
     },
   ])
@@ -672,6 +693,8 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   })
 
   Object.defineProperty(controller, "model", { get: () => adapter.controls().model })
+  Object.defineProperty(controller, "workflow", { get: () => workflow })
+  Object.defineProperty(controller, "openWorkflowPicker", { get: () => openWorkflowPicker })
 
   command.register("composer-editor", () => [
     {
