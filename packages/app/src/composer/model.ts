@@ -355,13 +355,27 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   // /workflow-set command, so it works the same on a new-session screen and inside a session.
   const setWorkflow = (workflow: WorkflowChoice, scope?: WorkflowScope) => {
     const text = `/workflow-set ${workflow}${workflow === "gsd" ? ` ${scope ?? "local"}` : ""}`
-    prompt.set([{ type: "text", content: text, start: 0, end: text.length }], text.length)
-    // The picker closes first: a submit in this same tick reads the composer before the write above lands, and then
-    // whatever the palette had typed is what gets sent.
+
+    // Inside a session the command goes straight to the server: nothing about the composer's text can be sent by
+    // mistake, which is what happened when the palette's own query was still in it.
+    if (adapter.kind === "active-session") {
+      const session = adapter.session()
+      void session.api.command({
+        sessionID: session.id,
+        name: "workflow-set",
+        text: text.slice("/workflow-set".length).trim(),
+      })
+      return
+    }
+
+    // A new-session screen has no session yet, so the command starts one: put it in the composer and send it once the
+    // picker has closed and the write has landed.
+    const value = [{ type: "text" as const, content: text, start: 0, end: text.length }]
+    prompt.set(value, text.length)
     setTimeout(() => {
-      prompt.set([{ type: "text", content: text, start: 0, end: text.length }], text.length)
+      prompt.set(value, text.length)
       void submission.submit(new Event("submit"))
-    }, 0)
+    }, 350)
   }
 
   command.register("composer-workflow", () => [
