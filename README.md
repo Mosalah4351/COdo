@@ -61,9 +61,12 @@ The Electron build of that same interface. Each platform is packaged by CI into 
 
 **They are unsigned, so your OS will warn you:**
 
-- **macOS:** Gatekeeper refuses a plain double-click. Right-click the app, choose Open, or after copying it into Applications run `xattr -d com.apple.quarantine /Applications/COdo.app`.
+- **macOS, Sequoia 15 and later:** the build is not signed with an Apple Developer ID and not notarized, so Gatekeeper blocks the first launch. Try to open the app once, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, and confirm. macOS saves the app as an exception, so later launches work normally. This is the route Apple documents today: [Safely open apps on your Mac](https://support.apple.com/en-us/102445).
+- **macOS, older releases:** right-click (or Control-click) the app, choose **Open**, then confirm.
 - **Windows:** SmartScreen says "Windows protected your PC". Choose More info, then Run anyway.
 - **Linux:** `chmod +x COdo-*.AppImage && ./COdo-*.AppImage`, or `sudo dpkg -i codo-desktop-linux-amd64.deb`.
+
+Only override these warnings for software you trust. Neither Apple nor Microsoft has checked an unsigned build, and an unsigned build can be altered without any signature breaking. As a last resort on macOS, if Gatekeeper still refuses after Open Anyway: `xattr -d com.apple.quarantine /Applications/COdo.app`. Apple does not document that command, so try the System Settings route first.
 
 You can also build it yourself: `bun run dev:desktop` to run it, `bun run --cwd packages/desktop build` to produce the app.
 
