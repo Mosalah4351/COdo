@@ -1,81 +1,34 @@
-version: 3.0.0.{build}
+version: 3.0.0.npm.{build}
 
-# Builds the COdo desktop apps for Windows (NSIS x64) and Linux (AppImage + deb).
-# Unsigned. Artifacts only: no release, no tag, no publish.
-# macOS Apple Silicon is built by Codemagic (codemagic.yaml), not here.
+# CI-only branch: builds all 12 CLI targets, packs the npm set, and verifies it.
+# Nothing is published, tagged or released from here.
 
 branches:
   only:
-    - feat/web-tui-redesign
+    - ci/npm-pack
 
-# Full clone: a depth-1 clone cannot check out the build's commit once the branch has moved on,
-# which made every Linux job fail with "unable to read tree".
 skip_tags: true
-
-# README and docs changes do not need a rebuild.
-skip_commits:
-  files:
-    - '*.md'
-    - 'docs/**/*'
-    - 'codemagic.yaml'
 
 environment:
   OPENCODE_CHANNEL: prod
   OPENCODE_VERSION: 3.0.0
-  CSC_IDENTITY_AUTO_DISCOVERY: "false"
   NODE_OPTIONS: --max-old-space-size=4096
 
-image:
-  - Visual Studio 2026
-  - Ubuntu2404
+image: Ubuntu2404
 
-for:
-  - matrix:
-      only:
-        - image: Visual Studio 2026
-    cache:
-      - "%USERPROFILE%\\.bun\\install\\cache -> bun.lock"
-    install:
-      - cmd: npm install -g bun@1.4.4
-      - cmd: bun --version
-    build_script:
-      - cmd: bun install --frozen-lockfile
-      - cmd: cd packages\cli
-      - cmd: set "OPENCODE_TARGET=windows-x64-baseline"
-      - cmd: bun run script/build.ts
-      - cmd: dir dist
-      - cmd: cd ..\..\packages\desktop
-      - cmd: set "OPENCODE_TARGET=windows-x64"
-      - cmd: bun run build
-      - cmd: bunx electron-builder --win nsis --x64 --publish never --config electron-builder.config.ts
-      - cmd: dir dist
-    # Non-fatal launch check: starts the unpacked app and tries a screenshot. The script always
-    # exits 0, and the `|| exit /b 0` keeps the step green even if PowerShell itself fails.
-    after_build:
-      - cmd: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\windows-launch-check.ps1 || exit /b 0
-    artifacts:
-      - path: packages\desktop\dist\*.exe
-        name: codo-desktop-windows-nsis
-      - path: packages\desktop\dist\launch-*
-        name: codo-desktop-windows-launch-check
-  - matrix:
-      only:
-        - image: Ubuntu2404
-    cache:
-      - "/home/appveyor/.bun/install/cache -> bun.lock"
-    install:
-      - curl -fsSL https://bun.sh/install | bash
-      - export PATH="$HOME/.bun/bin:$PATH"
-      - bun --version
-    build_script:
-      - export PATH="$HOME/.bun/bin:$PATH"
-      - bun install --frozen-lockfile
-      - (cd packages/cli && OPENCODE_TARGET=linux-x64-baseline bun run script/build.ts)
-      - (cd packages/desktop && OPENCODE_TARGET=linux-x64 bun run build)
-      - (cd packages/desktop && bunx electron-builder --linux AppImage deb --x64 --publish never --config electron-builder.config.ts)
-      - ls -la packages/desktop/dist
-    artifacts:
-      - path: packages/desktop/dist/*.AppImage
-        name: codo-desktop-linux-appimage
-      - path: packages/desktop/dist/*.deb
-        name: codo-desktop-linux-deb
+install:
+  - curl -fsSL https://bun.sh/install | bash
+  - export PATH="$HOME/.bun/bin:$PATH"
+  - bun --version
+  - node --version
+  - npm --version
+
+build_script:
+  - export PATH="$HOME/.bun/bin:$PATH"
+  - bun install --frozen-lockfile
+  - (cd packages/cli && bun run script/build.ts)
+  - (cd packages/cli && bun run script/pack.ts)
+  - bash scripts/verify-npm-pack.sh
+
+artifacts:
+  - path: dist/npm/*.tgz
