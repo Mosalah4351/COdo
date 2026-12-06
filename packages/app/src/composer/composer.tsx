@@ -291,7 +291,7 @@ function ComposerWorkflowControl(props: {
         >
           <bdi class="min-w-0 truncate">{picked().name}</bdi>
           <Show when={picked().scope}>
-            <span class="shrink-0 opacity-60">· {picked().scope}</span>
+            <span class="shrink-0 opacity-60">- {picked().scope}</span>
           </Show>
         </Button>
       )}

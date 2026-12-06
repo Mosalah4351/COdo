@@ -11,7 +11,7 @@ export type WorkflowScope = "local" | "global"
 
 // The same options, order and wording as the TUI's "Select development workflow" picker.
 export const workflowOptions: ReadonlyArray<{ id: WorkflowChoice; name: string; description: string }> = [
-  { id: "gsd", name: "Spec-driven development", description: "GSD - Get Shit Done with milestones" },
+  { id: "gsd", name: "GSD", description: "Get Shit Done - Spec-driven with milestones" },
   { id: "speckit", name: "Spec Kit", description: "GitHub's spec-driven toolkit" },
   { id: "gstack", name: "GStack", description: "Garry Tan's 23-tool workflow" },
   { id: "vibe", name: "Vibe Mode", description: "No workflow, just code" },

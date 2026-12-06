@@ -76,6 +76,7 @@ import { directoryRecentValue } from "../../prompt/directory-completion"
 import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
 import { truncateFilePath } from "../../ui/file-path"
 import { PromptMetadataRow } from "./metadata"
+import { workflow, workflowLabel } from "../../workflow/state"
 import { limitLabel, useUsageLimits } from "../usage"
 
 export type PromptProps = {
@@ -1979,6 +1980,13 @@ export function Prompt(props: PromptProps) {
                 modelAlpha={modelMetaAlpha()}
                 variantAlpha={variantMetaAlpha()}
               />
+              <Show when={workflowLabel(workflow())}>
+                {(label) => (
+                  <text fg={theme.text.muted} wrapMode="none" truncate flexShrink={0}>
+                    {label()}
+                  </text>
+                )}
+              </Show>
             </box>
             <Show when={ctxUsed()}>
               {(u) => {

@@ -6,14 +6,12 @@ import { Effect, Latch } from "effect"
 import { Service, type Endpoint } from "@opencode/client/effect/service"
 import { OpenCode, type SessionInfo } from "@opencode/client"
 import { Global } from "@opencode/util/global"
-import os from "os"
 import { tipsEnabled, toggleTips } from "./util/tips"
 import { SPINNER_STYLES, setSpinnerStyle, spinnerStyle } from "./util/spinner-style"
 import { neverAskMode, toggleNeverAsk } from "./util/permission-modes"
 import { DialogSelect } from "./ui/dialog-select"
-import { readFileSync } from "fs"
-import { mkdir, writeFile } from "fs/promises"
 import { WorkflowSelector, type WorkflowType } from "./workflow/selector"
+import { readWorkflow, rememberWorkflow } from "./workflow/state"
 import { initGsd } from "./workflow/gsd"
 import { initGStack } from "./workflow/gstack"
 import { initSpecKit } from "./workflow/speckit"
@@ -1048,11 +1046,7 @@ function App() {
         category: "Workflow",
         slash: { name: "workflow" },
         run: () => {
-          const workflowFile = path.join(os.homedir(), ".codo", "workflow.json")
-          let current: WorkflowType | undefined
-          try {
-            current = JSON.parse(readFileSync(workflowFile, "utf8")).workflow
-          } catch {}
+          const current: WorkflowType | undefined = readWorkflow()?.workflow
           dialog.replace(
             () => (
               <WorkflowSelector
@@ -1060,8 +1054,9 @@ function App() {
                 onSelect={(workflow: WorkflowType) => {
                   void (async () => {
                     try {
-                      await mkdir(path.dirname(workflowFile), { recursive: true })
-                      await writeFile(workflowFile, JSON.stringify({ workflow }, null, 2))
+                      // GSD asks where its skills go before the choice is recorded, so the file never holds a scope
+                      // the user did not pick.
+                      if (workflow && workflow !== "gsd") rememberWorkflow({ workflow })
                       switch (workflow) {
                         case "gsd": {
                           const scope = await new Promise<"local" | "global" | null>((resolve) => {
@@ -1082,6 +1077,7 @@ function App() {
                             )
                           })
                           if (scope === null) break
+                          rememberWorkflow({ workflow: "gsd", scope })
                           const result = await initGsd(scope)
                           toast.show({
                             message: result.installed ? `GSD installed to ${result.path}` : `GSD skills already installed at ${result.path}`,
