@@ -3,6 +3,7 @@ import { useI18n } from "@opencode/ui/context/i18n"
 import { TextShimmer } from "@opencode/ui/text-shimmer"
 import { createMemo, Index, Show } from "solid-js"
 import { BasicTool } from "../../components/basic-tool"
+import { CodoSpinner } from "../../components/codo-spinner"
 import { PacedMarkdown } from "../../message/message-content"
 
 export type ThoughtPart = SessionMessageAssistantReasoning & { id: string; streaming?: boolean }
@@ -56,6 +57,10 @@ export function ThoughtRow(props: {
         }}
         trigger={
           <div data-component="context-tool-group-trigger">
+            {/* While the model is writing this thought it is the live row, so it carries the turn's spinner. */}
+            <Show when={props.streaming}>
+              <CodoSpinner class="size-4 shrink-0" />
+            </Show>
             <span data-slot="context-tool-group-title" data-activity="">
               <span data-slot="context-tool-group-verb">
                 <TextShimmer

@@ -42,7 +42,7 @@ import {
 import { SessionHeaderSpacer } from "@/session/header/session-header"
 import { SessionHeaderGap } from "@/session/header/drag-area"
 import { SessionWorkingIndicator } from "@/session/header/session-working-indicator"
-import { CodoSpinner } from "@/components/codo-spinner"
+import { CodoSpinner } from "@opencode/session-ui/codo-spinner"
 import type { BlockingTask } from "@/session/requests/background"
 
 type SessionBackground = {

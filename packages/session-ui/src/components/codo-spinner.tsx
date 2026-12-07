@@ -1,5 +1,5 @@
 import { Component, Show, createSignal } from "solid-js"
-import { SessionProgressIndicatorV2 } from "@opencode/session-ui/v2/session-progress-indicator-v2"
+import { SessionProgressIndicatorV2 } from "../v2/components/session-progress-indicator-v2"
 import "./codo-spinner.css"
 
 export const CODO_SPINNERS = ["default", "cat", "rocket", "robot", "penguin", "fox", "unicorn", "skateboard"] as const

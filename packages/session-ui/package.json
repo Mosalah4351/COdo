@@ -15,6 +15,7 @@
     "./timeline-next": "./src/timeline-next/index.ts",
     "./basic-tool": "./src/components/basic-tool.tsx",
     "./copy": "./src/components/copy.ts",
+    "./codo-spinner": "./src/components/codo-spinner.tsx",
     "./dock-prompt": "./src/components/dock-prompt.tsx",
     "./file": "./src/components/file.tsx",
     "./file-media": "./src/components/file-media.tsx",

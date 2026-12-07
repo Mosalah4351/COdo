@@ -22,3 +22,10 @@
 [data-motion="reduce"] [data-component="codo-spinner"] [data-slot="codo-spinner-static"] {
   display: block;
 }
+
+/* A group trigger is a plain flex row with no gap, so the spinner brings its own space and keeps the label where the
+   status line's label sits when the spinner is there. */
+[data-component="context-tool-group-trigger"] > [data-component="codo-spinner"] {
+  flex: none;
+  margin-inline-end: 6px;
+}

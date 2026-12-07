@@ -27,6 +27,7 @@ import { Effect, Option, Schema } from "effect"
 import { createTwoFilesPatch, diffLines } from "diff"
 import { Dynamic } from "solid-js/web"
 import { type SessionSummary, useData } from "../context"
+import { CodoSpinner } from "../components/codo-spinner"
 import { useFileComponent } from "@opencode/ui/context/file"
 import { type UiI18n, useI18n } from "@opencode/ui/context/i18n"
 import { BasicTool, GenericTool } from "../components/basic-tool"
@@ -534,6 +535,11 @@ export function CurrentContextToolGroup(props: {
         onOpenChange={change}
         trigger={
           <div data-component="context-tool-group-trigger" aria-label={label().text}>
+            {/* The live thinking group stands in for the status line, so it carries the same spinner the status line
+                shows while the turn works: one spinner per turn, in the user's chosen style, in every phase. */}
+            <Show when={thinking()}>
+              <CodoSpinner class="size-4 shrink-0" />
+            </Show>
             <span data-slot="context-tool-group-title">
               <Show when={label().before || label().count || label().between}>
                 <span data-slot="context-tool-group-usage">

@@ -1,4 +1,4 @@
-import { CodoSpinner } from "@/components/codo-spinner"
+import { CodoSpinner } from "@opencode/session-ui/codo-spinner"
 import { Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createAnimatedPresence } from "@/runtime/animated-presence"
