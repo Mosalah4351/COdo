@@ -601,6 +601,12 @@
     overflow: hidden;
   }
 
+  [data-component="session-working"] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   [data-slot="timeline-status-label"] {
     font-family: var(--v2-font-family-sans);
     font-size: 13px;

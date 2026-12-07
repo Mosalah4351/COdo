@@ -42,6 +42,7 @@ import {
 import { SessionHeaderSpacer } from "@/session/header/session-header"
 import { SessionHeaderGap } from "@/session/header/drag-area"
 import { SessionWorkingIndicator } from "@/session/header/session-working-indicator"
+import { CodoSpinner } from "@/components/codo-spinner"
 import type { BlockingTask } from "@/session/requests/background"
 
 type SessionBackground = {
@@ -553,7 +554,8 @@ function MessageTimelineView(
         fallback={
           <div class={`flex h-9 items-center gap-2 pt-3 text-[13px] font-[530] leading-text-compact ${turnPadding()}`}>
             <Show when={live() && showWorking()}>
-              <div data-component="session-working" role="status">
+              <div data-component="session-working" role="status" class="flex items-center gap-1.5">
+                <CodoSpinner class="size-4 shrink-0" />
                 <TextShimmer text={language.t("session.timeline.working")} active />
               </div>
             </Show>
@@ -568,6 +570,7 @@ function MessageTimelineView(
           spacing={laneSpacing()}
           inRow={inRow}
           label={live() && working() ? language.t(`session.timeline.status.${nextStatus() ?? "working"}`) : undefined}
+          icon={<CodoSpinner class="size-4 shrink-0" />}
           collapsed={live() && liveThought() && !working() && !backgroundHintPresence.present()}
         >
           {hint(live)}
