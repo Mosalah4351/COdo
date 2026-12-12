@@ -52,37 +52,28 @@ async function packDistribution(input: {
   console.log(input.name, "binaries", binaries)
   const versions = new Set(Object.values(binaries))
   if (versions.size > 1) throw new Error(`Binary package versions do not match for ${input.name}`)
-  const version = versions.values().next().value
-  if (!version) throw new Error(`No binary packages found for ${input.name}`)
-  if (version !== Script.version) throw new Error(`Expected ${Script.version}, got ${version} for ${input.name}`)
+  if (!versions.size) throw new Error(`No binary packages found for ${input.name}`)
 
+  // The launcher carries no install lifecycle scripts. npm 12 blocks dependency scripts by default, so a postinstall
+  // that copies the platform binary into place leaves a plain `npm install -g` with the placeholder and no working
+  // command. The launcher resolves the platform package at run time instead, which also lets a patch release ship
+  // without rebuilding and republishing the platform binaries.
   await $`mkdir -p ${input.root}/${input.name}/bin`
-  await $`cp ./script/postinstall.mjs ${input.root}/${input.name}/postinstall.mjs`
-  await Bun.file(`${input.root}/${input.name}/bin/${input.command}.exe`).write(
-    [
-      `echo "Error: ${input.name}'s postinstall script was not run." >&2`,
-      'echo "" >&2',
-      'echo "This occurs when installation scripts are disabled." >&2',
-      'echo "Run the package postinstall script or reinstall with scripts enabled." >&2',
-      "exit 1",
-      "",
-    ].join("\n"),
-  )
+  // Clear what the previous launcher shape left behind: the placeholder binary and its postinstall script.
+  await rm(`${input.root}/${input.name}/bin/${input.command}.exe`, { force: true })
+  await rm(`${input.root}/${input.name}/postinstall.mjs`, { force: true })
+  await $`cp ./bin/codo.js ${input.root}/${input.name}/bin/codo.js`
   await Bun.file(`${input.root}/${input.name}/package.json`).write(
     JSON.stringify(
       {
         name: input.name,
-        bin: {
-          [input.command]: `./bin/${input.command}.exe`,
-          ...(input.legacyCommand ? { [input.legacyCommand]: `./bin/${input.command}.exe` } : {}),
-        },
-        ...(input.command !== input.binary ? { opencodeSourceBinary: input.binary } : {}),
-        scripts: { postinstall: "node ./postinstall.mjs" },
-        version,
+        bin: { [input.command]: "./bin/codo.js" },
+        version: pkg.version,
         license: pkg.license,
         repository: { type: "git", url: "git+https://github.com/Mosalah4351/COdo.git" },
         os: ["darwin", "linux", "win32"],
         cpu: ["arm64", "x64"],
+        files: ["bin"],
         optionalDependencies: binaries,
       },
       null,
