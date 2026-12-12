@@ -30,14 +30,14 @@ export function SessionWorkingIndicator(props: { sessionID?: string }) {
         aria-label={language.t("session.timeline.working")}
         data-visible={presence.show()}
         // Cancel the header's 2px gap at the end of the collapse so unmounting doesn't nudge the title.
-        class="ms-1 me-0.5 flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden text-v2-icon-icon-muted duration-200 ease-out data-[visible=false]:ms-0 data-[visible=false]:-me-0.5 data-[visible=false]:w-0 data-[visible=false]:opacity-0 motion-reduce:animate-none motion-reduce:transition-none"
+        class="ms-1 me-0.5 flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden text-v2-icon-icon-muted duration-200 ease-out data-[visible=false]:ms-0 data-[visible=false]:-me-0.5 data-[visible=false]:w-0 data-[visible=false]:opacity-0 motion-reduce:animate-none motion-reduce:transition-none"
         classList={{
           "transition-[width,margin,opacity]": presence.animate(),
           // Presence waits for animationend; transitions alone would unmount the icon immediately.
           "animate-out fade-out fill-mode-forwards": presence.animate() && !presence.show(),
         }}
       >
-        <CodoSpinner class="shrink-0 size-4" />
+        <CodoSpinner class="shrink-0 size-6" />
       </span>
     </Show>
   )

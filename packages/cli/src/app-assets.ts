@@ -33,7 +33,9 @@ const sourceAssets = Effect.fnUntraced(function* () {
       Effect.fnUntraced(function* (file) {
         const target = path.join(root, file)
         if ((yield* fs.stat(target)).type === "Directory") return
-        return [file, target] as const
+        // A browser asks for these by URL, so the key has to use forward slashes on every platform:
+        // Windows reports directory entries with backslashes, and those keys never match a request.
+        return [file.split(path.sep).join("/"), target] as const
       }),
       { concurrency: "unbounded" },
     )).filter((asset) => asset !== undefined),

@@ -198,7 +198,9 @@ export function CodoLiquidLogo(props: { class?: string }) {
     if (!svg) return setMode("fallback")
     const clone = svg.cloneNode(true) as SVGSVGElement
     const TEX_W = 1024
-    const TEX_H = 256
+    // The wordmark's own viewBox is 504x100. Matching that ratio keeps the letters their real shape: a 1024x256
+    // texture stretched onto the hero would squash the wordmark by a fifth.
+    const TEX_H = Math.round((TEX_W * 100) / 504)
     clone.setAttribute("width", String(TEX_W))
     clone.setAttribute("height", String(TEX_H))
     clone.setAttribute("preserveAspectRatio", "none")
@@ -262,6 +264,7 @@ export function CodoLiquidLogo(props: { class?: string }) {
       running = true
       started = 0
       presenceValue = 0
+      setMode("webgl")
       frame = requestAnimationFrame(render)
     }
 
@@ -271,7 +274,9 @@ export function CodoLiquidLogo(props: { class?: string }) {
       presenceValue = 0
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
-      setMode("webgl")
+      // Hide the canvas rather than leave it showing the last shader frame: a cleared WebGL buffer is not
+      // guaranteed to repaint, and a stuck frame leaves the home wordmark warped instead of the plain logo.
+      setMode("svg")
       host!.removeAttribute("data-running")
     }
 

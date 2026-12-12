@@ -59,7 +59,7 @@ export function ThoughtRow(props: {
           <div data-component="context-tool-group-trigger">
             {/* While the model is writing this thought it is the live row, so it carries the turn's spinner. */}
             <Show when={props.streaming}>
-              <CodoSpinner class="size-4 shrink-0" />
+              <CodoSpinner class="size-5 shrink-0" />
             </Show>
             <span data-slot="context-tool-group-title" data-activity="">
               <span data-slot="context-tool-group-verb">

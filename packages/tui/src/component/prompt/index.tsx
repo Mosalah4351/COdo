@@ -2009,7 +2009,8 @@ export function Prompt(props: PromptProps) {
                   {neverAskMode() ? "Never-ask: on" : "Never-ask: off"}
                 </text>
                 <text fg={theme.text.base}>
-                  <span style={{ fg: legacy.secondary }}>▸</span> <span style={{ fg: legacy.primary }}>tab</span>{" "}
+                  <span style={{ fg: legacy.secondary }}>▸</span>{" "}
+                  <span style={{ fg: legacy.primary }}>shift+tab</span>{" "}
                   <span style={{ fg: legacy.textMuted }}>agents</span>{" "}
                   <span style={{ fg: legacy.primary }}>ctrl+p</span> <span style={{ fg: legacy.textMuted }}>cmds</span>
                 </text>

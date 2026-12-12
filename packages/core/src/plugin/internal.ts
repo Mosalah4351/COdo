@@ -116,6 +116,7 @@ import { PlanPlugin } from "./plan.js"
 import { GoalPlugin } from "./goal.js"
 import { WorkflowCommand } from "./codo/workflow-command.js"
 import { SmartJudgePlugin } from "./codo/smart-judge.js"
+import { RoleModelPlugin } from "./codo/role-model.js"
 import { ModelsDevPlugin } from "./models-dev.js"
 import { McpCodeModeDefaultsPlugin } from "./mcp-codemode-defaults.js"
 import { ProviderPlugins } from "./provider.js"
@@ -225,6 +226,7 @@ const pre = [
   WorkflowCommand.Plugin,
   WorkflowCommand.SeedPlugin,
   SmartJudgePlugin.Plugin,
+  RoleModelPlugin.Plugin,
   SkillPlugin.Plugin,
   VcsHgPlugin.Plugin,
   ModelsDevPlugin,

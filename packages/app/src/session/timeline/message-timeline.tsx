@@ -555,7 +555,7 @@ function MessageTimelineView(
           <div class={`flex h-9 items-center gap-2 pt-3 text-[13px] font-[530] leading-text-compact ${turnPadding()}`}>
             <Show when={live() && showWorking()}>
               <div data-component="session-working" role="status" class="flex items-center gap-1.5">
-                <CodoSpinner class="size-4 shrink-0" />
+                <CodoSpinner class="size-5 shrink-0" />
                 <TextShimmer text={language.t("session.timeline.working")} active />
               </div>
             </Show>
@@ -570,7 +570,7 @@ function MessageTimelineView(
           spacing={laneSpacing()}
           inRow={inRow}
           label={live() && working() ? language.t(`session.timeline.status.${nextStatus() ?? "working"}`) : undefined}
-          icon={<CodoSpinner class="size-4 shrink-0" />}
+          icon={<CodoSpinner class="size-5 shrink-0" />}
           collapsed={live() && liveThought() && !working() && !backgroundHintPresence.present()}
         >
           {hint(live)}

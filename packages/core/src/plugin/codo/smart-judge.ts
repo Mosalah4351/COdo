@@ -4,6 +4,9 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { SmartJudge } from "@opencode/schema/smart-judge"
 import { Session } from "@opencode/schema/session"
 import { Cause, Clock, Effect, Option, Schema } from "effect"
+import { Model } from "@opencode/schema/model"
+import { Provider } from "@opencode/schema/provider"
+import { configDirectory, configFile, readModel } from "./role-model.js"
 
 export const MAX_ATTEMPTS = 20
 let processBoot: string | undefined
@@ -56,6 +59,23 @@ export const Plugin = define({
       .register(SmartJudge.Definition, { get: (input) => read(input.sessionID).pipe(Effect.map((s) => s ?? null)) })
       .pipe(Effect.orDie)
 
+    // Sessions whose judge call is in flight. /set-judge writes the judge model to config, and the
+    // judge's own generate request is the only one that picks it up.
+    const judging = new Set<string>()
+    yield* ctx.session.hook("experimental.model.resolve", (event) =>
+      Effect.sync(() => {
+        if (event.kind !== "generate" || !judging.has(event.sessionID)) return
+        const configured = readModel(configFile(configDirectory()), "judge")
+        if (configured === undefined) return
+        const slash = configured.lastIndexOf("/")
+        if (slash <= 0) return
+        event.model = Model.Ref.make({
+          providerID: Provider.ID.make(configured.slice(0, slash)),
+          id: Model.ID.make(configured.slice(slash + 1)),
+        })
+      }),
+    )
+
     const write = (sessionID: string, state: SmartJudge.State | undefined) =>
       (state ? ctx.storage.set(PREFIX + sessionID, state) : ctx.storage.remove(PREFIX + sessionID)).pipe(
         Effect.andThen(
@@ -94,8 +114,13 @@ export const Plugin = define({
       if (attempt > state.maxAttempts)
         return yield* settle(sessionID, state, "released", `Reached the limit of ${state.maxAttempts} judge checks`)
 
-      const ask = ctx.session.generate({ sessionID, prompt: JUDGE_PROMPT(state.condition) }).pipe(
-        Effect.map((result) => parse(result.text)),
+      const ask = Effect.acquireUseRelease(
+        Effect.sync(() => judging.add(sessionID)),
+        () =>
+          ctx.session.generate({ sessionID, prompt: JUDGE_PROMPT(state.condition) }).pipe(
+            Effect.map((result) => parse(result.text)),
+          ),
+        () => Effect.sync(() => judging.delete(sessionID)),
       )
       // Judge transport failures fail open: an infra hiccup must not wedge the session. Output-shape problems keep
       // the condition pending (the conservative verdict).

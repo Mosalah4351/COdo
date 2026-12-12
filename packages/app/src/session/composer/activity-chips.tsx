@@ -273,7 +273,7 @@ export function SessionActivityChips(props: {
             classList={{ "animate-in fade-in": view().enter }}
           >
             <span data-composer-pill-icon class="flex size-4 shrink-0 items-center justify-center">
-              <CodoSpinner class="size-4" />
+              <CodoSpinner class="size-5" />
             </span>
             <span data-slot="session-activity-summary" class="flex min-w-0 items-center gap-2 overflow-hidden">
               {language.activitySummaryRich(counts(), (text) => (
@@ -301,7 +301,7 @@ export function SessionActivityChips(props: {
 
                         return (
                           <Menu.Item {...handlers}>
-                            <CodoSpinner class="shrink-0 size-4 text-v2-icon-icon-muted" />
+                            <CodoSpinner class="shrink-0 size-5 text-v2-icon-icon-muted" />
                             <span class="shrink-0 font-[530]">
                               <bdi>
                                 {(() => {

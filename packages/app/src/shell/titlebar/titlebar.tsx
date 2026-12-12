@@ -1022,6 +1022,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                     </>
                                   }
                                 />
+                                {/* Settings entry in the top-right corner of the web shell. */}
                               </>
                             }
                           >
@@ -1149,6 +1150,24 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
           }}
         </Match>
       </Switch>
+      {/* Settings entry pinned to the top-right corner of the web shell. It sits outside the tab row because
+          that row is clipped, which would cut a trailing button off on a wide window. */}
+      <Show when={platform.platform === "web" && !mobile()}>
+        <div class="absolute end-2 top-1/2 z-20 flex -translate-y-1/2 items-center">
+          <Tooltip placement="bottom" value={language.t("sidebar.settings")} class="shrink-0">
+            <IconButton
+              type="button"
+              data-action="titlebar-settings"
+              variant="ghost-muted"
+              size="large"
+              class="!w-9 shrink-0"
+              icon={<Icon name="settings-gear" />}
+              onClick={() => openSettings()}
+              aria-label={language.t("sidebar.settings")}
+            />
+          </Tooltip>
+        </div>
+      </Show>
     </header>
   )
 }

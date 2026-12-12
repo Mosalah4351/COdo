@@ -48,7 +48,7 @@ export function SubagentBar(props: {
         <span class="flex size-4 shrink-0 items-center justify-center text-v2-icon-icon-faint">
           <Switch>
             <Match when={props.status === "running"}>
-              <CodoSpinner class="size-4" />
+              <CodoSpinner class="size-5" />
             </Match>
             <Match when={props.status === "succeeded"}>
               <Icon name="check" />

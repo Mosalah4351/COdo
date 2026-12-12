@@ -538,7 +538,7 @@ export function CurrentContextToolGroup(props: {
             {/* The live thinking group stands in for the status line, so it carries the same spinner the status line
                 shows while the turn works: one spinner per turn, in the user's chosen style, in every phase. */}
             <Show when={thinking()}>
-              <CodoSpinner class="size-4 shrink-0" />
+              <CodoSpinner class="size-5 shrink-0" />
             </Show>
             <span data-slot="context-tool-group-title">
               <Show when={label().before || label().count || label().between}>
