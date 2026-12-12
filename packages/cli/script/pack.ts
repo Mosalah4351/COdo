@@ -63,17 +63,22 @@ async function packDistribution(input: {
   await rm(`${input.root}/${input.name}/bin/${input.command}.exe`, { force: true })
   await rm(`${input.root}/${input.name}/postinstall.mjs`, { force: true })
   await $`cp ./bin/codo.js ${input.root}/${input.name}/bin/codo.js`
+  // npm renders the package page from the README inside the tarball, so the GitHub README ships with absolute asset
+  // URLs for this commit; without it the page is npm's "No README data found" placeholder.
+  await $`bun run script/npm-readme.ts ${path.join(input.root, input.name, "README.md")}`
   await Bun.file(`${input.root}/${input.name}/package.json`).write(
     JSON.stringify(
       {
         name: input.name,
         bin: { [input.command]: "./bin/codo.js" },
         version: pkg.version,
+        description: pkg.description,
+        keywords: pkg.keywords,
         license: pkg.license,
         repository: { type: "git", url: "git+https://github.com/Mosalah4351/COdo.git" },
         os: ["darwin", "linux", "win32"],
         cpu: ["arm64", "x64"],
-        files: ["bin"],
+        files: ["bin", "README.md"],
         optionalDependencies: binaries,
       },
       null,
