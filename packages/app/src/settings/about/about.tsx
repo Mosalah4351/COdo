@@ -8,7 +8,6 @@ import { ExternalLink } from "@/runtime/platform/external-link"
 import { showToast } from "@/shell/notifications/toast"
 import legal from "./legal.svg"
 import anomalyBrush from "./anomaly-brush.svg"
-import { AnimatedWordmark } from "./animated-wordmark"
 import { SettingsAboutUpdate } from "./update"
 import { FALLBACK_OTHER_CONTRIBUTORS, loadOtherContributorCount } from "./contributors"
 import {
@@ -124,6 +123,7 @@ export function SettingsAbout(props: { active: boolean }) {
   return (
     <div class="settings-about-content">
       <div class="settings-about-intro">
+        <p class="settings-about-name">COdo</p>
         <div class="settings-about-version-line">
           <Tooltip
             value={language.t(copy().copied ? "common.copied" : "ui.message.copy")}
@@ -149,8 +149,6 @@ export function SettingsAbout(props: { active: boolean }) {
         <SettingsAboutUpdate active={props.active} />
       </div>
 
-      <AnimatedWordmark active={props.active} />
-
       <div class="settings-about-credits">
         <p>{language.rich("settings.about.writtenByNames", { names: language.list(writerCredits()) })}</p>
         <p>
@@ -160,19 +158,8 @@ export function SettingsAbout(props: { active: boolean }) {
         </p>
       </div>
 
-      <div class="settings-about-publication">
-        <p>{language.t("settings.about.firstPublished")}</p>
-        <p>{language.t("settings.about.firstIllustrated")}</p>
-      </div>
-
-      <p class="settings-about-faint">
-        <ExternalLink href="https://opencode.ai">
-          <bdi dir="ltr">{language.t("settings.about.website")}</bdi>
-        </ExternalLink>
-      </p>
-
       <div class="settings-about-details">
-        <p>{language.t("settings.about.description")}</p>
+        <p>{language.t("settings.about.codo")}</p>
         <p>{language.t("settings.about.trademark")}</p>
         <p>{language.t("settings.about.typeset")}</p>
         <p>
@@ -182,7 +169,6 @@ export function SettingsAbout(props: { active: boolean }) {
         </p>
       </div>
 
-      <p>{language.t("settings.about.tagline")}</p>
       <img class="settings-about-legal" src={legal} alt="" />
       <div class="settings-about-copyright">
         <p>{language.t("settings.about.copyright")}</p>
