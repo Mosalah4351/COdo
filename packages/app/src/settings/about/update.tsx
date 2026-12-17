@@ -1,8 +1,8 @@
-import { createResource, For, Show, createSignal } from "solid-js"
+import { createMemo, createResource, For, Show, createSignal } from "solid-js"
 import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Dialog, DialogBody, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
-import { useServerSDK } from "@/runtime/server/client"
+import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { authTokenFromCredentials } from "@/runtime/server/api"
 import { showToast } from "@/shell/notifications/toast"
 
@@ -109,17 +109,25 @@ export function DialogCodoUpdate(props: {
 
 /** The web's update entry point: what the server offers, and one confirm before anything installs. */
 export function SettingsAboutUpdate(props: { active: boolean }) {
-  const sdk = useServerSDK()
+  // Settings renders outside a session's server context, so the connection comes from the registry rather
+  // than from a provider: the same server the app is talking to, whichever tab opened Settings.
+  const servers = useServers()
   const dialog = useDialog()
   const [nonce, setNonce] = createSignal(0)
+  const http = createMemo(() => {
+    const connection = servers.visible[0] ?? servers.list[0]
+    return connection ? ServerConnection.http(connection) : undefined
+  })
 
   const [state] = createResource(
-    () => (props.active ? nonce() : undefined),
-    () => loadUpdateState(sdk.http),
+    () => (props.active && http() ? { http: http()!, nonce: nonce() } : undefined),
+    (target) => loadUpdateState(target.http),
   )
 
   const install = async (approval: string) => {
-    const result = await installUpdate(sdk.http, approval)
+    const target = http()
+    if (!target) return
+    const result = await installUpdate(target, approval)
     showToast(
       result?.started
         ? { variant: "success", title: result.message }
