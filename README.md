@@ -4,7 +4,7 @@
 
 # COdo
 
-### Give it a spec. Get tested, security-reviewed code.
+**Spec in. Code out. Security built in.**
 
 A terminal AI coding agent that plans from your spec, builds with parallel agents, and security-tests every change before you commit.
 
