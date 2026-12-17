@@ -107,6 +107,7 @@ import { PromptRefProvider, usePromptRef } from "./context/prompt"
 import { Config, ConfigProvider, useConfig } from "./config"
 import { newSessionLocation } from "./config/new-session-location"
 import { UpdateNotificationProvider, type UpdateSource } from "./context/update-notification"
+import { createCodoUpdateSource } from "./update/codo-update"
 import { PluginProvider, usePlugin, type PackageSource } from "./plugin/context"
 import { localPluginDirectories } from "./plugin/discovery"
 import { PluginRoute, Slot } from "./plugin/render"
@@ -227,6 +228,8 @@ export type TuiInput = {
 
 export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
   const log = input.log ?? (() => {})
+  // One update state for every surface: the home line, /update, the palette entry and the dialog.
+  const updater = input.updater ?? createCodoUpdateSource(input.app.version)
   const global = yield* Global.Service
   const config = Config.resolve(yield* Effect.tryPromise(() => input.config.get()), {
     terminalSuspend: process.platform !== "win32",
@@ -442,7 +445,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                                                     <PromptRefProvider>
                                                                       <EditorContextProvider>
                                                                         <AttentionProvider>
-                                                                          <UpdateNotificationProvider updater={undefined}>
+                                                                          <UpdateNotificationProvider updater={updater}>
                                                                             <PanelProvider>
                                                                               <PluginProvider
                                                                                 packages={input.packages}
