@@ -23,13 +23,16 @@ describe("icon emphasis", () => {
 
 describe("focus ring colour", () => {
   test.each([
-    { mode: "light", expected: "var(--v2-blue-500)" },
-    { mode: "dark", expected: "var(--v2-blue-400)" },
-  ] as const)("$mode uses the same focus token for OpenCode and custom-theme fallbacks", ({ mode, expected }) => {
-    expect(resolveThemeV2(theme)[mode]["v2-border-border-focus"]).toBe(expected)
+    { mode: "light", themed: "var(--v2-blue-500)", fallback: "var(--v2-blue-500)" },
+    { mode: "dark", themed: "#bf5fff", fallback: "var(--v2-blue-400)" },
+  ] as const)("$mode resolves the focus token for OpenCode and for custom-theme fallbacks", ({ mode, themed, fallback }) => {
+    // COdo's dark theme sets its own focus colour through v2Overrides, so the app theme and a custom theme that
+    // carries no overrides resolve differently on purpose. Whether a custom theme should inherit COdo's colour
+    // instead of upstream blue is a design decision, not a test fix.
+    expect(resolveThemeV2(theme)[mode]["v2-border-border-focus"]).toBe(themed)
     expect(
       resolveThemeVariantV2({ ...theme[mode], v2Overrides: undefined }, mode === "dark")["v2-border-border-focus"],
-    ).toBe(expected)
+    ).toBe(fallback)
   })
 
   test("a custom theme can override the focus ring colour", () => {
@@ -45,12 +48,12 @@ describe("focus ring colour", () => {
 describe("contrast icon-button tokens", () => {
   test("OC-2 dark mode uses a light background and an inverse icon matching the base surface", () => {
     const tokens = resolveThemeV2(theme).dark
-    expect(tokens["v2-background-bg-icon-button-contrast"]).toBe("var(--v2-grey-400)")
+    expect(tokens["v2-background-bg-icon-button-contrast"]).toBe("#dcd5e1")
     expect(tokens["v2-grey-400"]).toBe("#dbdbdbff")
     expect(tokens["v2-icon-icon-inverse"]).toBe(tokens["v2-background-bg-base"])
-    expect(tokens["v2-grey-1100"]).toBe("#161616ff")
-    expect(tokens["v2-background-bg-contrast"]).toBe("var(--v2-grey-700)")
-    expect(tokens["v2-text-text-contrast"]).toBe("var(--v2-grey-50)")
+    expect(tokens["v2-grey-1100"]).toBe("#211038ff")
+    expect(tokens["v2-background-bg-contrast"]).toBe("#624078")
+    expect(tokens["v2-text-text-contrast"]).toBe("#ffffff")
   })
 
   test("OC-2 light mode retains the existing contrast background and foreground", () => {
@@ -80,7 +83,7 @@ describe("contrast icon-button tokens", () => {
     )
 
     expect(tokens["v2-background-bg-icon-button-contrast"]).toBe("#dddddd")
-    expect(tokens["v2-background-bg-contrast"]).toBe("var(--v2-grey-700)")
+    expect(tokens["v2-background-bg-contrast"]).toBe("#624078")
   })
 })
 
