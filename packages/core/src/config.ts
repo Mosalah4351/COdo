@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from "node:util"
 import { applyEdits, modify, type ParseError, parse } from "jsonc-parser"
 import { Context, Effect, FiberHandle, FiberMap, Layer, Option, PubSub, Ref, Schema, Semaphore, Stream } from "effect"
 import { Directory, Document, Info, type Patch, type Entry, Event } from "@opencode/schema/config"
+import type { ConfigProvider } from "@opencode/schema/config/provider"
 import { App } from "./app.js"
 import { Credential } from "./credential.js"
 import { FlagResolve } from "./flag/resolve.js"
@@ -25,6 +26,15 @@ import { Connection } from "@opencode/schema/connection"
 import { WellKnown } from "./wellknown.js"
 import { AppProcess } from "@opencode/util/process"
 import { ChildProcess } from "effect/process"
+
+// A provider a client adds for the user: an OpenAI-compatible endpoint plus the models it serves. The credential is
+// stored separately by the credential service, so nothing secret is written into the config file.
+const customProvider = (provider: ConfigProvider.Custom) => ({
+  name: provider.name,
+  package: "@opencode/ai/providers/openai-compatible",
+  settings: { baseURL: provider.baseURL },
+  models: Object.fromEntries(provider.models.map((model) => [model, { name: model }])),
+})
 
 const decodeOptions = { errors: "all", onExcessProperty: "ignore" } as const
 const decodeInfo = Schema.decodeUnknownOption(Info, decodeOptions)
@@ -537,14 +547,22 @@ export const layer = (options?: Options) =>
           const filepath =
             (yield* Effect.filter(candidates, fs.isFile)).at(-1) ?? path.join(directory, "opencode.jsonc")
           const text = (yield* fs.readFileStringSafe(filepath)) ?? "{}\n"
+          const formattingOptions = { tabSize: 2, insertSpaces: true } as const
           const updated = yield* Effect.try({
-            try: () =>
-              applyEdits(
-                text,
-                modify(text, ["shell"], patch.shell ?? undefined, {
-                  formattingOptions: { tabSize: 2, insertSpaces: true },
-                }),
-              ),
+            try: () => {
+              let next = text
+              if (patch.shell !== undefined)
+                next = applyEdits(next, modify(next, ["shell"], patch.shell ?? undefined, { formattingOptions }))
+              // A custom provider is written as an OpenAI-compatible endpoint; its key never lands here.
+              for (const [id, provider] of Object.entries(patch.providers ?? {}))
+                next = applyEdits(
+                  next,
+                  modify(next, ["providers", id], provider ? customProvider(provider) : undefined, {
+                    formattingOptions,
+                  }),
+                )
+              return next
+            },
             catch: (cause) => new FSUtil.FileSystemError({ method: "config.update", cause }),
           })
           yield* fs.writeWithDirs(filepath, updated.endsWith("\n") ? updated : `${updated}\n`)

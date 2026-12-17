@@ -121,7 +121,9 @@ export class Info extends Schema.Class<Info>("Config.Info")({
 }) {}
 
 export const Patch = Schema.Struct({
-  shell: Schema.NullOr(Schema.String),
+  shell: Schema.NullOr(Schema.String).pipe(optional),
+  // Custom providers keyed by provider id, each an OpenAI-compatible endpoint; null removes one.
+  providers: Schema.Record(Schema.String, Schema.NullOr(ConfigProvider.Custom)).pipe(optional),
 }).annotate({ identifier: "Config.Patch" })
 export interface Patch extends Schema.Schema.Type<typeof Patch> {}
 

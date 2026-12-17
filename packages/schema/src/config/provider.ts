@@ -120,3 +120,11 @@ export class Info extends Schema.Class<Info>("Config.Provider")({
   ...Overlays,
   models: Schema.Record(Schema.String, ModelConfig).pipe(optional),
 }) {}
+
+// A provider a client adds for the user: an OpenAI-compatible endpoint and the models it serves.
+export const Custom = Schema.Struct({
+  name: Schema.String,
+  baseURL: Schema.String,
+  models: Schema.String.pipe(Schema.Array),
+}).annotate({ identifier: "Config.Provider.Custom" })
+export type Custom = typeof Custom.Type

@@ -20,6 +20,7 @@ import { ProviderModelIcon } from "@/providers/models/provider-group"
 import { SettingsList } from "@/settings/list"
 import { activeProviderAccount, providerAccounts, type ProviderAccount } from "./accounts"
 import { AccountNameInput } from "./account-name"
+import { DialogCustomProvider } from "./custom-provider"
 import { useProviderAccountActions } from "./account-actions"
 import {
   availableProviders,
@@ -476,6 +477,12 @@ export const SettingsProviders: Component<{
     )
   }
 
+  const addCustom = () => {
+    void dialog.show(() => (
+      <DialogCustomProvider directory={props.directory} onAdded={() => void accountActions.refresh()} />
+    ))
+  }
+
   return (
     <>
       <div class="settings-tab-header">
@@ -662,6 +669,29 @@ export const SettingsProviders: Component<{
           <button type="button" class="settings-providers-view-all" onClick={() => connect()}>
             {language.t("dialog.provider.viewAll")}
           </button>
+        </div>
+
+        <div class="settings-section" data-component="custom-provider-section">
+          <h3 class="settings-section-title">{language.t("settings.providers.section.custom")}</h3>
+          <SettingsList variant="catalog">
+            <div class="settings-provider-row">
+              <div class="settings-provider-lead">
+                <Icon name="plus" class="settings-provider-icon shrink-0" />
+
+                <div class="settings-provider-copy">
+                  <div class="settings-provider-main">
+                    <span class="settings-provider-name">{language.t("settings.providers.custom.name")}</span>
+                  </div>
+                  <p class="settings-provider-description">
+                    {language.t("settings.providers.custom.description")}
+                  </p>
+                </div>
+              </div>
+              <Button size="normal" variant="neutral" icon="plus" onClick={addCustom}>
+                {language.t("settings.providers.custom.action")}
+              </Button>
+            </div>
+          </SettingsList>
         </div>
       </div>
     </>
