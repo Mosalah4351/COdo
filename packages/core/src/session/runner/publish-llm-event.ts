@@ -285,6 +285,15 @@ export const createLLMEventPublisher = (bus: Pick<Bus.Interface, "publish">, inp
         text: value,
       })
     }),
+    (id, value) =>
+      Effect.gen(function* () {
+        yield* bus.publish(SessionEvent.Tool.Input.Delta, {
+          sessionID: input.sessionID,
+          assistantMessageID,
+          id,
+          delta: value,
+        })
+      }),
   )
 
   // Deltas are batched, but block starts are not. Publishing held deltas first keeps each

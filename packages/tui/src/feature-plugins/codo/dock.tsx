@@ -70,11 +70,41 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
   })
   const files = createMemo(() => diff() ?? [])
   const [changes, updateChanges] = props.context.storage.store("dock.changes", { initial: { open: true } })
+  // The live write, straight from the tool events: a call's arguments arrive as deltas, so the file is known from
+  // the first moment of the write rather than the millisecond the call finally runs.
+  const [streamed, setStreamed] = createSignal<ReadonlyMap<string, string>>(new Map())
+  const buffers = new Map<string, string>()
+  const trackStream = (id: string, text: string) => {
+    const match = text.match(/"(?:filePath|file_path|path)"\s*:\s*"((?:[^"\\]|\\.)*)"/)
+    if (!match?.[1]) return
+    const path = match[1].replace(/\\"/g, '"')
+    setStreamed((current) => new Map(current).set(id, path))
+  }
+  const forgetStream = (id: string) => {
+    buffers.delete(id)
+    setStreamed((current) => {
+      if (!current.has(id)) return current
+      const next = new Map(current)
+      next.delete(id)
+      return next
+    })
+  }
+  props.context.data.on("session.tool.input.delta", (event) => {
+    const text = (buffers.get(event.data.id) ?? "") + event.data.delta
+    buffers.set(event.data.id, text)
+    trackStream(event.data.id, text)
+  })
+  props.context.data.on("session.tool.input.ended", (event) => trackStream(event.data.id, event.data.text))
+  props.context.data.on("session.tool.called", (event) => forgetStream(event.data.id))
+  props.context.data.on("session.tool.success", (event) => forgetStream(event.data.id))
+  props.context.data.on("session.tool.failed", (event) => forgetStream(event.data.id))
+
   // A file the agent is editing right now: its counts are not final, so the panel says so instead of showing them.
   const working = createMemo(() => {
     const current = messages().findLast((message) => message.type === "assistant" && !message.time.completed)
     const content = current?.type === "assistant" ? current.content : []
     const paths = new Set<string>()
+    for (const path of streamed().values()) paths.add(path)
     for (const part of content) {
       if (part.type !== "tool" || !writingTools.has(part.name.toLowerCase())) continue
       // While the tool call is still streaming its arguments are a partial JSON string, and the path shows up in
