@@ -725,9 +725,9 @@ export const dict = {
   "server.connect.address.invalid": "වලංගු HTTP හෝ HTTPS සේවාදායක ලිපිනයක් ඇතුළත් කරන්න.",
   "server.connect.failed": "සම්බන්ධ වීමට නොහැකි විය. සේවාදායක ලිපිනය සහ මුරපදය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
   "server.connect.scan": "QR කේතය පරිලෝකනය කරන්න",
-  "server.connect.scan.description": "opencode pair මගින් පෙන්වන QR කේතය වෙත ඔබේ කැමරාව යොමු කරන්න.",
+  "server.connect.scan.description": "codo pair මගින් පෙන්වන QR කේතය වෙත ඔබේ කැමරාව යොමු කරන්න.",
   "server.connect.scan.invalid":
-    "මෙය OpenCode යුගල කිරීමේ කේතයක් නොවේ. opencode pair මගින් පෙන්වන කේතය පරිලෝකනය කරන්න.",
+    "මෙය COdo යුගල කිරීමේ කේතයක් නොවේ. codo pair මගින් පෙන්වන කේතය පරිලෝකනය කරන්න.",
   "server.connect.camera": "කැමරාව යුගල කිරීම",
   "server.connect.camera.starting": "කැමරාව විවෘත කරමින්...",
   "server.connect.mixedContent":
@@ -862,7 +862,7 @@ export const dict = {
   "session.location.moving": "සැසිය ගෙන යමින්…",
   "session.location.moveFailed": "සැසිය ගෙන යාමට අසමත් විය",
   "server.thisComputer": "මෙම පරිගණකය",
-  "command.provider.connect.description": "OpenCode Go, OpenCode Console හෝ වෙනත් ආකෘති සපයන්නෙකුට පුරනය වන්න",
+  "command.provider.connect.description": "COdo Go, COdo Console හෝ වෙනත් ආකෘති සපයන්නෙකුට පුරනය වන්න",
   "command.config.reload": "වින්‍යාසය නැවත පූරණය කරන්න",
   "command.config.reload.description":
     "ඔබගේ වින්‍යාසයෙන් නියෝජිතයන්, විධාන, කුසලතා, MCP සේවාදායක සහ ප්ලගීන නැවත පූරණය කරන්න",
@@ -918,8 +918,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "සම්බන්ධ කරන්න",
   "provider.connect.breadcrumb.label": "සම්බන්ධ කිරීමේ පියවර",
   "provider.connect.methods.description": "{{provider}} සම්බන්ධ කරන ආකාරය තෝරන්න.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "නැවත උත්සාහ කරන්න",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console වෙතින් සේවා-ගිණුම් API යතුරක් භාවිතයෙන් සම්බන්ධ වන්න.",
@@ -957,7 +957,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "වසන්න",
   "provider.connect.console.refreshFailed":
     "ඔබගේ ගිණුම සම්බන්ධයි, නමුත් ඔබගේ ආකෘති පූරණය කළ නොහැකි විය. ඒවා නැවුම් කිරීමට නැවත උත්සාහ කරන්න.",
-  "provider.connect.console.connected": "OpenCode සම්බන්ධයි",
+  "provider.connect.console.connected": "COdo සම්බන්ධයි",
   "provider.connect.console.noModels":
     "ඔබගේ ගිණුම සම්බන්ධයි, නමුත් මෙම Console වැඩබිමේ ලබා ගත හැකි ආකෘති නොමැත. Console හි එහි සැකසුම පරීක්ෂා කර, පසුව නැවුම් කරන්න.",
   "provider.connect.console.modelsLoading": "ඔබගේ ආකෘති තවමත් පූරණය වෙමින් පවතී. නැවත පරීක්ෂා කිරීමට නැවුම් කරන්න.",
@@ -1064,21 +1064,21 @@ export const dict = {
   "server.connect.link": "යුගල කිරීමේ සබැඳිය",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair වෙතින් හෝ සේවාදායකයේ පරිගණකයේ සැකසීම් → යුගල කිරීම වෙතින් සම්පූර්ණ යුගල කිරීමේ සබැඳිය අලවන්න.",
+    "codo pair වෙතින් හෝ සේවාදායකයේ පරිගණකයේ සැකසීම් → යුගල කිරීම වෙතින් සම්පූර්ණ යුගල කිරීමේ සබැඳිය අලවන්න.",
   "server.connect.password.prompt": "යුගල කිරීමේ සබැඳියක් නැද්ද?",
   "server.connect.password.use": "මුරපදය භාවිතා කරන්න",
-  "server.connect.password.hint": "එය බැලීමට, සේවාදායකයේ පරිගණකයේ opencode service get password ධාවනය කරන්න.",
+  "server.connect.password.hint": "එය බැලීමට, සේවාදායකයේ පරිගණකයේ codo service get password ධාවනය කරන්න.",
   "server.connect.link.prompt": "යුගල කිරීමේ සබැඳියක් තිබේද?",
   "server.connect.link.use": "යුගල කිරීමේ සබැඳිය භාවිතා කරන්න",
   "server.connect.pair.link":
     "යුගල කිරීමේ සබැඳියක් සහ QR කේතයක් ලබා ගැනීමට සේවාදායකයේ පරිගණකයේ මෙම විධානය ධාවනය කරන්න.",
   "server.connect.scan.failed": "මෙම බ්‍රවුසරයට QR කේතය කියවිය නොහැකි විය. ඔබගේ සම්බන්ධතා විස්තර අතින් ඇතුළත් කරන්න.",
   "server.connect.link.expired":
-    "මෙම යුගල කිරීමේ සබැඳිය කල් ඉකුත් වී හෝ දැනටමත් භාවිතා කර ඇත. නව එකක් ලබා ගැනීමට opencode pair ධාවනය කරන්න.",
+    "මෙම යුගල කිරීමේ සබැඳිය කල් ඉකුත් වී හෝ දැනටමත් භාවිතා කර ඇත. නව එකක් ලබා ගැනීමට codo pair ධාවනය කරන්න.",
   "server.connect.link.unreachable":
     "{{url}} වෙත ළඟා විය නොහැකි විය. මෙම උපාංගයට සේවාදායකය වෙත ළඟා විය හැකි බව පරීක්ෂා කර, නැවත උත්සාහ කරන්න.",
   "server.connect.link.legacy":
-    "මෙම යුගල කිරීමේ කේතය OpenCode හි පැරණි අනුවාදයකින්. සේවාදායකයේ OpenCode යාවත්කාලීන කර, opencode pair නැවත ධාවනය කරන්න.",
+    "මෙම යුගල කිරීමේ කේතය COdo හි පැරණි අනුවාදයකින්. සේවාදායකයේ COdo යාවත්කාලීන කර, codo pair නැවත ධාවනය කරන්න.",
   "server.connect.camera.native": "මෙම පිටුවට HTTP හරහා කැමරාව භාවිතා කළ නොහැක. ඉහත යුගල කිරීමේ සබැඳිය අලවන්න.",
   "dialog.server.signedOut":
     "මෙම සේවාදායකය සඳහා ඔබගේ පිවිසුම තවදුරටත් වලංගු නොවේ. නව යුගල කිරීමේ සබැඳියක් අලවන්න, නැතහොත් සේවාදායක මුරපදය ඇතුළත් කරන්න.",

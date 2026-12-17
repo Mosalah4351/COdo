@@ -730,8 +730,8 @@ export const dict = {
   "server.connect.address.invalid": "Въведете валиден HTTP или HTTPS адрес на сървър.",
   "server.connect.failed": "Свързването е неуспешно. Проверете адреса и паролата на сървъра и опитайте отново.",
   "server.connect.scan": "Сканиране на QR код",
-  "server.connect.scan.description": "Насочете камерата към QR кода, показан от opencode pair.",
-  "server.connect.scan.invalid": "Това не е код за сдвояване с OpenCode. Сканирайте кода, показан от opencode pair.",
+  "server.connect.scan.description": "Насочете камерата към QR кода, показан от codo pair.",
+  "server.connect.scan.invalid": "Това не е код за сдвояване с COdo. Сканирайте кода, показан от codo pair.",
   "server.connect.camera": "Камера за сдвояване",
   "server.connect.camera.starting": "Отваряне на камерата…",
   "server.connect.mixedContent":
@@ -868,7 +868,7 @@ export const dict = {
   "session.location.moving": "Преместване на сесията…",
   "session.location.moveFailed": "Сесията не можа да бъде преместена",
   "server.thisComputer": "Този компютър",
-  "command.provider.connect.description": "Влезте в OpenCode Go, OpenCode Console или друг доставчик на модели",
+  "command.provider.connect.description": "Влезте в COdo Go, COdo Console или друг доставчик на модели",
   "command.config.reload": "Презареждане на конфигурацията",
   "command.config.reload.description":
     "Презареждане на агенти, команди, умения, MCP сървъри и плъгини от конфигурацията",
@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Свързване",
   "provider.connect.breadcrumb.label": "Стъпки за свързване",
   "provider.connect.methods.description": "Изберете как да свържете {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Опитайте отново",
-  "provider.connect.console.serviceKeyDescription": "Свързване с API ключ на служебен акаунт от OpenCode Console.",
+  "provider.connect.console.serviceKeyDescription": "Свързване с API ключ на служебен акаунт от COdo Console.",
   "provider.connect.console.instructions":
     "Продължете в браузъра. Уверете се, че показаният там код съвпада с този по-долу.",
   "provider.connect.console.deviceCode": "Код на устройството",
@@ -964,7 +964,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Затваряне",
   "provider.connect.console.refreshFailed":
     "Акаунтът ви е свързан, но моделите не можаха да бъдат заредени. Опитайте отново, за да ги обновите.",
-  "provider.connect.console.connected": "OpenCode е свързан",
+  "provider.connect.console.connected": "COdo е свързан",
   "provider.connect.console.noModels":
     "Акаунтът ви е свързан, но това работно пространство в Console няма налични модели. Проверете настройките му в Console и обновете.",
   "provider.connect.console.modelsLoading": "Моделите ви все още се зареждат. Обновете, за да проверите отново.",
@@ -1071,21 +1071,21 @@ export const dict = {
   "server.connect.link": "Връзка за сдвояване",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Поставете пълната връзка за сдвояване от opencode pair или от Настройки → Сдвояване на компютъра със сървъра.",
+    "Поставете пълната връзка за сдвояване от codo pair или от Настройки → Сдвояване на компютъра със сървъра.",
   "server.connect.password.prompt": "Нямате връзка за сдвояване?",
   "server.connect.password.use": "Използване на парола",
-  "server.connect.password.hint": "За да я видите, изпълнете opencode service get password на компютъра със сървъра.",
+  "server.connect.password.hint": "За да я видите, изпълнете codo service get password на компютъра със сървъра.",
   "server.connect.link.prompt": "Имате връзка за сдвояване?",
   "server.connect.link.use": "Използване на връзка за сдвояване",
   "server.connect.pair.link":
     "Изпълнете тази команда на компютъра със сървъра, за да получите връзка за сдвояване и QR код.",
   "server.connect.scan.failed": "Този браузър не можа да прочете QR кода. Въведете ръчно данните за връзка.",
   "server.connect.link.expired":
-    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете opencode pair, за да получите нова.",
+    "Тази връзка за сдвояване е изтекла или вече е използвана. Изпълнете codo pair, за да получите нова.",
   "server.connect.link.unreachable":
     "Няма връзка с {{url}}. Проверете дали това устройство има достъп до сървъра и опитайте отново.",
   "server.connect.link.legacy":
-    "Този код за сдвояване е от по-стара версия на OpenCode. Актуализирайте OpenCode на сървъра и изпълнете opencode pair отново.",
+    "Този код за сдвояване е от по-стара версия на COdo. Актуализирайте COdo на сървъра и изпълнете codo pair отново.",
   "server.connect.camera.native":
     "Тази страница не може да използва камерата през HTTP. Поставете връзката за сдвояване по-горе.",
   "dialog.server.signedOut":

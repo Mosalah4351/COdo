@@ -877,7 +877,7 @@ export const dict = {
   "session.location.moving": "سیشن منتقل ہو رہیا اے…",
   "session.location.moveFailed": "سیشن منتقل نئیں ہو سکیا",
   "server.thisComputer": "ایہہ کمپیوٹر",
-  "command.provider.connect.description": "OpenCode Go، OpenCode Console یا کسے ہور ماڈل پرووائیڈر وچ سائن ان کرو",
+  "command.provider.connect.description": "COdo Go، COdo Console یا کسے ہور ماڈل پرووائیڈر وچ سائن ان کرو",
   "command.config.reload": "کنفگریشن دوبارہ لوڈ کرو",
   "command.config.reload.description": "اپنی کنفگ توں ایجنٹ، کمانڈاں، مہارتاں، MCP سرور تے پلگ ان دوبارہ لوڈ کرو",
   "command.config.reload.pending": "کنفگریشن دوبارہ لوڈ ہو رہی اے…",
@@ -932,10 +932,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "جوڑو",
   "provider.connect.breadcrumb.label": "جوڑن دے قدم",
   "provider.connect.methods.description": "چنو کہ ⁨{{provider}}⁩ کیویں جوڑنا اے۔",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "فیر کوشش کرو",
-  "provider.connect.console.serviceKeyDescription": "OpenCode Console دی سروس اکاؤنٹ API کلید نال جوڑو۔",
+  "provider.connect.console.serviceKeyDescription": "COdo Console دی سروس اکاؤنٹ API کلید نال جوڑو۔",
   "provider.connect.console.instructions":
     "اپنے براؤزر وچ جاری رکھو۔ پکا کرو کہ اوتھے وکھایا کوڈ تھلے آلے کوڈ نال میل کھاندا اے۔",
   "provider.connect.console.deviceCode": "ڈیوائس کوڈ",
@@ -955,7 +955,7 @@ export const dict = {
   "provider.connect.models.description": "شروع کرن لئی اک ماڈل چنو۔ تسیں کدے وی ماڈل بدل سکدے او۔",
   "provider.connect.models.available": "دستیاب ماڈل",
   "provider.connect.chatgptWelcome.title": "ChatGPT جڑ گیا",
-  "provider.connect.chatgptWelcome.description": "OpenCode وچ اہل درخواستاں تہاڈا ChatGPT پلان ورت سکدیاں نیں۔",
+  "provider.connect.chatgptWelcome.description": "COdo وچ اہل درخواستاں تہاڈا ChatGPT پلان ورت سکدیاں نیں۔",
   "provider.connect.chatgptWelcome.usage": "ChatGPT دیاں ترتیبات وچ ورتوں سنبھالو",
   "provider.connect.chatgptWelcome.confirm": "سمجھ آ گئی",
   "provider.connect.models.list": "⁨{{provider}}⁩ توں دستیاب ماڈل",
@@ -965,7 +965,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "بند کرو",
   "provider.connect.console.refreshFailed":
     "تہاڈا اکاؤنٹ جڑ گیا اے، پر اسیں تہاڈے ماڈل لوڈ نئیں کر سکے۔ ریفریش کرن لئی فیر کوشش کرو۔",
-  "provider.connect.console.connected": "OpenCode جڑ گیا",
+  "provider.connect.console.connected": "COdo جڑ گیا",
   "provider.connect.console.noModels":
     "تہاڈا اکاؤنٹ جڑ گیا اے، پر ایس Console ورک سپیس وچ کوئی ماڈل دستیاب نئیں۔ Console وچ ایہدا سیٹ اپ چیک کرو، فیر ریفریش کرو۔",
   "provider.connect.console.modelsLoading": "تہاڈے ماڈل ہلے لوڈ ہو رہے نیں۔ فیر چیک کرن لئی ریفریش کرو۔",
@@ -1070,20 +1070,20 @@ export const dict = {
   "server.connect.link": "پیئرنگ لنک",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair توں، یا سرور آلے کمپیوٹر تے ترتیبات ← Pairing توں پورا پیئرنگ لنک چپکاؤ۔",
+    "codo pair توں، یا سرور آلے کمپیوٹر تے ترتیبات ← Pairing توں پورا پیئرنگ لنک چپکاؤ۔",
   "server.connect.password.prompt": "پیئرنگ لنک نئیں؟",
   "server.connect.password.use": "پاس ورڈ ورتو",
-  "server.connect.password.hint": "ایہنوں ویکھن لئی سرور آلے کمپیوٹر تے opencode service get password چلاؤ۔",
+  "server.connect.password.hint": "ایہنوں ویکھن لئی سرور آلے کمپیوٹر تے codo service get password چلاؤ۔",
   "server.connect.link.prompt": "پیئرنگ لنک اے؟",
   "server.connect.link.use": "پیئرنگ لنک ورتو",
   "server.connect.pair.link": "پیئرنگ لنک تے QR کوڈ لین لئی سرور آلے کمپیوٹر تے ایہہ کمانڈ چلاؤ۔",
   "server.connect.scan.failed": "ایہہ براؤزر QR کوڈ نئیں پڑھ سکیا۔ اپنے کنکشن دیاں تفصیلاں ہتھ نال درج کرو۔",
   "server.connect.link.expired":
-    "ایس پیئرنگ لنک دی میعاد مُک گئی اے یا ایہہ پہلاں ای ورتیا جا چکیا اے۔ نواں لین لئی opencode pair چلاؤ۔",
+    "ایس پیئرنگ لنک دی میعاد مُک گئی اے یا ایہہ پہلاں ای ورتیا جا چکیا اے۔ نواں لین لئی codo pair چلاؤ۔",
   "server.connect.link.unreachable":
     "⁨{{url}}⁩ تک نئیں اپڑ سکے۔ چیک کرو کہ ایہہ ڈیوائس سرور تک اپڑ سکدی اے، فیر کوشش کرو۔",
   "server.connect.link.legacy":
-    "ایہہ پیئرنگ کوڈ OpenCode دے پرانے ورژن دا اے۔ سرور تے OpenCode اپ ڈیٹ کرو، فیر opencode pair دوبارہ چلاؤ۔",
+    "ایہہ پیئرنگ کوڈ COdo دے پرانے ورژن دا اے۔ سرور تے COdo اپ ڈیٹ کرو، فیر codo pair دوبارہ چلاؤ۔",
   "server.connect.camera.native": "ایہہ صفحہ HTTP تے کیمرہ نئیں ورت سکدا۔ اُتے پیئرنگ لنک چپکاؤ۔",
   "dialog.server.signedOut":
     "ایس سرور لئی تہاڈا سائن ان ہن درست نئیں۔ نواں پیئرنگ لنک چپکاؤ، یا سرور دا پاس ورڈ درج کرو۔",

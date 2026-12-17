@@ -716,8 +716,8 @@ export const dict = {
   "server.connect.failed":
     "Nuk mund të lidhej. Kontrolloni adresën dhe fjalëkalimin e serverit, më pas provoni përsëri.",
   "server.connect.scan": "Skanoni kodin QR",
-  "server.connect.scan.description": "Drejtoje kamerën drejt kodit QR të treguar nga opencode pair.",
-  "server.connect.scan.invalid": "Ky nuk është një kod çiftimi OpenCode. Skanoni kodin e treguar nga opencode pair.",
+  "server.connect.scan.description": "Drejtoje kamerën drejt kodit QR të treguar nga codo pair.",
+  "server.connect.scan.invalid": "Ky nuk është një kod çiftimi COdo. Skanoni kodin e treguar nga codo pair.",
   "server.connect.camera": "Çiftimi i kamerës",
   "server.connect.camera.starting": "Hapja e kamerës…",
   "server.connect.mixedContent":
@@ -864,7 +864,7 @@ export const dict = {
   "session.location.moving": "Po zhvendoset sesioni…",
   "session.location.moveFailed": "Zhvendosja e sesionit dështoi",
   "server.thisComputer": "Ky kompjuter",
-  "command.provider.connect.description": "Hyni në OpenCode Go, OpenCode Console ose një ofrues tjetër modelesh",
+  "command.provider.connect.description": "Hyni në COdo Go, COdo Console ose një ofrues tjetër modelesh",
   "command.config.reload": "Ringarko konfigurimin",
   "command.config.reload.description":
     "Ringarko agjentët, komandat, aftësitë, serverët MCP dhe shtojcat nga konfigurimi juaj",
@@ -920,8 +920,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Lidhu",
   "provider.connect.breadcrumb.label": "Hapat e lidhjes",
   "provider.connect.methods.description": "Zgjidhni si të lidhni {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Provo sërish",
   "provider.connect.console.serviceKeyDescription":
     "Lidhuni me një çelës API të llogarisë së shërbimit nga OpenCode Console.",
@@ -958,7 +958,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Mbylle",
   "provider.connect.console.refreshFailed":
     "Llogaria juaj është e lidhur, por nuk mundëm të ngarkonim modelet. Provoni sërish për t'i rifreskuar.",
-  "provider.connect.console.connected": "OpenCode u lidh",
+  "provider.connect.console.connected": "COdo u lidh",
   "provider.connect.console.noModels":
     "Llogaria juaj është e lidhur, por kjo hapësirë pune e Console nuk ka modele të disponueshme. Kontrolloni konfigurimin në Console, pastaj rifreskoni.",
   "provider.connect.console.modelsLoading": "Modelet tuaja po ngarkohen ende. Rifreskoni për të kontrolluar sërish.",
@@ -1065,21 +1065,21 @@ export const dict = {
   "server.connect.link": "Lidhja e çiftimit",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Ngjitni lidhjen e plotë të çiftimit nga opencode pair, ose nga Cilësimet → Çiftimi në kompjuterin e serverit.",
+    "Ngjitni lidhjen e plotë të çiftimit nga codo pair, ose nga Cilësimet → Çiftimi në kompjuterin e serverit.",
   "server.connect.password.prompt": "Nuk keni lidhje çiftimi?",
   "server.connect.password.use": "Përdor fjalëkalimin",
-  "server.connect.password.hint": "Për ta parë, ekzekutoni opencode service get password në kompjuterin e serverit.",
+  "server.connect.password.hint": "Për ta parë, ekzekutoni codo service get password në kompjuterin e serverit.",
   "server.connect.link.prompt": "Keni një lidhje çiftimi?",
   "server.connect.link.use": "Përdor lidhjen e çiftimit",
   "server.connect.pair.link":
     "Ekzekutoni këtë komandë në kompjuterin e serverit për të marrë një lidhje çiftimi dhe kod QR.",
   "server.connect.scan.failed": "Ky shfletues nuk mundi ta lexonte kodin QR. Futni manualisht detajet e lidhjes.",
   "server.connect.link.expired":
-    "Kjo lidhje çiftimi ka skaduar ose është përdorur tashmë. Ekzekutoni opencode pair për të marrë një të re.",
+    "Kjo lidhje çiftimi ka skaduar ose është përdorur tashmë. Ekzekutoni codo pair për të marrë një të re.",
   "server.connect.link.unreachable":
     "{{url}} nuk u arrit. Kontrolloni që kjo pajisje mund të arrijë serverin, pastaj provoni sërish.",
   "server.connect.link.legacy":
-    "Ky kod çiftimi është nga një version më i vjetër i OpenCode. Përditësoni OpenCode në server, pastaj ekzekutoni sërish opencode pair.",
+    "Ky kod çiftimi është nga një version më i vjetër i COdo. Përditësoni COdo në server, pastaj ekzekutoni sërish codo pair.",
   "server.connect.camera.native":
     "Kjo faqe nuk mund të përdorë kamerën përmes HTTP. Ngjitni lidhjen e çiftimit më lart.",
   "dialog.server.signedOut":

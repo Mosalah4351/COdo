@@ -716,8 +716,8 @@ export const dict = {
   "server.connect.address.invalid": "Adjon meg egy érvényes HTTP vagy HTTPS szervercímet.",
   "server.connect.failed": "Nem sikerült csatlakozni. Ellenőrizze a szerver címét és jelszavát, majd próbálja újra.",
   "server.connect.scan": "QR-kód beolvasása",
-  "server.connect.scan.description": "Irányítsa kameráját a opencode pair által mutatott QR kódra.",
-  "server.connect.scan.invalid": "Ez nem egy OpenCode párosítási kód. Olvassa be a opencode pair által mutatott kódot.",
+  "server.connect.scan.description": "Irányítsa kameráját a codo pair által mutatott QR kódra.",
+  "server.connect.scan.invalid": "Ez nem egy COdo párosítási kód. Olvassa be a codo pair által mutatott kódot.",
   "server.connect.camera": "Kamera párosítása",
   "server.connect.camera.starting": "Kamera nyitása…",
   "server.connect.mixedContent":
@@ -915,8 +915,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Csatlakozás",
   "provider.connect.breadcrumb.label": "Csatlakozás lépései",
   "provider.connect.methods.description": "Válassza ki a(z) {{provider}} csatlakoztatásának módját.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Próbálja újra",
   "provider.connect.console.serviceKeyDescription":
     "Csatlakozás az OpenCode Console-ból származó szolgáltatásfiók API-kulccsal.",
@@ -955,7 +955,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Bezárás",
   "provider.connect.console.refreshFailed":
     "A fiókja csatlakoztatva van, de nem sikerült betölteni a modelleket. Próbálja újra a frissítéshez.",
-  "provider.connect.console.connected": "OpenCode csatlakoztatva",
+  "provider.connect.console.connected": "COdo csatlakoztatva",
   "provider.connect.console.noModels":
     "A fiókja csatlakoztatva van, de ebben a Console-munkaterületben nincs elérhető modell. Ellenőrizze a beállítását a Console-ban, majd frissítsen.",
   "provider.connect.console.modelsLoading": "A modellek még töltődnek. Frissítsen az újbóli ellenőrzéshez.",
@@ -1062,21 +1062,21 @@ export const dict = {
   "server.connect.link": "Párosítási link",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Illessze be a teljes párosítási linket az opencode pair parancsból, vagy a szerver gépén a Beállítások → Párosítás menüből.",
+    "Illessze be a teljes párosítási linket az codo pair parancsból, vagy a szerver gépén a Beállítások → Párosítás menüből.",
   "server.connect.password.prompt": "Nincs párosítási linkje?",
   "server.connect.password.use": "Jelszó használata",
   "server.connect.password.hint":
-    "A megtekintéséhez futtassa az opencode service get password parancsot a szerver gépén.",
+    "A megtekintéséhez futtassa az codo service get password parancsot a szerver gépén.",
   "server.connect.link.prompt": "Van párosítási linkje?",
   "server.connect.link.use": "Párosítási link használata",
   "server.connect.pair.link": "Futtassa ezt a parancsot a szerver gépén a párosítási link és QR-kód lekéréséhez.",
   "server.connect.scan.failed": "Ez a böngésző nem tudta beolvasni a QR-kódot. Adja meg kézzel a kapcsolat adatait.",
   "server.connect.link.expired":
-    "Ez a párosítási link lejárt vagy már felhasználták. Új link kéréséhez futtassa az opencode pair parancsot.",
+    "Ez a párosítási link lejárt vagy már felhasználták. Új link kéréséhez futtassa az codo pair parancsot.",
   "server.connect.link.unreachable":
     "Nem érhető el: {{url}}. Ellenőrizze, hogy ez az eszköz eléri-e a szervert, majd próbálja újra.",
   "server.connect.link.legacy":
-    "Ez a párosítási kód az OpenCode egy régebbi verziójából származik. Frissítse az OpenCode-ot a szerveren, majd futtassa újra az opencode pair parancsot.",
+    "Ez a párosítási kód az COdo egy régebbi verziójából származik. Frissítse az COdo-ot a szerveren, majd futtassa újra az codo pair parancsot.",
   "server.connect.camera.native":
     "Ez az oldal HTTP-n keresztül nem használhatja a kamerát. Illessze be a párosítási linket fent.",
   "dialog.server.signedOut":

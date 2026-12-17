@@ -736,7 +736,7 @@ export const dict = {
   "server.connect.address.invalid": "유효한 HTTP 또는 HTTPS 서버 주소를 입력하세요.",
   "server.connect.failed": "연결할 수 없습니다. 서버 주소와 비밀번호를 확인한 후 다시 시도하세요.",
   "server.connect.scan": "QR 코드 스캔",
-  "server.connect.scan.description": "opencode pair에서 표시된 QR 코드를 카메라로 가리키세요.",
+  "server.connect.scan.description": "codo pair에서 표시된 QR 코드를 카메라로 가리키세요.",
   "server.connect.scan.invalid":
     "이것은 OpenCode 페어링 코드가 아닙니다. opencode 페어링에서 표시된 코드를 스캔하세요.",
   "server.connect.camera": "카메라 페어링",
@@ -869,7 +869,7 @@ export const dict = {
   "session.location.moving": "세션 이동 중…",
   "session.location.moveFailed": "세션을 이동하지 못했습니다",
   "server.thisComputer": "이 컴퓨터",
-  "command.provider.connect.description": "OpenCode Go, OpenCode Console 또는 다른 모델 공급자에 로그인",
+  "command.provider.connect.description": "COdo Go, COdo Console 또는 다른 모델 공급자에 로그인",
   "command.config.reload": "구성 다시 불러오기",
   "command.config.reload.description": "구성에서 에이전트, 명령, 스킬, MCP 서버 및 플러그인을 다시 불러오기",
   "command.config.reload.pending": "구성 다시 불러오는 중…",
@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "연결",
   "provider.connect.breadcrumb.label": "연결 단계",
   "provider.connect.methods.description": "{{provider}} 연결 방법을 선택하세요.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "다시 시도",
-  "provider.connect.console.serviceKeyDescription": "OpenCode Console의 서비스 계정 API 키로 연결합니다.",
+  "provider.connect.console.serviceKeyDescription": "COdo Console의 서비스 계정 API 키로 연결합니다.",
   "provider.connect.console.instructions":
     "브라우저에서 계속하세요. 브라우저에 표시된 코드가 아래 코드와 일치하는지 확인하세요.",
   "provider.connect.console.deviceCode": "기기 코드",
@@ -947,7 +947,7 @@ export const dict = {
   "provider.connect.models.description": "시작할 모델을 선택하세요. 모델은 언제든지 바꿀 수 있습니다.",
   "provider.connect.models.available": "사용 가능한 모델",
   "provider.connect.chatgptWelcome.title": "ChatGPT 연결됨",
-  "provider.connect.chatgptWelcome.description": "OpenCode의 해당 요청에 ChatGPT 플랜을 사용할 수 있습니다.",
+  "provider.connect.chatgptWelcome.description": "COdo의 해당 요청에 ChatGPT 플랜을 사용할 수 있습니다.",
   "provider.connect.chatgptWelcome.usage": "ChatGPT 설정에서 사용량 관리",
   "provider.connect.chatgptWelcome.confirm": "확인",
   "provider.connect.models.list": "{{provider}}에서 사용 가능한 모델",
@@ -957,7 +957,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "닫기",
   "provider.connect.console.refreshFailed":
     "계정은 연결되었지만 모델을 불러올 수 없습니다. 다시 시도하여 새로 고치세요.",
-  "provider.connect.console.connected": "OpenCode 연결됨",
+  "provider.connect.console.connected": "COdo 연결됨",
   "provider.connect.console.noModels":
     "계정은 연결되었지만 이 Console 작업 공간에 사용 가능한 모델이 없습니다. Console에서 설정을 확인한 후 새로 고치세요.",
   "provider.connect.console.modelsLoading": "모델을 아직 불러오는 중입니다. 새로 고쳐서 다시 확인하세요.",
@@ -1061,20 +1061,20 @@ export const dict = {
   "server.connect.link": "페어링 링크",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair 또는 서버 컴퓨터의 설정 → 페어링에서 받은 전체 페어링 링크를 붙여넣으세요.",
+    "codo pair 또는 서버 컴퓨터의 설정 → 페어링에서 받은 전체 페어링 링크를 붙여넣으세요.",
   "server.connect.password.prompt": "페어링 링크가 없나요?",
   "server.connect.password.use": "비밀번호 사용",
-  "server.connect.password.hint": "비밀번호를 확인하려면 서버 컴퓨터에서 opencode service get password를 실행하세요.",
+  "server.connect.password.hint": "비밀번호를 확인하려면 서버 컴퓨터에서 codo service get password를 실행하세요.",
   "server.connect.link.prompt": "페어링 링크가 있나요?",
   "server.connect.link.use": "페어링 링크 사용",
   "server.connect.pair.link": "서버 컴퓨터에서 이 명령을 실행하여 페어링 링크와 QR 코드를 받으세요.",
   "server.connect.scan.failed": "이 브라우저에서 QR 코드를 읽을 수 없습니다. 연결 세부 정보를 수동으로 입력하세요.",
   "server.connect.link.expired":
-    "이 페어링 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 받으려면 opencode pair를 실행하세요.",
+    "이 페어링 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 받으려면 codo pair를 실행하세요.",
   "server.connect.link.unreachable":
     "{{url}}에 연결할 수 없습니다. 이 기기에서 서버에 접근할 수 있는지 확인한 후 다시 시도하세요.",
   "server.connect.link.legacy":
-    "이 페어링 코드는 이전 버전의 OpenCode에서 생성되었습니다. 서버의 OpenCode를 업데이트한 후 opencode pair를 다시 실행하세요.",
+    "이 페어링 코드는 이전 버전의 COdo에서 생성되었습니다. 서버의 COdo를 업데이트한 후 codo pair를 다시 실행하세요.",
   "server.connect.camera.native": "이 페이지는 HTTP에서 카메라를 사용할 수 없습니다. 위에 페어링 링크를 붙여넣으세요.",
   "dialog.server.signedOut":
     "이 서버의 로그인이 더 이상 유효하지 않습니다. 새 페어링 링크를 붙여넣거나 서버 비밀번호를 입력하세요.",

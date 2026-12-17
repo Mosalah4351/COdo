@@ -806,8 +806,8 @@ export const dict = {
   "server.connect.address.invalid": "Введіть дійсну адресу сервера HTTP або HTTPS.",
   "server.connect.failed": "Не вдалося підключитися. Перевірте адресу сервера та пароль, потім повторіть спробу.",
   "server.connect.scan": "Сканувати QR-код",
-  "server.connect.scan.description": "Наведіть камеру на QR-код, показаний opencode pair.",
-  "server.connect.scan.invalid": "Це не код підключення OpenCode. Відскануйте код, показаний opencode pair.",
+  "server.connect.scan.description": "Наведіть камеру на QR-код, показаний codo pair.",
+  "server.connect.scan.invalid": "Це не код підключення COdo. Відскануйте код, показаний codo pair.",
   "server.connect.camera": "Камера для сполучення",
   "server.connect.camera.starting": "Відкриваємо камеру…",
   "server.connect.mixedContent":
@@ -942,7 +942,7 @@ export const dict = {
   "session.location.moving": "Переміщення сесії…",
   "session.location.moveFailed": "Не вдалося перемістити сесію",
   "server.thisComputer": "Цей комп’ютер",
-  "command.provider.connect.description": "Увійдіть в OpenCode Go, OpenCode Console або до іншого провайдера моделей",
+  "command.provider.connect.description": "Увійдіть в COdo Go, COdo Console або до іншого провайдера моделей",
   "command.config.reload": "Перезавантажити конфігурацію",
   "command.config.reload.description":
     "Перезавантажити агентів, команди, навички, сервери MCP і плагіни з вашої конфігурації",
@@ -1000,8 +1000,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Підключення",
   "provider.connect.breadcrumb.label": "Кроки підключення",
   "provider.connect.methods.description": "Виберіть спосіб підключення {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Спробувати ще раз",
   "provider.connect.console.serviceKeyDescription":
     "Підключіться за допомогою ключа API сервісного облікового запису з OpenCode Console.",
@@ -1039,7 +1039,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Закрити",
   "provider.connect.console.refreshFailed":
     "Обліковий запис підключено, але не вдалося завантажити ваші моделі. Спробуйте оновити їх ще раз.",
-  "provider.connect.console.connected": "OpenCode підключено",
+  "provider.connect.console.connected": "COdo підключено",
   "provider.connect.console.noModels":
     "Обліковий запис підключено, але в цьому робочому просторі Console немає доступних моделей. Перевірте його налаштування в Console, потім оновіть.",
   "provider.connect.console.modelsLoading": "Ваші моделі ще завантажуються. Оновіть, щоб перевірити знову.",
@@ -1146,21 +1146,21 @@ export const dict = {
   "server.connect.link": "Посилання для сполучення",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Вставте повне посилання для сполучення з opencode pair або з «Налаштування → Сполучення» на комп’ютері сервера.",
+    "Вставте повне посилання для сполучення з codo pair або з «Налаштування → Сполучення» на комп’ютері сервера.",
   "server.connect.password.prompt": "Немає посилання для сполучення?",
   "server.connect.password.use": "Використати пароль",
-  "server.connect.password.hint": "Щоб побачити його, виконайте opencode service get password на комп’ютері сервера.",
+  "server.connect.password.hint": "Щоб побачити його, виконайте codo service get password на комп’ютері сервера.",
   "server.connect.link.prompt": "Маєте посилання для сполучення?",
   "server.connect.link.use": "Використати посилання для сполучення",
   "server.connect.pair.link":
     "Виконайте цю команду на комп’ютері сервера, щоб отримати посилання для сполучення та QR-код.",
   "server.connect.scan.failed": "Цей браузер не зміг прочитати QR-код. Введіть дані підключення вручну.",
   "server.connect.link.expired":
-    "Термін дії цього посилання для сполучення минув або його вже використано. Виконайте opencode pair, щоб отримати нове.",
+    "Термін дії цього посилання для сполучення минув або його вже використано. Виконайте codo pair, щоб отримати нове.",
   "server.connect.link.unreachable":
     "Не вдалося зв’язатися з {{url}}. Переконайтеся, що цей пристрій має доступ до сервера, і спробуйте ще раз.",
   "server.connect.link.legacy":
-    "Цей код сполучення зі старішої версії OpenCode. Оновіть OpenCode на сервері, потім знову виконайте opencode pair.",
+    "Цей код сполучення зі старішої версії COdo. Оновіть COdo на сервері, потім знову виконайте codo pair.",
   "server.connect.camera.native":
     "Ця сторінка не може використовувати камеру через HTTP. Вставте посилання для сполучення вище.",
   "dialog.server.signedOut":

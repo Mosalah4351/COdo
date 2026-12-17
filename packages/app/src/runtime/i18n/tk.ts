@@ -723,8 +723,8 @@ export const dict = {
   "server.connect.address.invalid": "Dogry HTTP ýa-da HTTPS serwer salgysyny giriziň.",
   "server.connect.failed": "Birikip bilmedim Serweriň salgysyny we parolyny barlaň, soňra gaýtadan synanyşyň.",
   "server.connect.scan": "QR koduny skanirläň",
-  "server.connect.scan.description": "Kamerany opencode pair görkezýän QR koda gönükdiriň.",
-  "server.connect.scan.invalid": "Bu OpenCode jübütleme kody däl. opencode pair görkezýän kody skanirläň.",
+  "server.connect.scan.description": "Kamerany codo pair görkezýän QR koda gönükdiriň.",
+  "server.connect.scan.invalid": "Bu COdo jübütleme kody däl. codo pair görkezýän kody skanirläň.",
   "server.connect.camera": "Jübüt kamera",
   "server.connect.camera.starting": "Kamerany açmak…",
   "server.connect.mixedContent":
@@ -857,7 +857,7 @@ export const dict = {
   "session.location.moving": "Sessiýa göçürilýär…",
   "session.location.moveFailed": "Sessiýany göçürip bolmady",
   "server.thisComputer": "Bu kompýuter",
-  "command.provider.connect.description": "OpenCode Go, OpenCode Console ýa-da başga model üpjün edijisine giriň",
+  "command.provider.connect.description": "COdo Go, COdo Console ýa-da başga model üpjün edijisine giriň",
   "command.config.reload": "Konfigurasiýany täzeden ýükläň",
   "command.config.reload.description":
     "Agentleri, buýruklary, başarnyklary, MCP serwerlerini we pluginleri konfigurasiýaňyzdan täzeden ýükläň",
@@ -913,10 +913,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Birikdir",
   "provider.connect.breadcrumb.label": "Birikdirme ädimleri",
   "provider.connect.methods.description": "{{provider}} üpjün edijisini nähili birikdirmelidigini saýlaň.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Täzeden synanyşyň",
-  "provider.connect.console.serviceKeyDescription": "OpenCode Console-dan hyzmat hasabynyň API açary bilen birikdiriň.",
+  "provider.connect.console.serviceKeyDescription": "COdo Console-dan hyzmat hasabynyň API açary bilen birikdiriň.",
   "provider.connect.console.instructions":
     "Brauzeriňizde dowam ediň. Şol ýerde görkezilen kodyň aşakdaky bilen gabat gelýändigini tassyklaň.",
   "provider.connect.console.deviceCode": "Enjam kody",
@@ -938,7 +938,7 @@ export const dict = {
   "provider.connect.models.description": "Başlamak üçin model saýlaň. Modeli islän wagtyňyz çalşyp bilersiňiz.",
   "provider.connect.models.available": "Elýeterli modeller",
   "provider.connect.chatgptWelcome.title": "ChatGPT birikdirildi",
-  "provider.connect.chatgptWelcome.description": "OpenCode-daky laýyk haýyşlar ChatGPT meýilnamaňyzy ulanyp biler.",
+  "provider.connect.chatgptWelcome.description": "COdo-daky laýyk haýyşlar ChatGPT meýilnamaňyzy ulanyp biler.",
   "provider.connect.chatgptWelcome.usage": "Ulanylyşy ChatGPT sazlamalarynda dolandyryň",
   "provider.connect.chatgptWelcome.confirm": "Düşnükli",
   "provider.connect.models.list": "{{provider}} üpjün edijisinden elýeterli modeller",
@@ -948,7 +948,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Ýap",
   "provider.connect.console.refreshFailed":
     "Hasabyňyz birikdirildi, emma modelleriňizi ýükläp bolmady. Olary täzelemek üçin täzeden synanyşyň.",
-  "provider.connect.console.connected": "OpenCode birikdirildi",
+  "provider.connect.console.connected": "COdo birikdirildi",
   "provider.connect.console.noModels":
     "Hasabyňyz birikdirildi, emma bu Console workspace-inde elýeterli model ýok. Onuň sazlamalaryny Console-da barlaň, soňra täzeläň.",
   "provider.connect.console.modelsLoading": "Modelleriňiz entek ýüklenýär. Gaýtadan barlamak üçin täzeläň.",
@@ -1054,21 +1054,21 @@ export const dict = {
   "server.connect.link": "Jübütleme baglanyşygy",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair-dan ýa-da serwer kompýuterindäki Sazlamalar → Jübütleme bölüminden doly jübütleme baglanyşygyny ýelmäň.",
+    "codo pair-dan ýa-da serwer kompýuterindäki Sazlamalar → Jübütleme bölüminden doly jübütleme baglanyşygyny ýelmäň.",
   "server.connect.password.prompt": "Jübütleme baglanyşygy ýokmy?",
   "server.connect.password.use": "Paroly ulanyň",
-  "server.connect.password.hint": "Ony görmek üçin serwer kompýuterinde opencode service get password işlediň.",
+  "server.connect.password.hint": "Ony görmek üçin serwer kompýuterinde codo service get password işlediň.",
   "server.connect.link.prompt": "Jübütleme baglanyşygyňyz barmy?",
   "server.connect.link.use": "Jübütleme baglanyşygyny ulanyň",
   "server.connect.pair.link":
     "Jübütleme baglanyşygyny we QR koduny almak üçin bu buýrugy serwer kompýuterinde işlediň.",
   "server.connect.scan.failed": "Bu brauzer QR koduny okap bilmedi. Birikme maglumatlaryňyzy el bilen giriziň.",
   "server.connect.link.expired":
-    "Bu jübütleme baglanyşygynyň möhleti geçdi ýa-da eýýäm ulanyldy. Täzesini almak üçin opencode pair işlediň.",
+    "Bu jübütleme baglanyşygynyň möhleti geçdi ýa-da eýýäm ulanyldy. Täzesini almak üçin codo pair işlediň.",
   "server.connect.link.unreachable":
     "{{url}} salgysyna ýetip bolmady. Bu enjamyň serwere ýetip bilýändigini barlaň, soňra täzeden synanyşyň.",
   "server.connect.link.legacy":
-    "Bu jübütleme kody OpenCode-yň köne wersiýasyndan. Serwerde OpenCode-y täzeläň, soňra opencode pair-y gaýtadan işlediň.",
+    "Bu jübütleme kody COdo-yň köne wersiýasyndan. Serwerde COdo-y täzeläň, soňra codo pair-y gaýtadan işlediň.",
   "server.connect.camera.native":
     "Bu sahypa HTTP arkaly kamerany ulanyp bilmeýär. Jübütleme baglanyşygyny ýokarda ýelmäň.",
   "dialog.server.signedOut":

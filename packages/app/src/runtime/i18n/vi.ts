@@ -739,9 +739,9 @@ export const dict = {
   "server.connect.address.invalid": "Nhập địa chỉ máy chủ HTTP hoặc HTTPS hợp lệ.",
   "server.connect.failed": "Không thể kết nối. Kiểm tra địa chỉ máy chủ và mật khẩu, sau đó thử lại.",
   "server.connect.scan": "Quét mã QR",
-  "server.connect.scan.description": "Hướng camera của bạn vào mã QR được hiển thị bởi lệnh opencode pair.",
+  "server.connect.scan.description": "Hướng camera của bạn vào mã QR được hiển thị bởi lệnh codo pair.",
   "server.connect.scan.invalid":
-    "Đây không phải mã ghép cặp của OpenCode. Hãy quét mã được hiển thị bởi lệnh opencode pair.",
+    "Đây không phải mã ghép cặp của COdo. Hãy quét mã được hiển thị bởi lệnh codo pair.",
   "server.connect.camera": "Ghép cặp camera",
   "server.connect.camera.starting": "Đang mở camera…",
   "server.connect.mixedContent":
@@ -871,7 +871,7 @@ export const dict = {
   "session.location.moving": "Đang di chuyển phiên…",
   "session.location.moveFailed": "Không di chuyển được phiên",
   "server.thisComputer": "Máy tính này",
-  "command.provider.connect.description": "Đăng nhập vào OpenCode Go, OpenCode Console hoặc nhà cung cấp mô hình khác",
+  "command.provider.connect.description": "Đăng nhập vào COdo Go, COdo Console hoặc nhà cung cấp mô hình khác",
   "command.config.reload": "Tải lại cấu hình",
   "command.config.reload.description": "Tải lại tác nhân, lệnh, kỹ năng, máy chủ MCP và plugin từ cấu hình của bạn",
   "command.config.reload.pending": "Đang tải lại cấu hình…",
@@ -926,10 +926,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Kết nối",
   "provider.connect.breadcrumb.label": "Các bước kết nối",
   "provider.connect.methods.description": "Chọn cách kết nối {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Thử lại",
-  "provider.connect.console.serviceKeyDescription": "Kết nối bằng khóa API của tài khoản dịch vụ từ OpenCode Console.",
+  "provider.connect.console.serviceKeyDescription": "Kết nối bằng khóa API của tài khoản dịch vụ từ COdo Console.",
   "provider.connect.console.instructions":
     "Tiếp tục trong trình duyệt. Xác nhận mã hiển thị ở đó khớp với mã bên dưới.",
   "provider.connect.console.deviceCode": "Mã thiết bị",
@@ -961,7 +961,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Đóng",
   "provider.connect.console.refreshFailed":
     "Tài khoản của bạn đã kết nối, nhưng không thể tải mô hình. Hãy thử lại để làm mới.",
-  "provider.connect.console.connected": "Đã kết nối OpenCode",
+  "provider.connect.console.connected": "Đã kết nối COdo",
   "provider.connect.console.noModels":
     "Tài khoản của bạn đã kết nối, nhưng không gian làm việc Console này không có mô hình khả dụng. Kiểm tra thiết lập trong Console rồi làm mới.",
   "provider.connect.console.modelsLoading": "Mô hình của bạn vẫn đang tải. Làm mới để kiểm tra lại.",
@@ -1067,20 +1067,20 @@ export const dict = {
   "server.connect.link": "Liên kết ghép cặp",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Dán toàn bộ liên kết ghép cặp từ opencode pair, hoặc từ Cài đặt → Ghép cặp trên máy tính chạy máy chủ.",
+    "Dán toàn bộ liên kết ghép cặp từ codo pair, hoặc từ Cài đặt → Ghép cặp trên máy tính chạy máy chủ.",
   "server.connect.password.prompt": "Không có liên kết ghép cặp?",
   "server.connect.password.use": "Dùng mật khẩu",
-  "server.connect.password.hint": "Để xem mật khẩu, hãy chạy opencode service get password trên máy tính chạy máy chủ.",
+  "server.connect.password.hint": "Để xem mật khẩu, hãy chạy codo service get password trên máy tính chạy máy chủ.",
   "server.connect.link.prompt": "Có liên kết ghép cặp?",
   "server.connect.link.use": "Dùng liên kết ghép cặp",
   "server.connect.pair.link": "Chạy lệnh này trên máy tính chạy máy chủ để nhận liên kết ghép cặp và mã QR.",
   "server.connect.scan.failed": "Trình duyệt này không thể đọc mã QR. Nhập chi tiết kết nối của bạn thủ công.",
   "server.connect.link.expired":
-    "Liên kết ghép cặp này đã hết hạn hoặc đã được sử dụng. Chạy opencode pair để nhận liên kết mới.",
+    "Liên kết ghép cặp này đã hết hạn hoặc đã được sử dụng. Chạy codo pair để nhận liên kết mới.",
   "server.connect.link.unreachable":
     "Không thể kết nối tới {{url}}. Kiểm tra xem thiết bị này có kết nối được tới máy chủ không, sau đó thử lại.",
   "server.connect.link.legacy":
-    "Mã ghép cặp này từ phiên bản OpenCode cũ hơn. Cập nhật OpenCode trên máy chủ, sau đó chạy lại opencode pair.",
+    "Mã ghép cặp này từ phiên bản COdo cũ hơn. Cập nhật COdo trên máy chủ, sau đó chạy lại codo pair.",
   "server.connect.camera.native": "Trang này không thể dùng camera qua HTTP. Hãy dán liên kết ghép cặp ở trên.",
   "dialog.server.signedOut":
     "Thông tin đăng nhập của bạn cho máy chủ này không còn hợp lệ. Dán liên kết ghép cặp mới hoặc nhập mật khẩu máy chủ.",

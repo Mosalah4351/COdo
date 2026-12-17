@@ -789,9 +789,9 @@ export const dict = {
   "server.connect.address.invalid": "Geçerli bir HTTP veya HTTPS sunucu adresi girin.",
   "server.connect.failed": "Bağlantı kurulamadı. Sunucu adresini ve şifreyi kontrol edip tekrar deneyin.",
   "server.connect.scan": "QR kodunu tarayın",
-  "server.connect.scan.description": "Kameranızı opencode pair tarafından gösterilen QR koduna doğrultun.",
+  "server.connect.scan.description": "Kameranızı codo pair tarafından gösterilen QR koduna doğrultun.",
   "server.connect.scan.invalid":
-    "Bu bir OpenCode eşleştirme kodu değildir. opencode pair tarafından gösterilen kodu tarayın.",
+    "Bu bir COdo eşleştirme kodu değildir. codo pair tarafından gösterilen kodu tarayın.",
   "server.connect.camera": "Kamera eşleniyor",
   "server.connect.camera.starting": "Kamera açılıyor…",
   "server.connect.mixedContent":
@@ -992,8 +992,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Bağlan",
   "provider.connect.breadcrumb.label": "Bağlantı adımları",
   "provider.connect.methods.description": "{{provider}} için bağlantı yöntemini seçin.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Tekrar dene",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console'dan alınan bir hizmet hesabı API anahtarıyla bağlanın.",
@@ -1019,7 +1019,7 @@ export const dict = {
   "provider.connect.models.description": "Başlamak için bir model seçin. Modeli istediğiniz zaman değiştirebilirsiniz.",
   "provider.connect.models.available": "Kullanılabilir modeller",
   "provider.connect.chatgptWelcome.title": "ChatGPT bağlandı",
-  "provider.connect.chatgptWelcome.description": "OpenCode'daki uygun istekler ChatGPT planınızı kullanabilir.",
+  "provider.connect.chatgptWelcome.description": "COdo'daki uygun istekler ChatGPT planınızı kullanabilir.",
   "provider.connect.chatgptWelcome.usage": "Kullanımı ChatGPT ayarlarından yönetin",
   "provider.connect.chatgptWelcome.confirm": "Anladım",
   "provider.connect.models.list": "{{provider}} üzerinden kullanılabilir modeller",
@@ -1029,7 +1029,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Kapat",
   "provider.connect.console.refreshFailed":
     "Hesabınız bağlandı ancak modelleriniz yüklenemedi. Yenilemek için tekrar deneyin.",
-  "provider.connect.console.connected": "OpenCode bağlandı",
+  "provider.connect.console.connected": "COdo bağlandı",
   "provider.connect.console.noModels":
     "Hesabınız bağlandı ancak bu Console çalışma alanında kullanılabilir model yok. Kurulumunu Console'da kontrol edip yenileyin.",
   "provider.connect.console.modelsLoading": "Modelleriniz hâlâ yükleniyor. Tekrar kontrol etmek için yenileyin.",
@@ -1134,22 +1134,22 @@ export const dict = {
   "server.connect.link": "Eşleştirme bağlantısı",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair komutundan veya sunucunun bilgisayarındaki Ayarlar → Eşleştirme bölümünden alınan eşleştirme bağlantısının tamamını yapıştırın.",
+    "codo pair komutundan veya sunucunun bilgisayarındaki Ayarlar → Eşleştirme bölümünden alınan eşleştirme bağlantısının tamamını yapıştırın.",
   "server.connect.password.prompt": "Eşleştirme bağlantınız yok mu?",
   "server.connect.password.use": "Parola kullan",
   "server.connect.password.hint":
-    "Görmek için sunucunun bilgisayarında opencode service get password komutunu çalıştırın.",
+    "Görmek için sunucunun bilgisayarında codo service get password komutunu çalıştırın.",
   "server.connect.link.prompt": "Eşleştirme bağlantınız var mı?",
   "server.connect.link.use": "Eşleştirme bağlantısı kullan",
   "server.connect.pair.link":
     "Eşleştirme bağlantısı ve QR kodu almak için bu komutu sunucunun bilgisayarında çalıştırın.",
   "server.connect.scan.failed": "Bu tarayıcı QR kodunu okuyamadı. Bağlantı ayrıntılarınızı elle girin.",
   "server.connect.link.expired":
-    "Bu eşleştirme bağlantısının süresi doldu veya zaten kullanıldı. Yenisini almak için opencode pair komutunu çalıştırın.",
+    "Bu eşleştirme bağlantısının süresi doldu veya zaten kullanıldı. Yenisini almak için codo pair komutunu çalıştırın.",
   "server.connect.link.unreachable":
     "{{url}} adresine ulaşılamadı. Bu cihazın sunucuya erişebildiğini kontrol edip tekrar deneyin.",
   "server.connect.link.legacy":
-    "Bu eşleştirme kodu OpenCode'un eski bir sürümüne ait. Sunucudaki OpenCode'u güncelleyip opencode pair komutunu yeniden çalıştırın.",
+    "Bu eşleştirme kodu COdo'un eski bir sürümüne ait. Sunucudaki COdo'u güncelleyip codo pair komutunu yeniden çalıştırın.",
   "server.connect.camera.native":
     "Bu sayfa HTTP üzerinden kamerayı kullanamaz. Eşleştirme bağlantısını yukarıya yapıştırın.",
   "dialog.server.signedOut":

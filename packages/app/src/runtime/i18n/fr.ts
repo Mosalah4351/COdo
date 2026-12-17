@@ -24,9 +24,9 @@ export const dict = {
   "server.connect.failed":
     "Impossible de se connecter. Vérifiez l'adresse et le mot de passe du serveur, puis réessayez.",
   "server.connect.scan": "Scanner le code QR",
-  "server.connect.scan.description": "Pointez votre appareil photo vers le code QR affiché par opencode pair.",
+  "server.connect.scan.description": "Pointez votre appareil photo vers le code QR affiché par codo pair.",
   "server.connect.scan.invalid":
-    "Il ne s'agit pas d'un code d'appairage OpenCode. Scannez le code affiché par opencode pair.",
+    "Il ne s'agit pas d'un code d'appairage COdo. Scannez le code affiché par codo pair.",
   "server.connect.camera": "Caméra de couplage",
   "server.connect.camera.starting": "Ouverture de la caméra…",
   "server.connect.mixedContent":
@@ -374,7 +374,7 @@ export const dict = {
   "provider.connect.status.waiting": "En attente d'autorisation",
   "provider.connect.status.failed": "Échec de l'autorisation : {{error}}",
   "provider.connect.apiKey.description":
-    "Entrez votre clé API {{provider}} pour connecter votre compte et utiliser les modèles {{provider}} dans OpenCode.",
+    "Entrez votre clé API {{provider}} pour connecter votre compte et utiliser les modèles {{provider}} dans COdo.",
   "provider.connect.apiKey.label": "Clé API {{provider}}",
   "provider.connect.apiKey.placeholder": "Clé API",
   "provider.connect.apiKey.required": "La clé API est requise",
@@ -902,7 +902,7 @@ export const dict = {
   "session.location.moveFailed": "Échec du déplacement de la session",
   "server.thisComputer": "Cet ordinateur",
   "command.provider.connect.description":
-    "Connectez-vous à OpenCode Go, OpenCode Console ou à un autre fournisseur de modèles",
+    "Connectez-vous à COdo Go, COdo Console ou à un autre fournisseur de modèles",
   "command.config.reload": "Recharger la configuration",
   "command.config.reload.description":
     "Recharger les agents, commandes, compétences, serveurs MCP et plugins depuis votre configuration",
@@ -931,7 +931,7 @@ export const dict = {
   "palette.group.settings": "Paramètres",
   "palette.session.location": "{{project}} · {{server}}",
   "dialog.provider.title": "Intégrations",
-  "dialog.provider.description": "Connectez des services pour qu’OpenCode puisse les utiliser.",
+  "dialog.provider.description": "Connectez des services pour qu’COdo puisse les utiliser.",
   "dialog.provider.group.services": "Services",
   "dialog.provider.environmentOnly": "Environnement uniquement",
   "dialog.provider.signInRequired": "Connexion requise →",
@@ -959,11 +959,11 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Connexion",
   "provider.connect.breadcrumb.label": "Étapes de connexion",
   "provider.connect.methods.description": "Choisissez comment connecter {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Réessayer",
   "provider.connect.console.serviceKeyDescription":
-    "Connectez-vous avec une clé API de compte de service d’OpenCode Console.",
+    "Connectez-vous avec une clé API de compte de service d’COdo Console.",
   "provider.connect.console.instructions":
     "Continuez dans votre navigateur. Vérifiez que le code affiché correspond à celui ci-dessous.",
   "provider.connect.console.deviceCode": "Code de l’appareil",
@@ -999,7 +999,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Fermer",
   "provider.connect.console.refreshFailed":
     "Votre compte est connecté, mais impossible de charger vos modèles. Réessayez pour les actualiser.",
-  "provider.connect.console.connected": "OpenCode connecté",
+  "provider.connect.console.connected": "COdo connecté",
   "provider.connect.console.noModels":
     "Votre compte est connecté, mais cet espace de travail Console n’a aucun modèle disponible. Vérifiez sa configuration dans Console, puis actualisez.",
   "provider.connect.console.modelsLoading":
@@ -1079,7 +1079,7 @@ export const dict = {
   "dialog.mcp.signIn": "Se connecter",
   "dialog.mcp.signIn.open": "Se connecter à {{name}}",
   "dialog.mcp.signIn.description":
-    "Votre navigateur s’ouvre pour que vous puissiez vous connecter à {{name}}. S’il ne peut pas joindre la machine qui exécute OpenCode, collez ci-dessous l’URL vers laquelle il a été redirigé.",
+    "Votre navigateur s’ouvre pour que vous puissiez vous connecter à {{name}}. S’il ne peut pas joindre la machine qui exécute COdo, collez ci-dessous l’URL vers laquelle il a été redirigé.",
   "dialog.mcp.signIn.syncFailed": "Connecté, mais impossible d’actualiser {{name}} : {{error}}",
   "dialog.mcp.error.details":
     "Serveur MCP : {{name}}\nStatut : échec\nConfiguration : mcp.servers.{{name}}\nErreur : {{error}}",
@@ -1107,11 +1107,11 @@ export const dict = {
   "server.connect.link": "Lien d’appairage",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Collez le lien d’appairage complet fourni par opencode pair, ou depuis Paramètres → Appairage sur l’ordinateur du serveur.",
+    "Collez le lien d’appairage complet fourni par codo pair, ou depuis Paramètres → Appairage sur l’ordinateur du serveur.",
   "server.connect.password.prompt": "Pas de lien d’appairage ?",
   "server.connect.password.use": "Utiliser un mot de passe",
   "server.connect.password.hint":
-    "Pour l’afficher, exécutez opencode service get password sur l’ordinateur du serveur.",
+    "Pour l’afficher, exécutez codo service get password sur l’ordinateur du serveur.",
   "server.connect.link.prompt": "Vous avez un lien d’appairage ?",
   "server.connect.link.use": "Utiliser un lien d’appairage",
   "server.connect.pair.link":
@@ -1119,11 +1119,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Ce navigateur n’a pas pu lire le code QR. Saisissez manuellement vos informations de connexion.",
   "server.connect.link.expired":
-    "Ce lien d’appairage a expiré ou a déjà été utilisé. Exécutez opencode pair pour en obtenir un nouveau.",
+    "Ce lien d’appairage a expiré ou a déjà été utilisé. Exécutez codo pair pour en obtenir un nouveau.",
   "server.connect.link.unreachable":
     "Impossible de joindre {{url}}. Vérifiez que cet appareil peut accéder au serveur, puis réessayez.",
   "server.connect.link.legacy":
-    "Ce code d’appairage provient d’une ancienne version d’OpenCode. Mettez à jour OpenCode sur le serveur, puis exécutez à nouveau opencode pair.",
+    "Ce code d’appairage provient d’une ancienne version d’COdo. Mettez à jour COdo sur le serveur, puis exécutez à nouveau codo pair.",
   "server.connect.camera.native":
     "Cette page ne peut pas utiliser la caméra via HTTP. Collez le lien d’appairage ci-dessus.",
   "dialog.server.signedOut":
@@ -1535,9 +1535,9 @@ export const dict = {
   "usage.footer.budgetsReset": "Réinitialisation des budgets le {{time}}",
   "usage.footer.creditsOnly": "Les dépenses ne sont limitées que par les crédits de {{workspace}}",
   "usage.footer.details": "Voir les détails",
-  "usage.signedOut.title": "Non connecté à OpenCode Console",
+  "usage.signedOut.title": "Non connecté à COdo Console",
   "usage.signedOut.body":
-    "Connectez OpenCode Console pour voir les budgets de votre espace de travail et votre utilisation de Go.",
+    "Connectez COdo Console pour voir les budgets de votre espace de travail et votre utilisation de Go.",
   "usage.error": "Impossible de charger les limites d’utilisation.",
   "usage.retry": "Réessayer",
 }

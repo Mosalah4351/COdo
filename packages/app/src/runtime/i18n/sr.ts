@@ -737,8 +737,8 @@ export const dict = {
   "server.connect.address.invalid": "Унесите важећу HTTP или HTTPS адресу сервера.",
   "server.connect.failed": "Није могуће повезати се. Проверите адресу сервера и лозинку, па покушајте поново.",
   "server.connect.scan": "Скенирај QR код",
-  "server.connect.scan.description": "Усмерите камеру на QR код који приказује opencode pair.",
-  "server.connect.scan.invalid": "Ово није OpenCode код за повезивање. Скенирајте код који приказује opencode pair.",
+  "server.connect.scan.description": "Усмерите камеру на QR код који приказује codo pair.",
+  "server.connect.scan.invalid": "Ово није COdo код за повезивање. Скенирајте код који приказује codo pair.",
   "server.connect.camera": "Камера за упаривање",
   "server.connect.camera.starting": "Отварање камере…",
   "server.connect.mixedContent":
@@ -873,7 +873,7 @@ export const dict = {
   "session.location.moving": "Премештање сесије…",
   "session.location.moveFailed": "Премештање сесије није успело",
   "server.thisComputer": "Овај рачунар",
-  "command.provider.connect.description": "Пријавите се на OpenCode Go, OpenCode Console или другог добављача модела",
+  "command.provider.connect.description": "Пријавите се на COdo Go, COdo Console или другог добављача модела",
   "command.config.reload": "Поново учитај конфигурацију",
   "command.config.reload.description":
     "Поново учитајте агенте, команде, вештине, MCP сервере и додатке из конфигурације",
@@ -930,8 +930,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Повезивање",
   "provider.connect.breadcrumb.label": "Кораци повезивања",
   "provider.connect.methods.description": "Изаберите начин повезивања за {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Покушај поново",
   "provider.connect.console.serviceKeyDescription":
     "Повежите се помоћу API кључа сервисног налога из OpenCode Console.",
@@ -959,7 +959,7 @@ export const dict = {
   "provider.connect.models.description": "Изаберите модел за почетак. Модел можете променити у било ком тренутку.",
   "provider.connect.models.available": "Доступни модели",
   "provider.connect.chatgptWelcome.title": "ChatGPT је повезан",
-  "provider.connect.chatgptWelcome.description": "Одговарајући захтеви у OpenCode могу користити ваш ChatGPT план.",
+  "provider.connect.chatgptWelcome.description": "Одговарајући захтеви у COdo могу користити ваш ChatGPT план.",
   "provider.connect.chatgptWelcome.usage": "Управљајте потрошњом у ChatGPT подешавањима",
   "provider.connect.chatgptWelcome.confirm": "Разумем",
   "provider.connect.models.list": "Модели које нуди {{provider}}",
@@ -969,7 +969,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Затвори",
   "provider.connect.console.refreshFailed":
     "Ваш налог је повезан, али учитавање модела није успело. Покушајте поново да бисте их освежили.",
-  "provider.connect.console.connected": "OpenCode је повезан",
+  "provider.connect.console.connected": "COdo је повезан",
   "provider.connect.console.noModels":
     "Ваш налог је повезан, али овај Console радни простор нема доступних модела. Проверите његово подешавање у Console, па освежите.",
   "provider.connect.console.modelsLoading": "Модели се још учитавају. Освежите да бисте поново проверили.",
@@ -1076,20 +1076,20 @@ export const dict = {
   "server.connect.link": "Веза за упаривање",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Налепите целу везу за упаривање из opencode pair или из Подешавања → Упаривање на рачунару сервера.",
+    "Налепите целу везу за упаривање из codo pair или из Подешавања → Упаривање на рачунару сервера.",
   "server.connect.password.prompt": "Немате везу за упаривање?",
   "server.connect.password.use": "Користи лозинку",
-  "server.connect.password.hint": "Да бисте је видели, покрените opencode service get password на рачунару сервера.",
+  "server.connect.password.hint": "Да бисте је видели, покрените codo service get password на рачунару сервера.",
   "server.connect.link.prompt": "Имате везу за упаривање?",
   "server.connect.link.use": "Користи везу за упаривање",
   "server.connect.pair.link": "Покрените ову команду на рачунару сервера да бисте добили везу за упаривање и QR код.",
   "server.connect.scan.failed": "Овај прегледач није могао да прочита QR код. Ручно унесите податке за повезивање.",
   "server.connect.link.expired":
-    "Ова веза за упаривање је истекла или је већ искоришћена. Покрените opencode pair да бисте добили нову.",
+    "Ова веза за упаривање је истекла или је већ искоришћена. Покрените codo pair да бисте добили нову.",
   "server.connect.link.unreachable":
     "Није могуће приступити {{url}}. Проверите да ли овај уређај може да приступи серверу, па покушајте поново.",
   "server.connect.link.legacy":
-    "Овај код за упаривање је из старије верзије OpenCode. Ажурирајте OpenCode на серверу, па поново покрените opencode pair.",
+    "Овај код за упаривање је из старије верзије COdo. Ажурирајте COdo на серверу, па поново покрените codo pair.",
   "server.connect.camera.native":
     "Ова страница не може да користи камеру преко HTTP. Налепите везу за упаривање изнад.",
   "dialog.server.signedOut":

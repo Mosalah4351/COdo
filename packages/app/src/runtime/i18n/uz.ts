@@ -728,8 +728,8 @@ export const dict = {
   "server.connect.address.invalid": "Yaroqli HTTP yoki HTTPS server manzilini kiriting.",
   "server.connect.failed": "Ulanib bo‘lmadi. Server manzili va parolni tekshiring, keyin qayta urinib ko'ring.",
   "server.connect.scan": "QR kodini skanerlang",
-  "server.connect.scan.description": "Kamerani opencode pair koʻrsatgan QR kodga qarating.",
-  "server.connect.scan.invalid": "Bu OpenCode ulash kodi emas. opencode pair koʻrsatgan kodni skanerlang.",
+  "server.connect.scan.description": "Kamerani codo pair koʻrsatgan QR kodga qarating.",
+  "server.connect.scan.invalid": "Bu COdo ulash kodi emas. codo pair koʻrsatgan kodni skanerlang.",
   "server.connect.camera": "Kamerani ulash",
   "server.connect.camera.starting": "Kamera ochilmoqda…",
   "server.connect.mixedContent":
@@ -868,7 +868,7 @@ export const dict = {
   "session.location.moving": "Sessiya ko‘chirilmoqda…",
   "session.location.moveFailed": "Sessiyani ko‘chirib bo‘lmadi",
   "server.thisComputer": "Ushbu kompyuter",
-  "command.provider.connect.description": "OpenCode Go, OpenCode Console yoki boshqa model provayderiga kiring",
+  "command.provider.connect.description": "COdo Go, COdo Console yoki boshqa model provayderiga kiring",
   "command.config.reload": "Konfiguratsiyani qayta yuklash",
   "command.config.reload.description":
     "Agentlar, buyruqlar, ko‘nikmalar, MCP serverlari va plaginlarni konfiguratsiyadan qayta yuklash",
@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Ulanish",
   "provider.connect.breadcrumb.label": "Ulanish bosqichlari",
   "provider.connect.methods.description": "{{provider}} qanday ulanishini tanlang.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Qayta urinish",
-  "provider.connect.console.serviceKeyDescription": "OpenCode Console’dagi xizmat hisobi API kaliti orqali ulaning.",
+  "provider.connect.console.serviceKeyDescription": "COdo Console’dagi xizmat hisobi API kaliti orqali ulaning.",
   "provider.connect.console.instructions":
     "Brauzerda davom eting. U yerda ko‘rsatilgan kod quyidagisiga mos kelishini tasdiqlang.",
   "provider.connect.console.deviceCode": "Qurilma kodi",
@@ -964,7 +964,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Yopish",
   "provider.connect.console.refreshFailed":
     "Hisobingiz ulandi, lekin modellaringizni yuklab bo‘lmadi. Ularni yangilash uchun qayta urinib ko‘ring.",
-  "provider.connect.console.connected": "OpenCode ulandi",
+  "provider.connect.console.connected": "COdo ulandi",
   "provider.connect.console.noModels":
     "Hisobingiz ulandi, lekin bu Console ish maydonida mavjud modellar yo‘q. Uning sozlamalarini Console’da tekshiring, so‘ng yangilang.",
   "provider.connect.console.modelsLoading": "Modellaringiz hali yuklanmoqda. Qayta tekshirish uchun yangilang.",
@@ -1071,22 +1071,22 @@ export const dict = {
   "server.connect.link": "Ulash havolasi",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair yoki server kompyuteridagi Sozlamalar → Ulash bo‘limidan to‘liq ulash havolasini joylashtiring.",
+    "codo pair yoki server kompyuteridagi Sozlamalar → Ulash bo‘limidan to‘liq ulash havolasini joylashtiring.",
   "server.connect.password.prompt": "Ulash havolasi yo‘qmi?",
   "server.connect.password.use": "Paroldan foydalanish",
   "server.connect.password.hint":
-    "Uni ko‘rish uchun server kompyuterida opencode service get password buyrug‘ini ishga tushiring.",
+    "Uni ko‘rish uchun server kompyuterida codo service get password buyrug‘ini ishga tushiring.",
   "server.connect.link.prompt": "Ulash havolasi bormi?",
   "server.connect.link.use": "Ulash havolasidan foydalanish",
   "server.connect.pair.link":
     "Ulash havolasi va QR kodni olish uchun ushbu buyruqni server kompyuterida ishga tushiring.",
   "server.connect.scan.failed": "Bu brauzer QR kodni o‘qiy olmadi. Ulanish ma’lumotlarini qo‘lda kiriting.",
   "server.connect.link.expired":
-    "Bu ulash havolasining muddati tugagan yoki u allaqachon ishlatilgan. Yangisini olish uchun opencode pair buyrug‘ini ishga tushiring.",
+    "Bu ulash havolasining muddati tugagan yoki u allaqachon ishlatilgan. Yangisini olish uchun codo pair buyrug‘ini ishga tushiring.",
   "server.connect.link.unreachable":
     "{{url}} ga ulanib bo‘lmadi. Ushbu qurilma serverga ulana olishini tekshiring, so‘ng qayta urinib ko‘ring.",
   "server.connect.link.legacy":
-    "Bu ulash kodi OpenCode’ning eski versiyasidan. Serverda OpenCode’ni yangilang, so‘ng opencode pair buyrug‘ini qayta ishga tushiring.",
+    "Bu ulash kodi COdo’ning eski versiyasidan. Serverda COdo’ni yangilang, so‘ng codo pair buyrug‘ini qayta ishga tushiring.",
   "server.connect.camera.native":
     "Bu sahifa HTTP orqali kameradan foydalana olmaydi. Yuqoridagi ulash havolasini joylashtiring.",
   "dialog.server.signedOut":

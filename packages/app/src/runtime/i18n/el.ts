@@ -727,9 +727,9 @@ export const dict = {
   "server.connect.failed":
     "Δεν ήταν δυνατή η σύνδεση. Ελέγξτε τη διεύθυνση του διακομιστή και τον κωδικό πρόσβασης και, στη συνέχεια, δοκιμάστε ξανά.",
   "server.connect.scan": "Σάρωση κωδικού QR",
-  "server.connect.scan.description": "Στρέψτε την κάμερά σας στον κωδικό QR που εμφανίζεται από το opencode pair.",
+  "server.connect.scan.description": "Στρέψτε την κάμερά σας στον κωδικό QR που εμφανίζεται από το codo pair.",
   "server.connect.scan.invalid":
-    "Αυτός δεν είναι κωδικός σύζευξης OpenCode. Σαρώστε τον κωδικό που εμφανίζεται από το opencode pair.",
+    "Αυτός δεν είναι κωδικός σύζευξης COdo. Σαρώστε τον κωδικό που εμφανίζεται από το codo pair.",
   "server.connect.camera": "Κάμερα ζευγοποίησης",
   "server.connect.camera.starting": "Άνοιγμα κάμερας…",
   "server.connect.mixedContent":
@@ -882,7 +882,7 @@ export const dict = {
   "session.location.moving": "Μετακίνηση συνεδρίας…",
   "session.location.moveFailed": "Αποτυχία μετακίνησης συνεδρίας",
   "server.thisComputer": "Αυτός ο υπολογιστής",
-  "command.provider.connect.description": "Συνδεθείτε στο OpenCode Go, στο OpenCode Console ή σε άλλον πάροχο μοντέλων",
+  "command.provider.connect.description": "Συνδεθείτε στο COdo Go, στο COdo Console ή σε άλλον πάροχο μοντέλων",
   "command.config.reload": "Επαναφόρτωση διαμόρφωσης",
   "command.config.reload.description":
     "Επαναφόρτωση πρακτόρων, εντολών, δεξιοτήτων, διακομιστών MCP και πρόσθετων από τη διαμόρφωσή σας",
@@ -938,8 +938,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Σύνδεση",
   "provider.connect.breadcrumb.label": "Βήματα σύνδεσης",
   "provider.connect.methods.description": "Επιλέξτε πώς θα συνδέσετε το {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Δοκιμάστε ξανά",
   "provider.connect.console.serviceKeyDescription":
     "Σύνδεση με κλειδί API λογαριασμού υπηρεσίας από το OpenCode Console.",
@@ -979,7 +979,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Κλείσιμο",
   "provider.connect.console.refreshFailed":
     "Ο λογαριασμός σας συνδέθηκε, αλλά δεν ήταν δυνατή η φόρτωση των μοντέλων σας. Δοκιμάστε ξανά για ανανέωση.",
-  "provider.connect.console.connected": "Το OpenCode συνδέθηκε",
+  "provider.connect.console.connected": "Το COdo συνδέθηκε",
   "provider.connect.console.noModels":
     "Ο λογαριασμός σας συνδέθηκε, αλλά αυτός ο χώρος εργασίας του Console δεν έχει διαθέσιμα μοντέλα. Ελέγξτε τη ρύθμισή του στο Console και ανανεώστε.",
   "provider.connect.console.modelsLoading": "Τα μοντέλα σας φορτώνονται ακόμα. Ανανεώστε για να ελέγξετε ξανά.",
@@ -1087,11 +1087,11 @@ export const dict = {
   "server.connect.link": "Σύνδεσμος ζευγοποίησης",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Επικολλήστε ολόκληρο τον σύνδεσμο ζευγοποίησης από το opencode pair ή από Ρυθμίσεις → Ζευγοποίηση στον υπολογιστή του διακομιστή.",
+    "Επικολλήστε ολόκληρο τον σύνδεσμο ζευγοποίησης από το codo pair ή από Ρυθμίσεις → Ζευγοποίηση στον υπολογιστή του διακομιστή.",
   "server.connect.password.prompt": "Δεν έχετε σύνδεσμο ζευγοποίησης;",
   "server.connect.password.use": "Χρήση κωδικού πρόσβασης",
   "server.connect.password.hint":
-    "Για να τον δείτε, εκτελέστε opencode service get password στον υπολογιστή του διακομιστή.",
+    "Για να τον δείτε, εκτελέστε codo service get password στον υπολογιστή του διακομιστή.",
   "server.connect.link.prompt": "Έχετε σύνδεσμο ζευγοποίησης;",
   "server.connect.link.use": "Χρήση συνδέσμου ζευγοποίησης",
   "server.connect.pair.link":
@@ -1099,11 +1099,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Αυτό το πρόγραμμα περιήγησης δεν μπόρεσε να διαβάσει τον κωδικό QR. Εισαγάγετε τα στοιχεία σύνδεσης χειροκίνητα.",
   "server.connect.link.expired":
-    "Αυτός ο σύνδεσμος ζευγοποίησης έληξε ή έχει ήδη χρησιμοποιηθεί. Εκτελέστε opencode pair για να λάβετε νέο.",
+    "Αυτός ο σύνδεσμος ζευγοποίησης έληξε ή έχει ήδη χρησιμοποιηθεί. Εκτελέστε codo pair για να λάβετε νέο.",
   "server.connect.link.unreachable":
     "Δεν ήταν δυνατή η πρόσβαση στο {{url}}. Βεβαιωθείτε ότι αυτή η συσκευή μπορεί να φτάσει στον διακομιστή και δοκιμάστε ξανά.",
   "server.connect.link.legacy":
-    "Αυτός ο κωδικός ζευγοποίησης είναι από παλαιότερη έκδοση του OpenCode. Ενημερώστε το OpenCode στον διακομιστή και εκτελέστε ξανά opencode pair.",
+    "Αυτός ο κωδικός ζευγοποίησης είναι από παλαιότερη έκδοση του COdo. Ενημερώστε το COdo στον διακομιστή και εκτελέστε ξανά codo pair.",
   "server.connect.camera.native":
     "Αυτή η σελίδα δεν μπορεί να χρησιμοποιήσει την κάμερα μέσω HTTP. Επικολλήστε τον σύνδεσμο ζευγοποίησης παραπάνω.",
   "dialog.server.signedOut":

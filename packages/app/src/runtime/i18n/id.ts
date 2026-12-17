@@ -792,8 +792,8 @@ export const dict = {
   "server.connect.address.invalid": "Masukkan alamat server HTTP atau HTTPS yang valid.",
   "server.connect.failed": "Tidak dapat terhubung. Periksa alamat server dan kata sandi, lalu coba lagi.",
   "server.connect.scan": "Pindai kode QR",
-  "server.connect.scan.description": "Arahkan kamera Anda ke kode QR yang ditampilkan oleh opencode pair.",
-  "server.connect.scan.invalid": "Ini bukan kode pemasangan OpenCode. Pindai kode yang ditampilkan oleh opencode pair.",
+  "server.connect.scan.description": "Arahkan kamera Anda ke kode QR yang ditampilkan oleh codo pair.",
+  "server.connect.scan.invalid": "Ini bukan kode pemasangan COdo. Pindai kode yang ditampilkan oleh codo pair.",
   "server.connect.camera": "Kamera pemasangan",
   "server.connect.camera.starting": "Membuka kamera…",
   "server.connect.mixedContent":
@@ -925,7 +925,7 @@ export const dict = {
   "session.location.moving": "Memindahkan sesi…",
   "session.location.moveFailed": "Gagal memindahkan sesi",
   "server.thisComputer": "Komputer ini",
-  "command.provider.connect.description": "Masuk ke OpenCode Go, OpenCode Console, atau penyedia model lain",
+  "command.provider.connect.description": "Masuk ke COdo Go, COdo Console, atau penyedia model lain",
   "command.config.reload": "Muat ulang konfigurasi",
   "command.config.reload.description":
     "Muat ulang agen, perintah, keahlian, server MCP, dan plugin dari konfigurasi Anda",
@@ -981,8 +981,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Hubungkan",
   "provider.connect.breadcrumb.label": "Langkah koneksi",
   "provider.connect.methods.description": "Pilih cara menghubungkan {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Coba lagi",
   "provider.connect.console.serviceKeyDescription":
     "Hubungkan menggunakan kunci API akun layanan dari OpenCode Console.",
@@ -1019,7 +1019,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Tutup",
   "provider.connect.console.refreshFailed":
     "Akun Anda terhubung, tetapi kami tidak dapat memuat model Anda. Coba lagi untuk menyegarkannya.",
-  "provider.connect.console.connected": "OpenCode terhubung",
+  "provider.connect.console.connected": "COdo terhubung",
   "provider.connect.console.noModels":
     "Akun Anda terhubung, tetapi ruang kerja Console ini tidak memiliki model yang tersedia. Periksa pengaturannya di Console, lalu segarkan.",
   "provider.connect.console.modelsLoading": "Model Anda masih dimuat. Segarkan untuk memeriksa lagi.",
@@ -1126,21 +1126,21 @@ export const dict = {
   "server.connect.link": "Tautan pemasangan",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Tempel tautan pemasangan lengkap dari opencode pair, atau dari Pengaturan → Pemasangan di komputer server.",
+    "Tempel tautan pemasangan lengkap dari codo pair, atau dari Pengaturan → Pemasangan di komputer server.",
   "server.connect.password.prompt": "Tidak punya tautan pemasangan?",
   "server.connect.password.use": "Gunakan kata sandi",
-  "server.connect.password.hint": "Untuk melihatnya, jalankan opencode service get password di komputer server.",
+  "server.connect.password.hint": "Untuk melihatnya, jalankan codo service get password di komputer server.",
   "server.connect.link.prompt": "Punya tautan pemasangan?",
   "server.connect.link.use": "Gunakan tautan pemasangan",
   "server.connect.pair.link":
     "Jalankan perintah ini di komputer server untuk mendapatkan tautan pemasangan dan kode QR.",
   "server.connect.scan.failed": "Peramban ini tidak dapat membaca kode QR. Masukkan detail koneksi Anda secara manual.",
   "server.connect.link.expired":
-    "Tautan pemasangan ini kedaluwarsa atau sudah digunakan. Jalankan opencode pair untuk mendapatkan yang baru.",
+    "Tautan pemasangan ini kedaluwarsa atau sudah digunakan. Jalankan codo pair untuk mendapatkan yang baru.",
   "server.connect.link.unreachable":
     "Tidak dapat menjangkau {{url}}. Pastikan perangkat ini dapat menjangkau server, lalu coba lagi.",
   "server.connect.link.legacy":
-    "Kode pemasangan ini berasal dari versi OpenCode yang lebih lama. Perbarui OpenCode di server, lalu jalankan opencode pair lagi.",
+    "Kode pemasangan ini berasal dari versi COdo yang lebih lama. Perbarui COdo di server, lalu jalankan codo pair lagi.",
   "server.connect.camera.native":
     "Halaman ini tidak dapat menggunakan kamera melalui HTTP. Tempel tautan pemasangan di atas.",
   "dialog.server.signedOut":

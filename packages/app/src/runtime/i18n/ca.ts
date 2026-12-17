@@ -151,7 +151,7 @@ export const dict = {
   "provider.connect.status.waiting": "Esperant l'autorització",
   "provider.connect.status.failed": "L'autorització ha fallat: {{error}}",
   "provider.connect.apiKey.description":
-    "Introduïu la clau API de {{provider}} per connectar el compte i utilitzar els models de {{provider}} a OpenCode.",
+    "Introduïu la clau API de {{provider}} per connectar el compte i utilitzar els models de {{provider}} a COdo.",
   "provider.connect.apiKey.label": "Tecla {{provider}} API.",
   "provider.connect.apiKey.placeholder": "tecla API.",
   "provider.connect.apiKey.required": "La clau API és necessària",
@@ -729,9 +729,9 @@ export const dict = {
   "server.connect.failed":
     "No s'ha pogut connectar. Comproveu l'adreça i la contrasenya del servidor i torneu-ho a provar.",
   "server.connect.scan": "Escaneja el codi QR",
-  "server.connect.scan.description": "Apunteu la càmera al codi QR que mostra opencode pair.",
+  "server.connect.scan.description": "Apunteu la càmera al codi QR que mostra codo pair.",
   "server.connect.scan.invalid":
-    "Aquest no és un codi d'aparellament OpenCode. Escaneja el codi mostrat per opencode pair.",
+    "Aquest no és un codi d'aparellament COdo. Escaneja el codi mostrat per codo pair.",
   "server.connect.camera": "Càmera d'aparellament",
   "server.connect.camera.starting": "Obertura de la càmera...",
   "server.connect.mixedContent":
@@ -777,7 +777,7 @@ export const dict = {
   "project.settings.extensions.empty.mcps.title": "Encara no MCPs",
   "project.settings.extensions.empty.mcps.description": "MCPs disponible per a OpenCode apareixerà aquí",
   "project.settings.extensions.empty.plugins.title": "Encara no hi ha connectors",
-  "project.settings.extensions.empty.plugins.description": "Els connectors disponibles per a OpenCode apareixeran aquí",
+  "project.settings.extensions.empty.plugins.description": "Els connectors disponibles per a COdo apareixeran aquí",
   "project.settings.extensions.empty.skills.title": "Encara no hi ha habilitats",
   "project.settings.extensions.empty.skills.description": "Les habilitats disponibles per a OpenCode apareixeran aquí",
   "project.settings.extensions.lsp.configured": "Servidors d'idiomes configurats",
@@ -916,7 +916,7 @@ export const dict = {
   "palette.group.settings": "Configuració",
   "palette.session.location": "{{project}} · {{server}}",
   "dialog.provider.title": "Integracions",
-  "dialog.provider.description": "Connecteu serveis perquè OpenCode els pugui utilitzar.",
+  "dialog.provider.description": "Connecteu serveis perquè COdo els pugui utilitzar.",
   "dialog.provider.group.services": "Serveis",
   "dialog.provider.environmentOnly": "Només entorn",
   "dialog.provider.signInRequired": "Cal iniciar la sessió →",
@@ -943,11 +943,11 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Connecta",
   "provider.connect.breadcrumb.label": "Passos de connexió",
   "provider.connect.methods.description": "Trieu com voleu connectar {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Torna-ho a provar",
   "provider.connect.console.serviceKeyDescription":
-    "Connecteu-vos amb una clau d'API d'un compte de servei d'OpenCode Console.",
+    "Connecteu-vos amb una clau d'API d'un compte de servei d'COdo Console.",
   "provider.connect.console.instructions":
     "Continueu al navegador. Confirmeu que el codi que s'hi mostra coincideix amb el de sota.",
   "provider.connect.console.deviceCode": "Codi del dispositiu",
@@ -983,7 +983,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Tanca",
   "provider.connect.console.refreshFailed":
     "El compte està connectat, però no hem pogut carregar els models. Torneu-ho a provar per actualitzar-los.",
-  "provider.connect.console.connected": "OpenCode connectat",
+  "provider.connect.console.connected": "COdo connectat",
   "provider.connect.console.noModels":
     "El compte està connectat, però aquest espai de treball de Console no té cap model disponible. Reviseu-ne la configuració a Console i actualitzeu.",
   "provider.connect.console.modelsLoading":
@@ -1091,10 +1091,10 @@ export const dict = {
   "server.connect.link": "Enllaç d'aparellament",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Enganxeu l'enllaç d'aparellament complet d'opencode pair o de Configuració → Aparellament a l'ordinador del servidor.",
+    "Enganxeu l'enllaç d'aparellament complet d'codo pair o de Configuració → Aparellament a l'ordinador del servidor.",
   "server.connect.password.prompt": "No teniu cap enllaç d'aparellament?",
   "server.connect.password.use": "Utilitza una contrasenya",
-  "server.connect.password.hint": "Per veure-la, executeu opencode service get password a l'ordinador del servidor.",
+  "server.connect.password.hint": "Per veure-la, executeu codo service get password a l'ordinador del servidor.",
   "server.connect.link.prompt": "Teniu un enllaç d'aparellament?",
   "server.connect.link.use": "Utilitza un enllaç d'aparellament",
   "server.connect.pair.link":
@@ -1102,11 +1102,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Aquest navegador no ha pogut llegir el codi QR. Introduïu els detalls de connexió manualment.",
   "server.connect.link.expired":
-    "Aquest enllaç d'aparellament ha caducat o ja s'ha utilitzat. Executeu opencode pair per obtenir-ne un de nou.",
+    "Aquest enllaç d'aparellament ha caducat o ja s'ha utilitzat. Executeu codo pair per obtenir-ne un de nou.",
   "server.connect.link.unreachable":
     "No s'ha pogut accedir a {{url}}. Comproveu que aquest dispositiu pot accedir al servidor i torneu-ho a provar.",
   "server.connect.link.legacy":
-    "Aquest codi d'aparellament és d'una versió antiga d'OpenCode. Actualitzeu OpenCode al servidor i torneu a executar opencode pair.",
+    "Aquest codi d'aparellament és d'una versió antiga d'COdo. Actualitzeu COdo al servidor i torneu a executar codo pair.",
   "server.connect.camera.native":
     "Aquesta pàgina no pot utilitzar la càmera per HTTP. Enganxeu l'enllaç d'aparellament a dalt.",
   "dialog.server.signedOut":
@@ -1502,7 +1502,7 @@ export const dict = {
   "usage.footer.details": "Mostra els detalls",
   "usage.signedOut.title": "No heu iniciat la sessió a OpenCode Console",
   "usage.signedOut.body":
-    "Connecteu OpenCode Console per veure els pressupostos del vostre espai de treball i l'ús de Go.",
+    "Connecteu COdo Console per veure els pressupostos del vostre espai de treball i l'ús de Go.",
   "usage.error": "No s'han pogut carregar els límits d'ús.",
   "usage.retry": "Torna-ho a provar",
   "dialog.provider.connections.count.many": "{{count}} connexions",

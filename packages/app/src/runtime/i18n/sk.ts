@@ -749,8 +749,8 @@ export const dict = {
   "server.connect.address.invalid": "Zadajte platnú adresu servera s protokolom HTTP alebo HTTPS.",
   "server.connect.failed": "Nepodarilo sa pripojiť. Skontrolujte adresu servera a heslo a skúste znova.",
   "server.connect.scan": "Naskenujte QR kód",
-  "server.connect.scan.description": "Namierte kameru na QR kód zobrazený pomocou opencode pair.",
-  "server.connect.scan.invalid": "Toto nie je párovací kód OpenCode. Naskenujte kód zobrazený pomocou opencode pair.",
+  "server.connect.scan.description": "Namierte kameru na QR kód zobrazený pomocou codo pair.",
+  "server.connect.scan.invalid": "Toto nie je párovací kód COdo. Naskenujte kód zobrazený pomocou codo pair.",
   "server.connect.camera": "Párovacia kamera",
   "server.connect.camera.starting": "Otvorenie kamery…",
   "server.connect.mixedContent":
@@ -945,10 +945,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Pripojiť",
   "provider.connect.breadcrumb.label": "Kroky pripojenia",
   "provider.connect.methods.description": "Vyberte, ako pripojiť {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Skúsiť znova",
-  "provider.connect.console.serviceKeyDescription": "Pripojte sa pomocou API kľúča servisného účtu z OpenCode Console.",
+  "provider.connect.console.serviceKeyDescription": "Pripojte sa pomocou API kľúča servisného účtu z COdo Console.",
   "provider.connect.console.instructions":
     "Pokračujte v prehliadači. Overte, že kód, ktorý sa tam zobrazí, sa zhoduje s kódom nižšie.",
   "provider.connect.console.deviceCode": "Kód zariadenia",
@@ -973,7 +973,7 @@ export const dict = {
   "provider.connect.models.description": "Vyberte model, s ktorým začnete. Model môžete kedykoľvek zmeniť.",
   "provider.connect.models.available": "Dostupné modely",
   "provider.connect.chatgptWelcome.title": "ChatGPT pripojený",
-  "provider.connect.chatgptWelcome.description": "Oprávnené požiadavky v OpenCode môžu využívať váš plán ChatGPT.",
+  "provider.connect.chatgptWelcome.description": "Oprávnené požiadavky v COdo môžu využívať váš plán ChatGPT.",
   "provider.connect.chatgptWelcome.usage": "Spravujte využitie v nastaveniach ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Rozumiem",
   "provider.connect.models.list": "Modely dostupné od {{provider}}",
@@ -983,7 +983,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Zavrieť",
   "provider.connect.console.refreshFailed":
     "Váš účet je pripojený, ale modely sa nepodarilo načítať. Skúste ich obnoviť znova.",
-  "provider.connect.console.connected": "OpenCode pripojený",
+  "provider.connect.console.connected": "COdo pripojený",
   "provider.connect.console.noModels":
     "Váš účet je pripojený, ale tento pracovný priestor Console nemá žiadne dostupné modely. Skontrolujte jeho nastavenie v Console a potom obnovte.",
   "provider.connect.console.modelsLoading": "Vaše modely sa ešte načítavajú. Obnovte a skontrolujte znova.",
@@ -1090,21 +1090,21 @@ export const dict = {
   "server.connect.link": "Párovací odkaz",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Vložte celý párovací odkaz z opencode pair alebo z Nastavenia → Párovanie na počítači so serverom.",
+    "Vložte celý párovací odkaz z codo pair alebo z Nastavenia → Párovanie na počítači so serverom.",
   "server.connect.password.prompt": "Nemáte párovací odkaz?",
   "server.connect.password.use": "Použiť heslo",
   "server.connect.password.hint":
-    "Ak ho chcete zobraziť, spustite na počítači so serverom opencode service get password.",
+    "Ak ho chcete zobraziť, spustite na počítači so serverom codo service get password.",
   "server.connect.link.prompt": "Máte párovací odkaz?",
   "server.connect.link.use": "Použiť párovací odkaz",
   "server.connect.pair.link": "Spustite tento príkaz na počítači so serverom a získate párovací odkaz a QR kód.",
   "server.connect.scan.failed": "Tento prehliadač nedokázal prečítať QR kód. Zadajte údaje na pripojenie ručne.",
   "server.connect.link.expired":
-    "Platnosť tohto párovacieho odkazu vypršala alebo už bol použitý. Spustite opencode pair a získajte nový.",
+    "Platnosť tohto párovacieho odkazu vypršala alebo už bol použitý. Spustite codo pair a získajte nový.",
   "server.connect.link.unreachable":
     "Adresa {{url}} nie je dostupná. Skontrolujte, či sa toto zariadenie dostane k serveru, a skúste to znova.",
   "server.connect.link.legacy":
-    "Tento párovací kód pochádza zo staršej verzie OpenCode. Aktualizujte OpenCode na serveri a potom znova spustite opencode pair.",
+    "Tento párovací kód pochádza zo staršej verzie COdo. Aktualizujte COdo na serveri a potom znova spustite codo pair.",
   "server.connect.camera.native": "Táto stránka nemôže cez HTTP používať kameru. Vložte párovací odkaz vyššie.",
   "dialog.server.signedOut":
     "Vaše prihlásenie k tomuto serveru už nie je platné. Vložte nový párovací odkaz alebo zadajte heslo servera.",

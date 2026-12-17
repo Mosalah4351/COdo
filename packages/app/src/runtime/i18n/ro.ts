@@ -724,8 +724,8 @@ export const dict = {
   "server.connect.address.invalid": "Introduceți o adresă validă de server HTTP sau HTTPS.",
   "server.connect.failed": "Nu s-a putut conecta. Verificați adresa serverului și parola, apoi încercați din nou.",
   "server.connect.scan": "Scanează codul QR",
-  "server.connect.scan.description": "Îndreptați camera către codul QR afișat de opencode pair.",
-  "server.connect.scan.invalid": "Acesta nu este un cod de asociere OpenCode. Scanați codul afișat de opencode pair.",
+  "server.connect.scan.description": "Îndreptați camera către codul QR afișat de codo pair.",
+  "server.connect.scan.invalid": "Acesta nu este un cod de asociere COdo. Scanați codul afișat de codo pair.",
   "server.connect.camera": "Împerecherea camerei",
   "server.connect.camera.starting": "Deschiderea camerei…",
   "server.connect.mixedContent":
@@ -935,8 +935,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Conectare",
   "provider.connect.breadcrumb.label": "Pașii conectării",
   "provider.connect.methods.description": "Alege cum să conectezi {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Încearcă din nou",
   "provider.connect.console.serviceKeyDescription":
     "Conectează-te folosind o cheie API de cont de serviciu din OpenCode Console.",
@@ -964,7 +964,7 @@ export const dict = {
   "provider.connect.models.description": "Alege un model cu care să începi. Poți schimba modelul oricând.",
   "provider.connect.models.available": "Modele disponibile",
   "provider.connect.chatgptWelcome.title": "ChatGPT conectat",
-  "provider.connect.chatgptWelcome.description": "Cererile eligibile din OpenCode pot folosi abonamentul tău ChatGPT.",
+  "provider.connect.chatgptWelcome.description": "Cererile eligibile din COdo pot folosi abonamentul tău ChatGPT.",
   "provider.connect.chatgptWelcome.usage": "Gestionează utilizarea în setările ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Am înțeles",
   "provider.connect.models.list": "Modele disponibile de la {{provider}}",
@@ -974,7 +974,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Închide",
   "provider.connect.console.refreshFailed":
     "Contul tău este conectat, dar nu am putut încărca modelele. Încearcă din nou pentru a le reîmprospăta.",
-  "provider.connect.console.connected": "OpenCode conectat",
+  "provider.connect.console.connected": "COdo conectat",
   "provider.connect.console.noModels":
     "Contul tău este conectat, dar acest spațiu de lucru Console nu are modele disponibile. Verifică configurarea în Console, apoi reîmprospătează.",
   "provider.connect.console.modelsLoading": "Modelele tale încă se încarcă. Reîmprospătează pentru a verifica din nou.",
@@ -1081,21 +1081,21 @@ export const dict = {
   "server.connect.link": "Link de asociere",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Lipește linkul de asociere complet din opencode pair sau din Setări → Asociere de pe computerul serverului.",
+    "Lipește linkul de asociere complet din codo pair sau din Setări → Asociere de pe computerul serverului.",
   "server.connect.password.prompt": "Nu ai link de asociere?",
   "server.connect.password.use": "Folosește parola",
-  "server.connect.password.hint": "Pentru a o vedea, rulează opencode service get password pe computerul serverului.",
+  "server.connect.password.hint": "Pentru a o vedea, rulează codo service get password pe computerul serverului.",
   "server.connect.link.prompt": "Ai un link de asociere?",
   "server.connect.link.use": "Folosește linkul de asociere",
   "server.connect.pair.link":
     "Rulează această comandă pe computerul serverului pentru a obține un link de asociere și un cod QR.",
   "server.connect.scan.failed": "Acest browser nu a putut citi codul QR. Introdu manual detaliile conexiunii.",
   "server.connect.link.expired":
-    "Acest link de asociere a expirat sau a fost deja folosit. Rulează opencode pair pentru a obține unul nou.",
+    "Acest link de asociere a expirat sau a fost deja folosit. Rulează codo pair pentru a obține unul nou.",
   "server.connect.link.unreachable":
     "{{url}} nu a putut fi accesat. Verifică dacă acest dispozitiv poate accesa serverul, apoi încearcă din nou.",
   "server.connect.link.legacy":
-    "Acest cod de asociere provine dintr-o versiune mai veche de OpenCode. Actualizează OpenCode pe server, apoi rulează din nou opencode pair.",
+    "Acest cod de asociere provine dintr-o versiune mai veche de COdo. Actualizează COdo pe server, apoi rulează din nou codo pair.",
   "server.connect.camera.native":
     "Această pagină nu poate folosi camera prin HTTP. Lipește linkul de asociere mai sus.",
   "dialog.server.signedOut":

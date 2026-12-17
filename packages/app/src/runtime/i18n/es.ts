@@ -24,9 +24,9 @@ export const dict = {
   "server.connect.failed":
     "No se pudo conectar. Verifique la dirección y la contraseña del servidor y vuelva a intentarlo.",
   "server.connect.scan": "Escanea el código QR",
-  "server.connect.scan.description": "Apunte su cámara al código QR mostrado por opencode pair.",
+  "server.connect.scan.description": "Apunte su cámara al código QR mostrado por codo pair.",
   "server.connect.scan.invalid":
-    "Este no es un código de emparejamiento OpenCode. Escanea el código mostrado por opencode pair.",
+    "Este no es un código de emparejamiento COdo. Escanea el código mostrado por codo pair.",
   "server.connect.camera": "Emparejamiento de cámara",
   "server.connect.camera.starting": "Abriendo cámara...",
   "server.connect.mixedContent":
@@ -947,7 +947,7 @@ export const dict = {
   "session.location.moving": "Moviendo sesión…",
   "session.location.moveFailed": "No se pudo mover la sesión",
   "server.thisComputer": "Este equipo",
-  "command.provider.connect.description": "Inicia sesión en OpenCode Go, OpenCode Console u otro proveedor de modelos",
+  "command.provider.connect.description": "Inicia sesión en COdo Go, COdo Console u otro proveedor de modelos",
   "command.config.reload": "Recargar configuración",
   "command.config.reload.description":
     "Recargar agentes, comandos, habilidades, servidores MCP y plugins desde tu configuración",
@@ -1003,8 +1003,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Conectar",
   "provider.connect.breadcrumb.label": "Pasos de conexión",
   "provider.connect.methods.description": "Elige cómo conectar {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Intentar de nuevo",
   "provider.connect.console.serviceKeyDescription":
     "Conéctate con una clave API de cuenta de servicio de OpenCode Console.",
@@ -1043,7 +1043,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Cerrar",
   "provider.connect.console.refreshFailed":
     "Tu cuenta está conectada, pero no pudimos cargar tus modelos. Inténtalo de nuevo para actualizarlos.",
-  "provider.connect.console.connected": "OpenCode conectado",
+  "provider.connect.console.connected": "COdo conectado",
   "provider.connect.console.noModels":
     "Tu cuenta está conectada, pero este espacio de trabajo de Console no tiene modelos disponibles. Revisa su configuración en Console y luego actualiza.",
   "provider.connect.console.modelsLoading": "Tus modelos aún se están cargando. Actualiza para volver a comprobarlo.",
@@ -1150,10 +1150,10 @@ export const dict = {
   "server.connect.link": "Enlace de emparejamiento",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Pega el enlace de emparejamiento completo de opencode pair o de Ajustes → Emparejamiento en el equipo del servidor.",
+    "Pega el enlace de emparejamiento completo de codo pair o de Ajustes → Emparejamiento en el equipo del servidor.",
   "server.connect.password.prompt": "¿No tienes enlace de emparejamiento?",
   "server.connect.password.use": "Usar contraseña",
-  "server.connect.password.hint": "Para verla, ejecuta opencode service get password en el equipo del servidor.",
+  "server.connect.password.hint": "Para verla, ejecuta codo service get password en el equipo del servidor.",
   "server.connect.link.prompt": "¿Tienes un enlace de emparejamiento?",
   "server.connect.link.use": "Usar enlace de emparejamiento",
   "server.connect.pair.link":
@@ -1161,11 +1161,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Este navegador no pudo leer el código QR. Introduce los datos de conexión manualmente.",
   "server.connect.link.expired":
-    "Este enlace de emparejamiento caducó o ya se usó. Ejecuta opencode pair para obtener uno nuevo.",
+    "Este enlace de emparejamiento caducó o ya se usó. Ejecuta codo pair para obtener uno nuevo.",
   "server.connect.link.unreachable":
     "No se pudo acceder a {{url}}. Comprueba que este dispositivo puede acceder al servidor e inténtalo de nuevo.",
   "server.connect.link.legacy":
-    "Este código de emparejamiento es de una versión anterior de OpenCode. Actualiza OpenCode en el servidor y vuelve a ejecutar opencode pair.",
+    "Este código de emparejamiento es de una versión anterior de COdo. Actualiza COdo en el servidor y vuelve a ejecutar codo pair.",
   "server.connect.camera.native":
     "Esta página no puede usar la cámara a través de HTTP. Pega el enlace de emparejamiento arriba.",
   "dialog.server.signedOut":

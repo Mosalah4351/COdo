@@ -726,8 +726,8 @@ export const dict = {
   "server.connect.address.invalid": "Մուտքագրեք վավեր HTTP կամ HTTPS սերվերի հասցե։",
   "server.connect.failed": "Չկապվեց. Ստուգեք սերվերի հասցեն և գաղտնաբառը, ապա փորձեք նորից։",
   "server.connect.scan": "Սկանավորեք QR կոդը",
-  "server.connect.scan.description": "Տեսախցիկն ուղղեք opencode pair-ի ցուցադրած QR կոդին։",
-  "server.connect.scan.invalid": "Սա OpenCode-ի զուգակցման կոդ չէ։ Սկանավորեք opencode pair-ի ցուցադրած կոդը։",
+  "server.connect.scan.description": "Տեսախցիկն ուղղեք codo pair-ի ցուցադրած QR կոդին։",
+  "server.connect.scan.invalid": "Սա COdo-ի զուգակցման կոդ չէ։ Սկանավորեք codo pair-ի ցուցադրած կոդը։",
   "server.connect.camera": "Զույգագրման վահանակը",
   "server.connect.camera.starting": "Բացվում է վահանակը…",
   "server.connect.mixedContent": "Այս HTTP սերվերին հնարավոր չէ միանալ HTTPS էջից։ Օգտագործեք HTTPS սերվերի հասցե։",
@@ -861,7 +861,7 @@ export const dict = {
   "session.location.moving": "Նիստը տեղափոխվում է…",
   "session.location.moveFailed": "Չհաջողվեց տեղափոխել նիստը",
   "server.thisComputer": "Այս համակարգիչը",
-  "command.provider.connect.description": "Մուտք գործեք OpenCode Go, OpenCode Console կամ մոդելների այլ մատակարար",
+  "command.provider.connect.description": "Մուտք գործեք COdo Go, COdo Console կամ մոդելների այլ մատակարար",
   "command.config.reload": "Վերբեռնել կազմաձևումը",
   "command.config.reload.description":
     "Վերբեռնել գործակալները, հրամանները, հմտությունները, MCP սերվերները և պլագինները ձեր կազմաձևից",
@@ -917,10 +917,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Միացում",
   "provider.connect.breadcrumb.label": "Միացման քայլեր",
   "provider.connect.methods.description": "Ընտրեք, թե ինչպես միացնել {{provider}}-ը։",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Կրկին փորձել",
-  "provider.connect.console.serviceKeyDescription": "Միացեք OpenCode Console-ի ծառայողական հաշվի API բանալիով։",
+  "provider.connect.console.serviceKeyDescription": "Միացեք COdo Console-ի ծառայողական հաշվի API բանալիով։",
   "provider.connect.console.instructions":
     "Շարունակեք ձեր դիտարկչում։ Հաստատեք, որ այնտեղ ցուցադրված կոդը համընկնում է ստորև նշվածի հետ։",
   "provider.connect.console.deviceCode": "Սարքի կոդ",
@@ -953,7 +953,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Փակել",
   "provider.connect.console.refreshFailed":
     "Ձեր հաշիվը միացված է, բայց չհաջողվեց բեռնել ձեր մոդելները։ Կրկին փորձեք՝ դրանք թարմացնելու համար։",
-  "provider.connect.console.connected": "OpenCode-ը միացված է",
+  "provider.connect.console.connected": "COdo-ը միացված է",
   "provider.connect.console.noModels":
     "Ձեր հաշիվը միացված է, բայց Console-ի այս աշխատանքային տարածքում հասանելի մոդելներ չկան։ Ստուգեք դրա կարգավորումը Console-ում, ապա թարմացրեք։",
   "provider.connect.console.modelsLoading": "Ձեր մոդելները դեռ բեռնվում են։ Թարմացրեք՝ կրկին ստուգելու համար։",
@@ -1060,20 +1060,20 @@ export const dict = {
   "server.connect.link": "Զուգակցման հղում",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Տեղադրեք ամբողջական զուգակցման հղումը opencode pair-ից կամ սերվերի համակարգչի Կարգավորումներ → Զուգակցում բաժնից։",
+    "Տեղադրեք ամբողջական զուգակցման հղումը codo pair-ից կամ սերվերի համակարգչի Կարգավորումներ → Զուգակցում բաժնից։",
   "server.connect.password.prompt": "Զուգակցման հղում չկա՞",
   "server.connect.password.use": "Օգտագործել գաղտնաբառ",
-  "server.connect.password.hint": "Այն տեսնելու համար սերվերի համակարգչում գործարկեք opencode service get password։",
+  "server.connect.password.hint": "Այն տեսնելու համար սերվերի համակարգչում գործարկեք codo service get password։",
   "server.connect.link.prompt": "Ունե՞ք զուգակցման հղում",
   "server.connect.link.use": "Օգտագործել զուգակցման հղում",
   "server.connect.pair.link": "Գործարկեք այս հրամանը սերվերի համակարգչում՝ զուգակցման հղում և QR կոդ ստանալու համար։",
   "server.connect.scan.failed": "Այս դիտարկիչը չկարողացավ կարդալ QR կոդը։ Մուտքագրեք կապի տվյալները ձեռքով։",
   "server.connect.link.expired":
-    "Այս զուգակցման հղման ժամկետը սպառվել է կամ այն արդեն օգտագործվել է։ Գործարկեք opencode pair՝ նորը ստանալու համար։",
+    "Այս զուգակցման հղման ժամկետը սպառվել է կամ այն արդեն օգտագործվել է։ Գործարկեք codo pair՝ նորը ստանալու համար։",
   "server.connect.link.unreachable":
     "Չհաջողվեց հասնել {{url}}-ին։ Ստուգեք, որ այս սարքը կարող է հասնել սերվերին, ապա կրկին փորձեք։",
   "server.connect.link.legacy":
-    "Այս զուգակցման կոդը OpenCode-ի ավելի հին տարբերակից է։ Թարմացրեք OpenCode-ը սերվերում, ապա կրկին գործարկեք opencode pair։",
+    "Այս զուգակցման կոդը COdo-ի ավելի հին տարբերակից է։ Թարմացրեք COdo-ը սերվերում, ապա կրկին գործարկեք codo pair։",
   "server.connect.camera.native": "Այս էջը չի կարող օգտագործել տեսախցիկը HTTP-ով։ Տեղադրեք զուգակցման հղումը վերևում։",
   "dialog.server.signedOut":
     "Այս սերվերում ձեր մուտքն այլևս վավեր չէ։ Տեղադրեք նոր զուգակցման հղում կամ մուտքագրեք սերվերի գաղտնաբառը։",

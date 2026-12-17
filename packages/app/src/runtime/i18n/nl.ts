@@ -24,8 +24,8 @@ export const dict = {
   "server.connect.failed":
     "Kan geen verbinding maken. Controleer het serveradres en het wachtwoord en probeer het opnieuw.",
   "server.connect.scan": "Scan de QR-code",
-  "server.connect.scan.description": "Richt uw camera op de QR-code weergegeven door opencode pair.",
-  "server.connect.scan.invalid": "Dit is geen OpenCode-koppelingscode. Scan de code weergegeven door opencode pair.",
+  "server.connect.scan.description": "Richt uw camera op de QR-code weergegeven door codo pair.",
+  "server.connect.scan.invalid": "Dit is geen COdo-koppelingscode. Scan de code weergegeven door codo pair.",
   "server.connect.camera": "Camera koppelen",
   "server.connect.camera.starting": "Camera openen…",
   "server.connect.mixedContent":
@@ -873,7 +873,7 @@ export const dict = {
   "session.location.moving": "Sessie verplaatsen…",
   "session.location.moveFailed": "Kan sessie niet verplaatsen",
   "server.thisComputer": "Deze computer",
-  "command.provider.connect.description": "Meld je aan bij OpenCode Go, OpenCode Console of een andere modelaanbieder",
+  "command.provider.connect.description": "Meld je aan bij COdo Go, COdo Console of een andere modelaanbieder",
   "command.config.reload": "Configuratie opnieuw laden",
   "command.config.reload.description":
     "Agents, opdrachten, vaardigheden, MCP-servers en plug-ins opnieuw laden uit je configuratie",
@@ -929,8 +929,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Verbinden",
   "provider.connect.breadcrumb.label": "Verbindingsstappen",
   "provider.connect.methods.description": "Kies hoe je {{provider}} wilt verbinden.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Opnieuw proberen",
   "provider.connect.console.serviceKeyDescription":
     "Verbind met een API-sleutel van een serviceaccount uit OpenCode Console.",
@@ -968,7 +968,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Sluiten",
   "provider.connect.console.refreshFailed":
     "Je account is verbonden, maar we konden je modellen niet laden. Probeer het opnieuw om ze te vernieuwen.",
-  "provider.connect.console.connected": "OpenCode verbonden",
+  "provider.connect.console.connected": "COdo verbonden",
   "provider.connect.console.noModels":
     "Je account is verbonden, maar deze Console-werkruimte heeft geen beschikbare modellen. Controleer de instellingen in Console en vernieuw daarna.",
   "provider.connect.console.modelsLoading": "Je modellen worden nog geladen. Vernieuw om opnieuw te controleren.",
@@ -1075,21 +1075,21 @@ export const dict = {
   "server.connect.link": "Koppelingslink",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Plak de volledige koppelingslink van opencode pair, of uit Instellingen → Koppelen op de computer van de server.",
+    "Plak de volledige koppelingslink van codo pair, of uit Instellingen → Koppelen op de computer van de server.",
   "server.connect.password.prompt": "Geen koppelingslink?",
   "server.connect.password.use": "Wachtwoord gebruiken",
-  "server.connect.password.hint": "Voer opencode service get password uit op de computer van de server om het te zien.",
+  "server.connect.password.hint": "Voer codo service get password uit op de computer van de server om het te zien.",
   "server.connect.link.prompt": "Heb je een koppelingslink?",
   "server.connect.link.use": "Koppelingslink gebruiken",
   "server.connect.pair.link":
     "Voer deze opdracht uit op de computer van de server om een koppelingslink en QR-code te krijgen.",
   "server.connect.scan.failed": "Deze browser kan de QR-code niet lezen. Voer je verbindingsgegevens handmatig in.",
   "server.connect.link.expired":
-    "Deze koppelingslink is verlopen of al gebruikt. Voer opencode pair uit om een nieuwe te krijgen.",
+    "Deze koppelingslink is verlopen of al gebruikt. Voer codo pair uit om een nieuwe te krijgen.",
   "server.connect.link.unreachable":
     "Kan {{url}} niet bereiken. Controleer of dit apparaat de server kan bereiken en probeer het opnieuw.",
   "server.connect.link.legacy":
-    "Deze koppelingscode komt van een oudere versie van OpenCode. Werk OpenCode op de server bij en voer opencode pair opnieuw uit.",
+    "Deze koppelingscode komt van een oudere versie van COdo. Werk COdo op de server bij en voer codo pair opnieuw uit.",
   "server.connect.camera.native":
     "Deze pagina kan de camera niet gebruiken via HTTP. Plak de koppelingslink hierboven.",
   "dialog.server.signedOut":

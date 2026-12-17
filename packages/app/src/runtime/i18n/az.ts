@@ -730,8 +730,8 @@ export const dict = {
   "server.connect.address.invalid": "Etibarlı HTTP və ya HTTPS server ünvanını daxil edin.",
   "server.connect.failed": "Bağlana bilmədik. Server ünvanını və şifrəni yoxlayın, sonra yenidən cəhd edin.",
   "server.connect.scan": "QR kodu skan edin",
-  "server.connect.scan.description": "Kameranızı opencode pair tərəfindən göstərilən QR koda yönəldin.",
-  "server.connect.scan.invalid": "Bu, OpenCode qoşulma kodu deyil. opencode pair tərəfindən göstərilən kodu skan edin.",
+  "server.connect.scan.description": "Kameranızı codo pair tərəfindən göstərilən QR koda yönəldin.",
+  "server.connect.scan.invalid": "Bu, COdo qoşulma kodu deyil. codo pair tərəfindən göstərilən kodu skan edin.",
   "server.connect.camera": "Kamera cütləşdirilir",
   "server.connect.camera.starting": "Kamera açılır…",
   "server.connect.mixedContent":
@@ -868,7 +868,7 @@ export const dict = {
   "session.location.moving": "Sessiya köçürülür…",
   "session.location.moveFailed": "Sessiya köçürülə bilmədi",
   "server.thisComputer": "Bu kompüter",
-  "command.provider.connect.description": "OpenCode Go, OpenCode Console və ya başqa model provayderinə daxil olun",
+  "command.provider.connect.description": "COdo Go, COdo Console və ya başqa model provayderinə daxil olun",
   "command.config.reload": "Konfiqurasiyanı yenidən yüklə",
   "command.config.reload.description":
     "Agentləri, əmrləri, bacarıqları, MCP serverlərini və plaginləri konfiqurasiyanızdan yenidən yüklə",
@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Qoş",
   "provider.connect.breadcrumb.label": "Qoşulma addımları",
   "provider.connect.methods.description": "{{provider}} provayderini necə qoşacağınızı seçin.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Yenidən cəhd et",
-  "provider.connect.console.serviceKeyDescription": "OpenCode Console-dan xidmət hesabı API açarı ilə qoşulun.",
+  "provider.connect.console.serviceKeyDescription": "COdo Console-dan xidmət hesabı API açarı ilə qoşulun.",
   "provider.connect.console.instructions":
     "Brauzerinizdə davam edin. Orada göstərilən kodun aşağıdakı ilə eyni olduğunu təsdiqləyin.",
   "provider.connect.console.deviceCode": "Cihaz kodu",
@@ -950,7 +950,7 @@ export const dict = {
   "provider.connect.models.description": "Başlamaq üçün model seçin. Modeli istənilən vaxt dəyişə bilərsiniz.",
   "provider.connect.models.available": "Mövcud modellər",
   "provider.connect.chatgptWelcome.title": "ChatGPT qoşuldu",
-  "provider.connect.chatgptWelcome.description": "OpenCode-dakı uyğun sorğular ChatGPT planınızdan istifadə edə bilər.",
+  "provider.connect.chatgptWelcome.description": "COdo-dakı uyğun sorğular ChatGPT planınızdan istifadə edə bilər.",
   "provider.connect.chatgptWelcome.usage": "İstifadəni ChatGPT tənzimləmələrində idarə edin",
   "provider.connect.chatgptWelcome.confirm": "Aydındır",
   "provider.connect.models.list": "{{provider}} tərəfindən təqdim olunan modellər",
@@ -960,7 +960,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Bağla",
   "provider.connect.console.refreshFailed":
     "Hesabınız qoşuldu, lakin modellərinizi yükləyə bilmədik. Yeniləmək üçün yenidən cəhd edin.",
-  "provider.connect.console.connected": "OpenCode qoşuldu",
+  "provider.connect.console.connected": "COdo qoşuldu",
   "provider.connect.console.noModels":
     "Hesabınız qoşuldu, lakin bu Console iş sahəsində mövcud model yoxdur. Onun quraşdırmasını Console-da yoxlayın, sonra yeniləyin.",
   "provider.connect.console.modelsLoading": "Modelləriniz hələ yüklənir. Yenidən yoxlamaq üçün yeniləyin.",
@@ -1065,20 +1065,20 @@ export const dict = {
   "server.connect.link": "Cütləşdirmə linki",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair əmrindən və ya serverin kompüterində Tənzimləmələr → Cütləşdirmə bölməsindən tam cütləşdirmə linkini yapışdırın.",
+    "codo pair əmrindən və ya serverin kompüterində Tənzimləmələr → Cütləşdirmə bölməsindən tam cütləşdirmə linkini yapışdırın.",
   "server.connect.password.prompt": "Cütləşdirmə linki yoxdur?",
   "server.connect.password.use": "Şifrədən istifadə et",
-  "server.connect.password.hint": "Onu görmək üçün serverin kompüterində opencode service get password əmrini işlədin.",
+  "server.connect.password.hint": "Onu görmək üçün serverin kompüterində codo service get password əmrini işlədin.",
   "server.connect.link.prompt": "Cütləşdirmə linkiniz var?",
   "server.connect.link.use": "Cütləşdirmə linkindən istifadə et",
   "server.connect.pair.link": "Cütləşdirmə linki və QR kod almaq üçün bu əmri serverin kompüterində işlədin.",
   "server.connect.scan.failed": "Bu brauzer QR kodu oxuya bilmədi. Bağlantı məlumatlarını əl ilə daxil edin.",
   "server.connect.link.expired":
-    "Bu cütləşdirmə linkinin vaxtı bitib və ya artıq istifadə olunub. Yenisini almaq üçün opencode pair işlədin.",
+    "Bu cütləşdirmə linkinin vaxtı bitib və ya artıq istifadə olunub. Yenisini almaq üçün codo pair işlədin.",
   "server.connect.link.unreachable":
     "{{url}} ünvanına çatmaq mümkün olmadı. Bu cihazın serverə çata bildiyini yoxlayıb yenidən cəhd edin.",
   "server.connect.link.legacy":
-    "Bu cütləşdirmə kodu OpenCode-un köhnə versiyasındandır. Serverdə OpenCode-u yeniləyin, sonra opencode pair-i yenidən işlədin.",
+    "Bu cütləşdirmə kodu COdo-un köhnə versiyasındandır. Serverdə COdo-u yeniləyin, sonra codo pair-i yenidən işlədin.",
   "server.connect.camera.native":
     "Bu səhifə HTTP üzərindən kameradan istifadə edə bilməz. Cütləşdirmə linkini yuxarıya yapışdırın.",
   "dialog.server.signedOut":

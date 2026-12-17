@@ -23,8 +23,8 @@ export const dict = {
   "server.connect.address.invalid": "Ange en giltig HTTP- eller HTTPS-serveradress.",
   "server.connect.failed": "Kunde inte ansluta. Kontrollera serveradressen och lösenordet och försök sedan igen.",
   "server.connect.scan": "Skanna QR-koden",
-  "server.connect.scan.description": "Rikta kameran mot QR-koden som visas av opencode pair.",
-  "server.connect.scan.invalid": "Detta är inte en OpenCode parningskod. Skanna koden som visas av opencode pair.",
+  "server.connect.scan.description": "Rikta kameran mot QR-koden som visas av codo pair.",
+  "server.connect.scan.invalid": "Detta är inte en COdo parningskod. Skanna koden som visas av codo pair.",
   "server.connect.camera": "Para ihop kamera",
   "server.connect.camera.starting": "Öppnar kameran...",
   "server.connect.mixedContent":
@@ -863,7 +863,7 @@ export const dict = {
   "session.location.moving": "Flyttar sessionen…",
   "session.location.moveFailed": "Det gick inte att flytta sessionen",
   "server.thisComputer": "Den här datorn",
-  "command.provider.connect.description": "Logga in på OpenCode Go, OpenCode Console eller en annan modelleverantör",
+  "command.provider.connect.description": "Logga in på COdo Go, COdo Console eller en annan modelleverantör",
   "command.config.reload": "Läs in konfigurationen igen",
   "command.config.reload.description":
     "Läs in agenter, kommandon, färdigheter, MCP-servrar och plugins från din konfiguration igen",
@@ -919,8 +919,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Anslut",
   "provider.connect.breadcrumb.label": "Anslutningssteg",
   "provider.connect.methods.description": "Välj hur {{provider}} ska anslutas.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Försök igen",
   "provider.connect.console.serviceKeyDescription":
     "Anslut med en API-nyckel för ett tjänstkonto från OpenCode Console.",
@@ -946,7 +946,7 @@ export const dict = {
   "provider.connect.models.description": "Välj en modell att börja med. Du kan byta modell när som helst.",
   "provider.connect.models.available": "Tillgängliga modeller",
   "provider.connect.chatgptWelcome.title": "ChatGPT anslutet",
-  "provider.connect.chatgptWelcome.description": "Kvalificerade förfrågningar i OpenCode kan använda din ChatGPT-plan.",
+  "provider.connect.chatgptWelcome.description": "Kvalificerade förfrågningar i COdo kan använda din ChatGPT-plan.",
   "provider.connect.chatgptWelcome.usage": "Hantera användning i ChatGPT-inställningarna",
   "provider.connect.chatgptWelcome.confirm": "Uppfattat",
   "provider.connect.models.list": "Modeller tillgängliga från {{provider}}",
@@ -957,7 +957,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Stäng",
   "provider.connect.console.refreshFailed":
     "Ditt konto är anslutet, men vi kunde inte läsa in dina modeller. Försök igen för att uppdatera dem.",
-  "provider.connect.console.connected": "OpenCode anslutet",
+  "provider.connect.console.connected": "COdo anslutet",
   "provider.connect.console.noModels":
     "Ditt konto är anslutet, men den här Console-arbetsytan har inga tillgängliga modeller. Kontrollera konfigurationen i Console och uppdatera sedan.",
   "provider.connect.console.modelsLoading": "Dina modeller läses fortfarande in. Uppdatera för att kontrollera igen.",
@@ -1064,21 +1064,21 @@ export const dict = {
   "server.connect.link": "Parningslänk",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Klistra in hela parningslänken från opencode pair, eller från Inställningar → Parning på serverns dator.",
+    "Klistra in hela parningslänken från codo pair, eller från Inställningar → Parning på serverns dator.",
   "server.connect.password.prompt": "Ingen parningslänk?",
   "server.connect.password.use": "Använd lösenord",
-  "server.connect.password.hint": "Kör opencode service get password på serverns dator för att se det.",
+  "server.connect.password.hint": "Kör codo service get password på serverns dator för att se det.",
   "server.connect.link.prompt": "Har du en parningslänk?",
   "server.connect.link.use": "Använd parningslänk",
   "server.connect.pair.link": "Kör det här kommandot på serverns dator för att få en parningslänk och QR-kod.",
   "server.connect.scan.failed":
     "Den här webbläsaren kunde inte läsa QR-koden. Ange dina anslutningsuppgifter manuellt.",
   "server.connect.link.expired":
-    "Den här parningslänken har gått ut eller har redan använts. Kör opencode pair för att få en ny.",
+    "Den här parningslänken har gått ut eller har redan använts. Kör codo pair för att få en ny.",
   "server.connect.link.unreachable":
     "Det gick inte att nå {{url}}. Kontrollera att den här enheten når servern och försök sedan igen.",
   "server.connect.link.legacy":
-    "Den här parningskoden kommer från en äldre version av OpenCode. Uppdatera OpenCode på servern och kör sedan opencode pair igen.",
+    "Den här parningskoden kommer från en äldre version av COdo. Uppdatera COdo på servern och kör sedan codo pair igen.",
   "server.connect.camera.native": "Den här sidan kan inte använda kameran över HTTP. Klistra in parningslänken ovan.",
   "dialog.server.signedOut":
     "Din inloggning för den här servern är inte längre giltig. Klistra in en ny parningslänk eller ange serverns lösenord.",

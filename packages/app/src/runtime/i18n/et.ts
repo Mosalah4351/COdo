@@ -709,8 +709,8 @@ export const dict = {
   "server.connect.address.invalid": "Sisestage kehtiv serveri aadress HTTP või HTTPS.",
   "server.connect.failed": "Ühendust ei õnnestunud luua. Kontrollige serveri aadressi ja parooli ning proovige uuesti.",
   "server.connect.scan": "Skaneeri QR-kood",
-  "server.connect.scan.description": "Suunake oma kaamera koodile QR, mida näitab opencode pair.",
-  "server.connect.scan.invalid": "See ei ole OpenCode sidumiskood. Skannige koodi, mida näitab opencode pair.",
+  "server.connect.scan.description": "Suunake oma kaamera koodile QR, mida näitab codo pair.",
+  "server.connect.scan.invalid": "See ei ole COdo sidumiskood. Skannige koodi, mida näitab codo pair.",
   "server.connect.camera": "Kaamera sidumine",
   "server.connect.camera.starting": "Kaamera avamine…",
   "server.connect.mixedContent":
@@ -911,10 +911,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Ühenda",
   "provider.connect.breadcrumb.label": "Ühendamise sammud",
   "provider.connect.methods.description": "Vali, kuidas pakkuja {{provider}} ühendada.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Proovi uuesti",
-  "provider.connect.console.serviceKeyDescription": "Ühenda OpenCode Console'i teenusekonto API-võtmega.",
+  "provider.connect.console.serviceKeyDescription": "Ühenda COdo Console'i teenusekonto API-võtmega.",
   "provider.connect.console.instructions": "Jätka brauseris. Veendu, et seal näidatud kood ühtib allolevaga.",
   "provider.connect.console.deviceCode": "Seadme kood",
   "provider.connect.console.deviceCode.label": "Seadme kood: {{code}}",
@@ -935,7 +935,7 @@ export const dict = {
   "provider.connect.models.description": "Vali mudel, millega alustada. Mudelit saad igal ajal vahetada.",
   "provider.connect.models.available": "Saadaolevad mudelid",
   "provider.connect.chatgptWelcome.title": "ChatGPT ühendatud",
-  "provider.connect.chatgptWelcome.description": "Sobivad OpenCode'i päringud saavad kasutada sinu ChatGPT paketti.",
+  "provider.connect.chatgptWelcome.description": "Sobivad COdo'i päringud saavad kasutada sinu ChatGPT paketti.",
   "provider.connect.chatgptWelcome.usage": "Halda kasutust ChatGPT seadetes",
   "provider.connect.chatgptWelcome.confirm": "Selge",
   "provider.connect.models.list": "Pakkuja {{provider}} saadaolevad mudelid",
@@ -945,7 +945,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Sule",
   "provider.connect.console.refreshFailed":
     "Sinu konto on ühendatud, kuid mudeleid ei õnnestunud laadida. Värskendamiseks proovi uuesti.",
-  "provider.connect.console.connected": "OpenCode ühendatud",
+  "provider.connect.console.connected": "COdo ühendatud",
   "provider.connect.console.noModels":
     "Sinu konto on ühendatud, kuid selles Console'i tööruumis pole saadaolevaid mudeleid. Kontrolli selle seadistust Console'is ja seejärel värskenda.",
   "provider.connect.console.modelsLoading": "Mudelid alles laadivad. Uuesti kontrollimiseks värskenda.",
@@ -1050,19 +1050,19 @@ export const dict = {
   "server.connect.link": "Sidumislink",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Kleebi täielik sidumislink käsust opencode pair või serveri arvutist jaotisest Seaded → Sidumine.",
+    "Kleebi täielik sidumislink käsust codo pair või serveri arvutist jaotisest Seaded → Sidumine.",
   "server.connect.password.prompt": "Sidumislinki pole?",
   "server.connect.password.use": "Kasuta parooli",
-  "server.connect.password.hint": "Selle nägemiseks käivita serveri arvutis opencode service get password.",
+  "server.connect.password.hint": "Selle nägemiseks käivita serveri arvutis codo service get password.",
   "server.connect.link.prompt": "Kas sul on sidumislink?",
   "server.connect.link.use": "Kasuta sidumislinki",
   "server.connect.pair.link": "Sidumislingi ja QR-koodi saamiseks käivita see käsk serveri arvutis.",
   "server.connect.scan.failed": "See brauser ei suutnud QR-koodi lugeda. Sisesta ühenduse üksikasjad käsitsi.",
-  "server.connect.link.expired": "See sidumislink on aegunud või juba kasutatud. Uue saamiseks käivita opencode pair.",
+  "server.connect.link.expired": "See sidumislink on aegunud või juba kasutatud. Uue saamiseks käivita codo pair.",
   "server.connect.link.unreachable":
     "Aadressiga {{url}} ei õnnestunud ühendust saada. Kontrolli, et see seade pääseb serverini, ja proovi uuesti.",
   "server.connect.link.legacy":
-    "See sidumiskood on OpenCode'i vanemast versioonist. Uuenda serveris OpenCode ja käivita uuesti opencode pair.",
+    "See sidumiskood on COdo'i vanemast versioonist. Uuenda serveris COdo ja käivita uuesti codo pair.",
   "server.connect.camera.native":
     "See leht ei saa HTTP kaudu kaamerat kasutada. Kleebi sidumislink ülalolevale väljale.",
   "dialog.server.signedOut":

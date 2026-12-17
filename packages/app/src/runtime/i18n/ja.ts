@@ -739,9 +739,9 @@ export const dict = {
   "server.connect.address.invalid": "有効なHTTPまたはHTTPSサーバーアドレスを入力してください。",
   "server.connect.failed": "接続できませんでした。サーバーアドレスとパスワードを確認して、もう一度お試しください。",
   "server.connect.scan": "QRコードをスキャン",
-  "server.connect.scan.description": "opencode pair に表示されたQRコードにカメラを向けてください。",
+  "server.connect.scan.description": "codo pair に表示されたQRコードにカメラを向けてください。",
   "server.connect.scan.invalid":
-    "これはOpenCodeのペアリングコードではありません。opencode pair に表示されたコードをスキャンしてください。",
+    "これはCOdoのペアリングコードではありません。codo pair に表示されたコードをスキャンしてください。",
   "server.connect.camera": "ペアリング用カメラ",
   "server.connect.camera.starting": "カメラを開いています…",
   "server.connect.mixedContent":
@@ -872,7 +872,7 @@ export const dict = {
   "session.location.moving": "セッションを移動中…",
   "session.location.moveFailed": "セッションの移動に失敗しました",
   "server.thisComputer": "このコンピューター",
-  "command.provider.connect.description": "OpenCode Go、OpenCode Console、または他のモデルプロバイダーにサインイン",
+  "command.provider.connect.description": "COdo Go、COdo Console、または他のモデルプロバイダーにサインイン",
   "command.config.reload": "設定を再読み込み",
   "command.config.reload.description": "設定からエージェント、コマンド、スキル、MCPサーバー、プラグインを再読み込み",
   "command.config.reload.pending": "設定を再読み込み中…",
@@ -927,8 +927,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "接続",
   "provider.connect.breadcrumb.label": "接続手順",
   "provider.connect.methods.description": "{{provider}}の接続方法を選択してください。",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "再試行",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Consoleのサービスアカウント用APIキーを使用して接続します。",
@@ -955,7 +955,7 @@ export const dict = {
   "provider.connect.models.description": "最初に使用するモデルを選択してください。モデルはいつでも切り替えられます。",
   "provider.connect.models.available": "利用可能なモデル",
   "provider.connect.chatgptWelcome.title": "ChatGPTが接続されました",
-  "provider.connect.chatgptWelcome.description": "OpenCodeの対象リクエストでChatGPTプランを利用できます。",
+  "provider.connect.chatgptWelcome.description": "COdoの対象リクエストでChatGPTプランを利用できます。",
   "provider.connect.chatgptWelcome.usage": "ChatGPTの設定で使用量を管理",
   "provider.connect.chatgptWelcome.confirm": "OK",
   "provider.connect.models.list": "{{provider}}で利用可能なモデル",
@@ -965,7 +965,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "閉じる",
   "provider.connect.console.refreshFailed":
     "アカウントは接続されましたが、モデルを読み込めませんでした。再試行してモデルを更新してください。",
-  "provider.connect.console.connected": "OpenCodeが接続されました",
+  "provider.connect.console.connected": "COdoが接続されました",
   "provider.connect.console.noModels":
     "アカウントは接続されましたが、このConsoleワークスペースには利用可能なモデルがありません。Consoleで設定を確認してから更新してください。",
   "provider.connect.console.modelsLoading": "モデルはまだ読み込み中です。更新してもう一度確認してください。",
@@ -1071,22 +1071,22 @@ export const dict = {
   "server.connect.link": "ペアリングリンク",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair、またはサーバーのコンピューターの「設定 → ペアリング」で表示されるペアリングリンクを完全な形で貼り付けてください。",
+    "codo pair、またはサーバーのコンピューターの「設定 → ペアリング」で表示されるペアリングリンクを完全な形で貼り付けてください。",
   "server.connect.password.prompt": "ペアリングリンクがありませんか？",
   "server.connect.password.use": "パスワードを使用",
   "server.connect.password.hint":
-    "パスワードを確認するには、サーバーのコンピューターで opencode service get password を実行してください。",
+    "パスワードを確認するには、サーバーのコンピューターで codo service get password を実行してください。",
   "server.connect.link.prompt": "ペアリングリンクをお持ちですか？",
   "server.connect.link.use": "ペアリングリンクを使用",
   "server.connect.pair.link":
     "サーバーのコンピューターでこのコマンドを実行して、ペアリングリンクとQRコードを取得してください。",
   "server.connect.scan.failed": "このブラウザーではQRコードを読み取れませんでした。接続情報を手動で入力してください。",
   "server.connect.link.expired":
-    "このペアリングリンクは期限切れか、すでに使用されています。opencode pair を実行して新しいリンクを取得してください。",
+    "このペアリングリンクは期限切れか、すでに使用されています。codo pair を実行して新しいリンクを取得してください。",
   "server.connect.link.unreachable":
     "{{url}}にアクセスできませんでした。このデバイスからサーバーにアクセスできることを確認して、再試行してください。",
   "server.connect.link.legacy":
-    "このペアリングコードは古いバージョンのOpenCodeのものです。サーバーのOpenCodeを更新してから、もう一度 opencode pair を実行してください。",
+    "このペアリングコードは古いバージョンのCOdoのものです。サーバーのCOdoを更新してから、もう一度 codo pair を実行してください。",
   "server.connect.camera.native":
     "このページではHTTP経由でカメラを使用できません。上にペアリングリンクを貼り付けてください。",
   "dialog.server.signedOut":

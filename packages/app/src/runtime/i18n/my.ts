@@ -737,9 +737,9 @@ export const dict = {
   "server.connect.address.invalid": "မှန်ကန်သော HTTP သို့မဟုတ် HTTPS server လိပ်စာကို ထည့်ပါ။",
   "server.connect.failed": "ချိတ်ဆက်၍ မရပါ။ Server လိပ်စာနှင့် စကားဝှက်ကို စစ်ဆေးပြီး ပြန်ကြိုးစားပါ။",
   "server.connect.scan": "QR ကုဒ် စကင်",
-  "server.connect.scan.description": "opencode pair မှ ပြသထားသော QR ကုဒ်ကို သင်၏ ကင်မရာဖြင့် ညွှန်ပါ။",
+  "server.connect.scan.description": "codo pair မှ ပြသထားသော QR ကုဒ်ကို သင်၏ ကင်မရာဖြင့် ညွှန်ပါ။",
   "server.connect.scan.invalid":
-    "ဒါသည် OpenCode အစုံပေါင်းကုဒ်မဟုတ်ပါ။ OpenCode pairing မှ ဖော်ပြထားသောကုဒ်ကို စကင်လုပ်ပါ။",
+    "ဒါသည် COdo အစုံပေါင်းကုဒ်မဟုတ်ပါ။ COdo pairing မှ ဖော်ပြထားသောကုဒ်ကို စကင်လုပ်ပါ။",
   "server.connect.camera": "ကင်မရာကို အစုံပေါင်းခြင်း",
   "server.connect.camera.starting": "ကင်မရာဖွင့်နေသည်…",
   "server.connect.mixedContent": "HTTPS စာမျက်နှာမှ ဤ HTTP ဆာဗာထံ ချိတ်ဆက်၍ မရနိုင်ပါ။ HTTPS ဆာဗာလိပ်စာကို အသုံးပြုပါ။",
@@ -928,10 +928,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "ချိတ်ဆက်ရန်",
   "provider.connect.breadcrumb.label": "ချိတ်ဆက်မှု အဆင့်များ",
   "provider.connect.methods.description": "{{provider}} ကို ချိတ်ဆက်မည့်နည်းလမ်းကို ရွေးပါ။",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "ထပ်ကြိုးစားပါ",
-  "provider.connect.console.serviceKeyDescription": "OpenCode Console မှ ဝန်ဆောင်မှုအကောင့် API သော့ဖြင့် ချိတ်ဆက်ပါ။",
+  "provider.connect.console.serviceKeyDescription": "COdo Console မှ ဝန်ဆောင်မှုအကောင့် API သော့ဖြင့် ချိတ်ဆက်ပါ။",
   "provider.connect.console.instructions":
     "သင့်ဘရောက်ဇာတွင် ဆက်လုပ်ပါ။ ထိုနေရာတွင် ပြသထားသော ကုဒ်သည် အောက်ပါကုဒ်နှင့် ကိုက်ညီကြောင်း အတည်ပြုပါ။",
   "provider.connect.console.deviceCode": "စက်ကုဒ်",
@@ -964,7 +964,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "ပိတ်ရန်",
   "provider.connect.console.refreshFailed":
     "သင့်အကောင့် ချိတ်ဆက်ပြီးပါပြီ၊ သို့သော် မော်ဒယ်များကို ဖွင့်၍ မရပါ။ ပြန်လည်ရယူရန် ထပ်ကြိုးစားပါ။",
-  "provider.connect.console.connected": "OpenCode ချိတ်ဆက်ပြီးပါပြီ",
+  "provider.connect.console.connected": "COdo ချိတ်ဆက်ပြီးပါပြီ",
   "provider.connect.console.noModels":
     "သင့်အကောင့် ချိတ်ဆက်ပြီးပါပြီ၊ သို့သော် ဤ Console အလုပ်နေရာတွင် ရရှိနိုင်သော မော်ဒယ်မရှိပါ။ Console တွင် ၎င်း၏ သတ်မှတ်ချက်များကို စစ်ဆေးပြီးနောက် ပြန်လည်ရယူပါ။",
   "provider.connect.console.modelsLoading": "သင့်မော်ဒယ်များကို ဖွင့်နေဆဲဖြစ်သည်။ ထပ်စစ်ရန် ပြန်လည်ရယူပါ။",
@@ -1070,20 +1070,20 @@ export const dict = {
   "server.connect.link": "Pairing လင့်ခ်",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair မှ သို့မဟုတ် ဆာဗာကွန်ပျူတာရှိ ဆက်တင်များ → Pairing မှ pairing လင့်ခ်အပြည့်အစုံကို ကူးထည့်ပါ။",
+    "codo pair မှ သို့မဟုတ် ဆာဗာကွန်ပျူတာရှိ ဆက်တင်များ → Pairing မှ pairing လင့်ခ်အပြည့်အစုံကို ကူးထည့်ပါ။",
   "server.connect.password.prompt": "Pairing လင့်ခ် မရှိဘူးလား။",
   "server.connect.password.use": "စကားဝှက် အသုံးပြုရန်",
-  "server.connect.password.hint": "၎င်းကို ကြည့်ရန် ဆာဗာကွန်ပျူတာတွင် opencode service get password ကို လုပ်ဆောင်ပါ။",
+  "server.connect.password.hint": "၎င်းကို ကြည့်ရန် ဆာဗာကွန်ပျူတာတွင် codo service get password ကို လုပ်ဆောင်ပါ။",
   "server.connect.link.prompt": "Pairing လင့်ခ် ရှိပါသလား။",
   "server.connect.link.use": "Pairing လင့်ခ် အသုံးပြုရန်",
   "server.connect.pair.link": "Pairing လင့်ခ်နှင့် QR ကုဒ် ရယူရန် ဆာဗာကွန်ပျူတာတွင် ဤအမိန့်ကို လုပ်ဆောင်ပါ။",
   "server.connect.scan.failed": "ဤဘရောက်ဇာသည် QR ကုဒ်ကို ဖတ်၍ မရပါ။ ချိတ်ဆက်မှုအချက်အလက်များကို လက်ဖြင့် ထည့်ပါ။",
   "server.connect.link.expired":
-    "ဤ pairing လင့်ခ် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးပြုပြီးဖြစ်သည်။ အသစ်ရရန် opencode pair ကို လုပ်ဆောင်ပါ။",
+    "ဤ pairing လင့်ခ် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးပြုပြီးဖြစ်သည်။ အသစ်ရရန် codo pair ကို လုပ်ဆောင်ပါ။",
   "server.connect.link.unreachable":
     "{{url}} သို့ မရောက်နိုင်ပါ။ ဤစက်မှ ဆာဗာသို့ ရောက်နိုင်ကြောင်း စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",
   "server.connect.link.legacy":
-    "ဤ pairing ကုဒ်သည် OpenCode ဗားရှင်းဟောင်းမှ ဖြစ်သည်။ ဆာဗာတွင် OpenCode ကို အပ်ဒိတ်လုပ်ပြီး opencode pair ကို ထပ်မံ လုပ်ဆောင်ပါ။",
+    "ဤ pairing ကုဒ်သည် COdo ဗားရှင်းဟောင်းမှ ဖြစ်သည်။ ဆာဗာတွင် COdo ကို အပ်ဒိတ်လုပ်ပြီး codo pair ကို ထပ်မံ လုပ်ဆောင်ပါ။",
   "server.connect.camera.native":
     "ဤစာမျက်နှာသည် HTTP ပေါ်တွင် ကင်မရာကို အသုံးပြု၍ မရပါ။ အထက်တွင် pairing လင့်ခ်ကို ကူးထည့်ပါ။",
   "dialog.server.signedOut":

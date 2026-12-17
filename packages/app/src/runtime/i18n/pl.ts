@@ -754,7 +754,7 @@ export const dict = {
   "server.connect.failed": "Nie można się połączyć. Sprawdź adres serwera i hasło, a następnie spróbuj ponownie.",
   "server.connect.scan": "Zeskanuj kod QR",
   "server.connect.scan.description": "Skieruj kamerę na kod QR pokazany przez sparowanie opencode.",
-  "server.connect.scan.invalid": "To nie jest kod parowania OpenCode. Zeskanuj kod pokazany przez sparowanie opencode.",
+  "server.connect.scan.invalid": "To nie jest kod parowania COdo. Zeskanuj kod pokazany przez sparowanie opencode.",
   "server.connect.camera": "Łączenie aparatu",
   "server.connect.camera.starting": "Otwieranie kamery…",
   "server.connect.mixedContent":
@@ -900,7 +900,7 @@ export const dict = {
   "session.location.moving": "Przenoszenie sesji…",
   "session.location.moveFailed": "Nie udało się przenieść sesji",
   "server.thisComputer": "Ten komputer",
-  "command.provider.connect.description": "Zaloguj się do OpenCode Go, OpenCode Console lub innego dostawcy modeli",
+  "command.provider.connect.description": "Zaloguj się do COdo Go, COdo Console lub innego dostawcy modeli",
   "command.config.reload": "Wczytaj ponownie konfigurację",
   "command.config.reload.description":
     "Wczytaj ponownie agentów, polecenia, umiejętności, serwery MCP i wtyczki z konfiguracji",
@@ -958,10 +958,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Połącz",
   "provider.connect.breadcrumb.label": "Kroki połączenia",
   "provider.connect.methods.description": "Wybierz sposób połączenia z {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Spróbuj ponownie",
-  "provider.connect.console.serviceKeyDescription": "Połącz za pomocą klucza API konta usługi z OpenCode Console.",
+  "provider.connect.console.serviceKeyDescription": "Połącz za pomocą klucza API konta usługi z COdo Console.",
   "provider.connect.console.instructions":
     "Kontynuuj w przeglądarce. Sprawdź, czy wyświetlony tam kod zgadza się z kodem poniżej.",
   "provider.connect.console.deviceCode": "Kod urządzenia",
@@ -997,7 +997,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Zamknij",
   "provider.connect.console.refreshFailed":
     "Konto jest połączone, ale nie udało się wczytać modeli. Spróbuj ponownie, aby je odświeżyć.",
-  "provider.connect.console.connected": "Połączono OpenCode",
+  "provider.connect.console.connected": "Połączono COdo",
   "provider.connect.console.noModels":
     "Konto jest połączone, ale ten obszar roboczy Console nie ma dostępnych modeli. Sprawdź jego konfigurację w Console, a następnie odśwież.",
   "provider.connect.console.modelsLoading": "Modele wciąż się wczytują. Odśwież, aby sprawdzić ponownie.",
@@ -1103,20 +1103,20 @@ export const dict = {
   "server.connect.link": "Link parowania",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Wklej pełny link parowania z opencode pair lub z Ustawienia → Parowanie na komputerze serwera.",
+    "Wklej pełny link parowania z codo pair lub z Ustawienia → Parowanie na komputerze serwera.",
   "server.connect.password.prompt": "Nie masz linku parowania?",
   "server.connect.password.use": "Użyj hasła",
-  "server.connect.password.hint": "Aby je zobaczyć, uruchom opencode service get password na komputerze serwera.",
+  "server.connect.password.hint": "Aby je zobaczyć, uruchom codo service get password na komputerze serwera.",
   "server.connect.link.prompt": "Masz link parowania?",
   "server.connect.link.use": "Użyj linku parowania",
   "server.connect.pair.link": "Uruchom to polecenie na komputerze serwera, aby uzyskać link parowania i kod QR.",
   "server.connect.scan.failed": "Ta przeglądarka nie mogła odczytać kodu QR. Wprowadź dane połączenia ręcznie.",
   "server.connect.link.expired":
-    "Ten link parowania wygasł lub został już użyty. Uruchom opencode pair, aby uzyskać nowy.",
+    "Ten link parowania wygasł lub został już użyty. Uruchom codo pair, aby uzyskać nowy.",
   "server.connect.link.unreachable":
     "Nie można połączyć się z {{url}}. Sprawdź, czy to urządzenie ma dostęp do serwera, i spróbuj ponownie.",
   "server.connect.link.legacy":
-    "Ten kod parowania pochodzi ze starszej wersji OpenCode. Zaktualizuj OpenCode na serwerze, a następnie ponownie uruchom opencode pair.",
+    "Ten kod parowania pochodzi ze starszej wersji COdo. Zaktualizuj COdo na serwerze, a następnie ponownie uruchom codo pair.",
   "server.connect.camera.native": "Ta strona nie może używać kamery przez HTTP. Wklej link parowania powyżej.",
   "dialog.server.signedOut":
     "Twoje logowanie do tego serwera jest już nieważne. Wklej nowy link parowania lub wprowadź hasło serwera.",

@@ -723,9 +723,9 @@ export const dict = {
   "server.connect.address.invalid": "შეიყვანეთ ვალიდური HTTP ან HTTPS სერვერის მისამართი.",
   "server.connect.failed": "ვერ მოხერხდა დაკავშირება. შეამოწმეთ სერვერის მისამართი და პაროლი, შემდეგ კვლავ სცადეთ.",
   "server.connect.scan": "სკანირება QR კოდით",
-  "server.connect.scan.description": "მიმართეთ კამერა opencode pair-ის მიერ ნაჩვენებ QR კოდზე.",
+  "server.connect.scan.description": "მიმართეთ კამერა codo pair-ის მიერ ნაჩვენებ QR კოდზე.",
   "server.connect.scan.invalid":
-    "ეს OpenCode-ის დაწყვილების კოდი არ არის. დაასკანირეთ opencode pair-ის მიერ ნაჩვენები კოდი.",
+    "ეს COdo-ის დაწყვილების კოდი არ არის. დაასკანირეთ codo pair-ის მიერ ნაჩვენები კოდი.",
   "server.connect.camera": "კამერასთან წყვილობა",
   "server.connect.camera.starting": "კამერის გახსნა…",
   "server.connect.mixedContent":
@@ -862,7 +862,7 @@ export const dict = {
   "session.location.moving": "სესია გადაიტანება…",
   "session.location.moveFailed": "სესიის გადატანა ვერ მოხერხდა",
   "server.thisComputer": "ეს კომპიუტერი",
-  "command.provider.connect.description": "შედით OpenCode Go-ში, OpenCode Console-ში ან სხვა მოდელის პროვაიდერთან",
+  "command.provider.connect.description": "შედით COdo Go-ში, COdo Console-ში ან სხვა მოდელის პროვაიდერთან",
   "command.config.reload": "კონფიგურაციის ხელახლა ჩატვირთვა",
   "command.config.reload.description":
     "აგენტების, ბრძანებების, უნარების, MCP სერვერებისა და დანამატების ხელახლა ჩატვირთვა კონფიგურაციიდან",
@@ -918,8 +918,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "დაკავშირება",
   "provider.connect.breadcrumb.label": "დაკავშირების ნაბიჯები",
   "provider.connect.methods.description": "აირჩიეთ, როგორ დააკავშიროთ {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "ხელახლა ცდა",
   "provider.connect.console.serviceKeyDescription":
     "დაკავშირება OpenCode Console-ის სერვისული ანგარიშის API გასაღებით.",
@@ -958,7 +958,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "დახურვა",
   "provider.connect.console.refreshFailed":
     "თქვენი ანგარიში დაკავშირებულია, მაგრამ მოდელების ჩატვირთვა ვერ მოხერხდა. განსაახლებლად სცადეთ ხელახლა.",
-  "provider.connect.console.connected": "OpenCode დაკავშირებულია",
+  "provider.connect.console.connected": "COdo დაკავშირებულია",
   "provider.connect.console.noModels":
     "თქვენი ანგარიში დაკავშირებულია, მაგრამ Console-ის ამ სამუშაო სივრცეში ხელმისაწვდომი მოდელები არ არის. შეამოწმეთ მისი პარამეტრები Console-ში და განაახლეთ.",
   "provider.connect.console.modelsLoading": "თქვენი მოდელები ჯერ კიდევ იტვირთება. ხელახლა შესამოწმებლად განაახლეთ.",
@@ -1064,20 +1064,20 @@ export const dict = {
   "server.connect.link": "დაწყვილების ბმული",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "ჩასვით სრული დაწყვილების ბმული opencode pair-იდან ან სერვერის კომპიუტერზე პარამეტრები → დაწყვილებიდან.",
+    "ჩასვით სრული დაწყვილების ბმული codo pair-იდან ან სერვერის კომპიუტერზე პარამეტრები → დაწყვილებიდან.",
   "server.connect.password.prompt": "არ გაქვთ დაწყვილების ბმული?",
   "server.connect.password.use": "პაროლის გამოყენება",
-  "server.connect.password.hint": "მის სანახავად სერვერის კომპიუტერზე გაუშვით opencode service get password.",
+  "server.connect.password.hint": "მის სანახავად სერვერის კომპიუტერზე გაუშვით codo service get password.",
   "server.connect.link.prompt": "გაქვთ დაწყვილების ბმული?",
   "server.connect.link.use": "დაწყვილების ბმულის გამოყენება",
   "server.connect.pair.link": "დაწყვილების ბმულისა და QR კოდის მისაღებად გაუშვით ეს ბრძანება სერვერის კომპიუტერზე.",
   "server.connect.scan.failed": "ამ ბრაუზერმა QR კოდი ვერ წაიკითხა. შეიყვანეთ კავშირის დეტალები ხელით.",
   "server.connect.link.expired":
-    "ამ დაწყვილების ბმულს ვადა გაუვიდა ან უკვე გამოყენებულია. ახლის მისაღებად გაუშვით opencode pair.",
+    "ამ დაწყვილების ბმულს ვადა გაუვიდა ან უკვე გამოყენებულია. ახლის მისაღებად გაუშვით codo pair.",
   "server.connect.link.unreachable":
     "{{url}}-თან დაკავშირება ვერ მოხერხდა. შეამოწმეთ, აქვს თუ არა ამ მოწყობილობას სერვერთან წვდომა, და სცადეთ ხელახლა.",
   "server.connect.link.legacy":
-    "ეს დაწყვილების კოდი OpenCode-ის ძველი ვერსიიდანაა. განაახლეთ OpenCode სერვერზე, შემდეგ ხელახლა გაუშვით opencode pair.",
+    "ეს დაწყვილების კოდი COdo-ის ძველი ვერსიიდანაა. განაახლეთ COdo სერვერზე, შემდეგ ხელახლა გაუშვით codo pair.",
   "server.connect.camera.native": "ეს გვერდი HTTP-ით კამერას ვერ გამოიყენებს. ჩასვით დაწყვილების ბმული ზემოთ.",
   "dialog.server.signedOut":
     "ამ სერვერზე თქვენი შესვლა აღარ მოქმედებს. ჩასვით ახალი დაწყვილების ბმული ან შეიყვანეთ სერვერის პაროლი.",

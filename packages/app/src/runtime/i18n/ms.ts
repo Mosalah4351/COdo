@@ -728,7 +728,7 @@ export const dict = {
   "server.connect.failed": "Tidak dapat menyambung. Semak alamat pelayan dan kata laluan, kemudian cuba lagi.",
   "server.connect.scan": "Imbas kod QR",
   "server.connect.scan.description": "Tujukan kamera anda ke kod QR yang dipaparkan oleh pasangan opencode.",
-  "server.connect.scan.invalid": "Ini bukan kod pasangan OpenCode. Imbas kod yang ditunjukkan oleh pasangan opencode.",
+  "server.connect.scan.invalid": "Ini bukan kod pasangan COdo. Imbas kod yang ditunjukkan oleh pasangan opencode.",
   "server.connect.camera": "Memasangkan kamera",
   "server.connect.camera.starting": "Membuka kamera…",
   "server.connect.mixedContent":
@@ -860,7 +860,7 @@ export const dict = {
   "session.location.moving": "Mengalihkan sesi…",
   "session.location.moveFailed": "Gagal mengalihkan sesi",
   "server.thisComputer": "Komputer ini",
-  "command.provider.connect.description": "Log masuk ke OpenCode Go, OpenCode Console atau penyedia model lain",
+  "command.provider.connect.description": "Log masuk ke COdo Go, COdo Console atau penyedia model lain",
   "command.config.reload": "Muat semula konfigurasi",
   "command.config.reload.description":
     "Muat semula ejen, arahan, kemahiran, pelayan MCP dan plugin daripada konfigurasi anda",
@@ -916,8 +916,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Sambung",
   "provider.connect.breadcrumb.label": "Langkah sambungan",
   "provider.connect.methods.description": "Pilih cara untuk menyambungkan {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Cuba lagi",
   "provider.connect.console.serviceKeyDescription":
     "Sambung menggunakan kunci API akaun perkhidmatan daripada OpenCode Console.",
@@ -954,7 +954,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Tutup",
   "provider.connect.console.refreshFailed":
     "Akaun anda telah disambungkan, tetapi kami tidak dapat memuatkan model anda. Cuba lagi untuk memuat semula.",
-  "provider.connect.console.connected": "OpenCode disambungkan",
+  "provider.connect.console.connected": "COdo disambungkan",
   "provider.connect.console.noModels":
     "Akaun anda telah disambungkan, tetapi ruang kerja Console ini tiada model yang tersedia. Semak persediaannya dalam Console, kemudian muat semula.",
   "provider.connect.console.modelsLoading": "Model anda masih dimuatkan. Muat semula untuk menyemak lagi.",
@@ -1061,21 +1061,21 @@ export const dict = {
   "server.connect.link": "Pautan pasangan",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Tampal pautan pasangan penuh daripada opencode pair, atau daripada Tetapan → Pasangan pada komputer pelayan.",
+    "Tampal pautan pasangan penuh daripada codo pair, atau daripada Tetapan → Pasangan pada komputer pelayan.",
   "server.connect.password.prompt": "Tiada pautan pasangan?",
   "server.connect.password.use": "Gunakan kata laluan",
-  "server.connect.password.hint": "Untuk melihatnya, jalankan opencode service get password pada komputer pelayan.",
+  "server.connect.password.hint": "Untuk melihatnya, jalankan codo service get password pada komputer pelayan.",
   "server.connect.link.prompt": "Ada pautan pasangan?",
   "server.connect.link.use": "Gunakan pautan pasangan",
   "server.connect.pair.link": "Jalankan arahan ini pada komputer pelayan untuk mendapatkan pautan pasangan dan kod QR.",
   "server.connect.scan.failed":
     "Pelayar ini tidak dapat membaca kod QR. Masukkan butiran sambungan anda secara manual.",
   "server.connect.link.expired":
-    "Pautan pasangan ini telah tamat tempoh atau sudah digunakan. Jalankan opencode pair untuk mendapatkan yang baharu.",
+    "Pautan pasangan ini telah tamat tempoh atau sudah digunakan. Jalankan codo pair untuk mendapatkan yang baharu.",
   "server.connect.link.unreachable":
     "Tidak dapat mencapai {{url}}. Pastikan peranti ini boleh mencapai pelayan, kemudian cuba lagi.",
   "server.connect.link.legacy":
-    "Kod pasangan ini daripada versi OpenCode yang lebih lama. Kemas kini OpenCode pada pelayan, kemudian jalankan opencode pair semula.",
+    "Kod pasangan ini daripada versi COdo yang lebih lama. Kemas kini COdo pada pelayan, kemudian jalankan codo pair semula.",
   "server.connect.camera.native":
     "Halaman ini tidak boleh menggunakan kamera melalui HTTP. Tampal pautan pasangan di atas.",
   "dialog.server.signedOut":

@@ -705,8 +705,8 @@ export const dict = {
   "server.connect.address.invalid": "Sláðu inn gilt HTTP eða HTTPS netfang netþjóns.",
   "server.connect.failed": "Ekki tókst að tengjast. Athugaðu netfang netþjóns og lykilorð, reyndu svo aftur.",
   "server.connect.scan": "Skanna QR kóða",
-  "server.connect.scan.description": "Beindu myndavélinni þinni að QR kóðanum sem opencode pair sýnir.",
-  "server.connect.scan.invalid": "Þetta er ekki OpenCode pörunarkóði. Skannaðu kóðann sem opencode pair sýnir.",
+  "server.connect.scan.description": "Beindu myndavélinni þinni að QR kóðanum sem codo pair sýnir.",
+  "server.connect.scan.invalid": "Þetta er ekki COdo pörunarkóði. Skannaðu kóðann sem codo pair sýnir.",
   "server.connect.camera": "Pörun myndavél",
   "server.connect.camera.starting": "Opnar myndavél...",
   "server.connect.mixedContent":
@@ -846,7 +846,7 @@ export const dict = {
   "session.location.moving": "Færir setu…",
   "session.location.moveFailed": "Ekki tókst að færa setu",
   "server.thisComputer": "Þessi tölva",
-  "command.provider.connect.description": "Skráðu þig inn á OpenCode Go, OpenCode Console eða aðra líkanaþjónustu",
+  "command.provider.connect.description": "Skráðu þig inn á COdo Go, COdo Console eða aðra líkanaþjónustu",
   "command.config.reload": "Endurhlaða stillingum",
   "command.config.reload.description":
     "Endurhlaða fulltrúum, skipunum, færni, MCP-netþjónum og viðbótum úr stillingunum þínum",
@@ -902,10 +902,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Tengja",
   "provider.connect.breadcrumb.label": "Tengingarskref",
   "provider.connect.methods.description": "Veldu hvernig á að tengja {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Reyna aftur",
-  "provider.connect.console.serviceKeyDescription": "Tengjast með API-lykli þjónustureiknings frá OpenCode Console.",
+  "provider.connect.console.serviceKeyDescription": "Tengjast með API-lykli þjónustureiknings frá COdo Console.",
   "provider.connect.console.instructions":
     "Haltu áfram í vafranum. Staðfestu að kóðinn sem birtist þar sé sá sami og hér fyrir neðan.",
   "provider.connect.console.deviceCode": "Tækjakóði",
@@ -928,7 +928,7 @@ export const dict = {
   "provider.connect.models.description": "Veldu líkan til að byrja með. Þú getur skipt um líkan hvenær sem er.",
   "provider.connect.models.available": "Tiltæk líkön",
   "provider.connect.chatgptWelcome.title": "ChatGPT tengt",
-  "provider.connect.chatgptWelcome.description": "Gjaldgengar beiðnir í OpenCode geta notað ChatGPT-áskriftina þína.",
+  "provider.connect.chatgptWelcome.description": "Gjaldgengar beiðnir í COdo geta notað ChatGPT-áskriftina þína.",
   "provider.connect.chatgptWelcome.usage": "Stjórnaðu notkun í stillingum ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Skilið",
   "provider.connect.models.list": "Líkön í boði frá {{provider}}",
@@ -938,7 +938,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Loka",
   "provider.connect.console.refreshFailed":
     "Reikningurinn þinn er tengdur en ekki tókst að hlaða líkönunum. Reyndu aftur til að endurnýja þau.",
-  "provider.connect.console.connected": "OpenCode tengt",
+  "provider.connect.console.connected": "COdo tengt",
   "provider.connect.console.noModels":
     "Reikningurinn þinn er tengdur en þetta Console-vinnusvæði hefur engin tiltæk líkön. Athugaðu uppsetninguna í Console og endurnýjaðu svo.",
   "provider.connect.console.modelsLoading": "Líkönin eru enn að hlaðast. Endurnýjaðu til að athuga aftur.",
@@ -1044,20 +1044,20 @@ export const dict = {
   "server.connect.link": "Pörunartengill",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Límdu allan pörunartengilinn úr opencode pair, eða úr Stillingar → Pörun á tölvu netþjónsins.",
+    "Límdu allan pörunartengilinn úr codo pair, eða úr Stillingar → Pörun á tölvu netþjónsins.",
   "server.connect.password.prompt": "Enginn pörunartengill?",
   "server.connect.password.use": "Nota lykilorð",
-  "server.connect.password.hint": "Keyrðu opencode service get password á tölvu netþjónsins til að sjá það.",
+  "server.connect.password.hint": "Keyrðu codo service get password á tölvu netþjónsins til að sjá það.",
   "server.connect.link.prompt": "Ertu með pörunartengil?",
   "server.connect.link.use": "Nota pörunartengil",
   "server.connect.pair.link": "Keyrðu þessa skipun á tölvu netþjónsins til að fá pörunartengil og QR-kóða.",
   "server.connect.scan.failed": "Þessi vafri gat ekki lesið QR-kóðann. Sláðu inn tengiupplýsingarnar handvirkt.",
   "server.connect.link.expired":
-    "Þessi pörunartengill er útrunninn eða hefur þegar verið notaður. Keyrðu opencode pair til að fá nýjan.",
+    "Þessi pörunartengill er útrunninn eða hefur þegar verið notaður. Keyrðu codo pair til að fá nýjan.",
   "server.connect.link.unreachable":
     "Ekki náðist samband við {{url}}. Athugaðu að þetta tæki nái sambandi við netþjóninn og reyndu svo aftur.",
   "server.connect.link.legacy":
-    "Þessi pörunarkóði er úr eldri útgáfu af OpenCode. Uppfærðu OpenCode á netþjóninum og keyrðu svo opencode pair aftur.",
+    "Þessi pörunarkóði er úr eldri útgáfu af COdo. Uppfærðu COdo á netþjóninum og keyrðu svo codo pair aftur.",
   "server.connect.camera.native":
     "Þessi síða getur ekki notað myndavélina yfir HTTP. Límdu pörunartengilinn hér fyrir ofan.",
   "dialog.server.signedOut":

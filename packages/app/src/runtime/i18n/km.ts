@@ -723,8 +723,8 @@ export const dict = {
   "server.connect.address.invalid": "បញ្ចូលអាសយដ្ឋានម៉ាស៊ីនមេ HTTP ឬ HTTPS ត្រឹមត្រូវ។",
   "server.connect.failed": "មិនអាចភ្ជាប់បានទេ។ សូមពិនិត្យអាសយដ្ឋានម៉ាស៊ីនមេ និងពាក្យសម្ងាត់ រួចព្យាយាមម្តងទៀត។",
   "server.connect.scan": "ស្កេនកូដ QR",
-  "server.connect.scan.description": "បង្ខំកាមេរ៉ារបស់អ្នកទៅកូដ QR ដែលបង្ហាញដោយ opencode pair។",
-  "server.connect.scan.invalid": "នេះមិនមែនជាកូដផ្គុំ OpenCode ទេ។ ស្កេនកូដដែលបង្ហាញដោយ opencode pair។",
+  "server.connect.scan.description": "បង្ខំកាមេរ៉ារបស់អ្នកទៅកូដ QR ដែលបង្ហាញដោយ codo pair។",
+  "server.connect.scan.invalid": "នេះមិនមែនជាកូដផ្គុំ COdo ទេ។ ស្កេនកូដដែលបង្ហាញដោយ codo pair។",
   "server.connect.camera": "កំពុងផ្គុំកាមេរ៉ា",
   "server.connect.camera.starting": "កំពុងបើកកាមេរ៉ា…",
   "server.connect.mixedContent":
@@ -854,7 +854,7 @@ export const dict = {
   "session.location.moving": "កំពុងផ្លាស់ទីសម័យ…",
   "session.location.moveFailed": "បរាជ័យក្នុងការផ្លាស់ទីសម័យ",
   "server.thisComputer": "កុំព្យូទ័រនេះ",
-  "command.provider.connect.description": "ចូលទៅ OpenCode Go, OpenCode Console ឬអ្នកផ្តល់សេវាម៉ូដែលផ្សេងទៀត",
+  "command.provider.connect.description": "ចូលទៅ COdo Go, COdo Console ឬអ្នកផ្តល់សេវាម៉ូដែលផ្សេងទៀត",
   "command.config.reload": "ផ្ទុកការកំណត់រចនាសម្ព័ន្ធឡើងវិញ",
   "command.config.reload.description":
     "ផ្ទុកភ្នាក់ងារ ពាក្យបញ្ជា ជំនាញ ម៉ាស៊ីនមេ MCP និងកម្មវិធីជំនួយពីការកំណត់របស់អ្នកឡើងវិញ",
@@ -910,10 +910,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "ភ្ជាប់",
   "provider.connect.breadcrumb.label": "ជំហានភ្ជាប់",
   "provider.connect.methods.description": "ជ្រើសរបៀបភ្ជាប់ {{provider}}។",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "ព្យាយាមម្តងទៀត",
-  "provider.connect.console.serviceKeyDescription": "ភ្ជាប់ដោយប្រើសោ API គណនីសេវាកម្មពី OpenCode Console។",
+  "provider.connect.console.serviceKeyDescription": "ភ្ជាប់ដោយប្រើសោ API គណនីសេវាកម្មពី COdo Console។",
   "provider.connect.console.instructions":
     "បន្តនៅក្នុងកម្មវិធីរុករករបស់អ្នក។ បញ្ជាក់ថាលេខកូដដែលបង្ហាញនៅទីនោះត្រូវគ្នានឹងលេខកូដខាងក្រោម។",
   "provider.connect.console.deviceCode": "លេខកូដឧបករណ៍",
@@ -935,7 +935,7 @@ export const dict = {
   "provider.connect.models.description": "ជ្រើសម៉ូដែលដើម្បីចាប់ផ្តើម។ អ្នកអាចប្តូរម៉ូដែលបានគ្រប់ពេល។",
   "provider.connect.models.available": "ម៉ូដែលដែលអាចប្រើបាន",
   "provider.connect.chatgptWelcome.title": "បានភ្ជាប់ ChatGPT",
-  "provider.connect.chatgptWelcome.description": "សំណើដែលមានសិទ្ធិនៅក្នុង OpenCode អាចប្រើគម្រោង ChatGPT របស់អ្នក។",
+  "provider.connect.chatgptWelcome.description": "សំណើដែលមានសិទ្ធិនៅក្នុង COdo អាចប្រើគម្រោង ChatGPT របស់អ្នក។",
   "provider.connect.chatgptWelcome.usage": "គ្រប់គ្រងការប្រើប្រាស់ក្នុងការកំណត់ ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "យល់ហើយ",
   "provider.connect.models.list": "ម៉ូដែលដែលមានពី {{provider}}",
@@ -945,7 +945,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "បិទ",
   "provider.connect.console.refreshFailed":
     "គណនីរបស់អ្នកបានភ្ជាប់ ប៉ុន្តែយើងមិនអាចផ្ទុកម៉ូដែលរបស់អ្នកបានទេ។ ព្យាយាមម្តងទៀតដើម្បីផ្ទុកវាឡើងវិញ។",
-  "provider.connect.console.connected": "បានភ្ជាប់ OpenCode",
+  "provider.connect.console.connected": "បានភ្ជាប់ COdo",
   "provider.connect.console.noModels":
     "គណនីរបស់អ្នកបានភ្ជាប់ ប៉ុន្តែកន្លែងធ្វើការ Console នេះមិនមានម៉ូដែលដែលអាចប្រើបានទេ។ ពិនិត្យការរៀបចំរបស់វានៅក្នុង Console រួចផ្ទុកឡើងវិញ។",
   "provider.connect.console.modelsLoading": "ម៉ូដែលរបស់អ្នកនៅតែកំពុងផ្ទុក។ ផ្ទុកឡើងវិញដើម្បីពិនិត្យម្តងទៀត។",
@@ -1052,20 +1052,20 @@ export const dict = {
   "server.connect.link": "តំណផ្គូផ្គង",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "បិទភ្ជាប់តំណផ្គូផ្គងពេញលេញពី opencode pair ឬពី ការកំណត់ → ការផ្គូផ្គង នៅលើកុំព្យូទ័ររបស់ម៉ាស៊ីនមេ។",
+    "បិទភ្ជាប់តំណផ្គូផ្គងពេញលេញពី codo pair ឬពី ការកំណត់ → ការផ្គូផ្គង នៅលើកុំព្យូទ័ររបស់ម៉ាស៊ីនមេ។",
   "server.connect.password.prompt": "គ្មានតំណផ្គូផ្គង?",
   "server.connect.password.use": "ប្រើពាក្យសម្ងាត់",
-  "server.connect.password.hint": "ដើម្បីមើលវា សូមដំណើរការ opencode service get password នៅលើកុំព្យូទ័ររបស់ម៉ាស៊ីនមេ។",
+  "server.connect.password.hint": "ដើម្បីមើលវា សូមដំណើរការ codo service get password នៅលើកុំព្យូទ័ររបស់ម៉ាស៊ីនមេ។",
   "server.connect.link.prompt": "មានតំណផ្គូផ្គង?",
   "server.connect.link.use": "ប្រើតំណផ្គូផ្គង",
   "server.connect.pair.link": "ដំណើរការពាក្យបញ្ជានេះនៅលើកុំព្យូទ័ររបស់ម៉ាស៊ីនមេ ដើម្បីទទួលបានតំណផ្គូផ្គង និងកូដ QR។",
   "server.connect.scan.failed": "កម្មវិធីរុករកនេះមិនអាចអានកូដ QR បានទេ។ បញ្ចូលព័ត៌មានការតភ្ជាប់របស់អ្នកដោយដៃ។",
   "server.connect.link.expired":
-    "តំណផ្គូផ្គងនេះបានផុតកំណត់ ឬត្រូវបានប្រើរួចហើយ។ ដំណើរការ opencode pair ដើម្បីទទួលបានតំណថ្មី។",
+    "តំណផ្គូផ្គងនេះបានផុតកំណត់ ឬត្រូវបានប្រើរួចហើយ។ ដំណើរការ codo pair ដើម្បីទទួលបានតំណថ្មី។",
   "server.connect.link.unreachable":
     "មិនអាចទៅដល់ {{url}} បានទេ។ ពិនិត្យថាឧបករណ៍នេះអាចទៅដល់ម៉ាស៊ីនមេ រួចព្យាយាមម្តងទៀត។",
   "server.connect.link.legacy":
-    "លេខកូដផ្គូផ្គងនេះមកពីកំណែចាស់របស់ OpenCode។ ធ្វើបច្ចុប្បន្នភាព OpenCode នៅលើម៉ាស៊ីនមេ រួចដំណើរការ opencode pair ម្តងទៀត។",
+    "លេខកូដផ្គូផ្គងនេះមកពីកំណែចាស់របស់ COdo។ ធ្វើបច្ចុប្បន្នភាព COdo នៅលើម៉ាស៊ីនមេ រួចដំណើរការ codo pair ម្តងទៀត។",
   "server.connect.camera.native": "ទំព័រនេះមិនអាចប្រើកាមេរ៉ាតាម HTTP បានទេ។ បិទភ្ជាប់តំណផ្គូផ្គងខាងលើ។",
   "dialog.server.signedOut":
     "ការចូលគណនីរបស់អ្នកសម្រាប់ម៉ាស៊ីនមេនេះលែងមានសុពលភាពហើយ។ បិទភ្ជាប់តំណផ្គូផ្គងថ្មី ឬបញ្ចូលពាក្យសម្ងាត់ម៉ាស៊ីនមេ។",

@@ -24,8 +24,8 @@ export const dict = {
   "server.connect.failed":
     "Yhteyttä ei voitu muodostaa. Tarkista palvelimen osoite ja salasana ja yritä sitten uudelleen.",
   "server.connect.scan": "Skannaa QR-koodi",
-  "server.connect.scan.description": "Suuntaa kamerasi QR-koodiin, joka näkyy opencode pair:ssä.",
-  "server.connect.scan.invalid": "Tämä ei ole OpenCode-pariliitoskoodi. Skannaa opencode pair:n näyttämä koodi.",
+  "server.connect.scan.description": "Suuntaa kamerasi QR-koodiin, joka näkyy codo pair:ssä.",
+  "server.connect.scan.invalid": "Tämä ei ole COdo-pariliitoskoodi. Skannaa codo pair:n näyttämä koodi.",
   "server.connect.camera": "Kameraparin muodostaminen",
   "server.connect.camera.starting": "Avataan kameraa…",
   "server.connect.mixedContent":
@@ -920,10 +920,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Yhdistä",
   "provider.connect.breadcrumb.label": "Yhdistämisen vaiheet",
   "provider.connect.methods.description": "Valitse, miten {{provider}} yhdistetään.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Yritä uudelleen",
-  "provider.connect.console.serviceKeyDescription": "Yhdistä OpenCode Consolen palvelutilin API-avaimella.",
+  "provider.connect.console.serviceKeyDescription": "Yhdistä COdo Consolen palvelutilin API-avaimella.",
   "provider.connect.console.instructions": "Jatka selaimessa. Varmista, että siellä näkyvä koodi vastaa alla olevaa.",
   "provider.connect.console.deviceCode": "Laitekoodi",
   "provider.connect.console.deviceCode.label": "Laitekoodi: {{code}}",
@@ -945,7 +945,7 @@ export const dict = {
   "provider.connect.models.description": "Valitse malli, jolla aloitat. Voit vaihtaa mallia milloin tahansa.",
   "provider.connect.models.available": "Saatavilla olevat mallit",
   "provider.connect.chatgptWelcome.title": "ChatGPT yhdistetty",
-  "provider.connect.chatgptWelcome.description": "Kelpoiset OpenCoden pyynnöt voivat käyttää ChatGPT-tilaustasi.",
+  "provider.connect.chatgptWelcome.description": "Kelpoiset COdon pyynnöt voivat käyttää ChatGPT-tilaustasi.",
   "provider.connect.chatgptWelcome.usage": "Hallitse käyttöä ChatGPT:n asetuksissa",
   "provider.connect.chatgptWelcome.confirm": "Selvä",
   "provider.connect.models.list": "Palveluntarjoajan {{provider}} mallit",
@@ -955,7 +955,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Sulje",
   "provider.connect.console.refreshFailed":
     "Tilisi on yhdistetty, mutta malleja ei voitu ladata. Päivitä ne yrittämällä uudelleen.",
-  "provider.connect.console.connected": "OpenCode yhdistetty",
+  "provider.connect.console.connected": "COdo yhdistetty",
   "provider.connect.console.noModels":
     "Tilisi on yhdistetty, mutta tässä Console-työtilassa ei ole saatavilla malleja. Tarkista sen asetukset Consolessa ja päivitä sitten.",
   "provider.connect.console.modelsLoading": "Mallejasi ladataan vielä. Tarkista uudelleen päivittämällä.",
@@ -1060,20 +1060,20 @@ export const dict = {
   "server.connect.link": "Pariliitoslinkki",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Liitä koko pariliitoslinkki komennosta opencode pair tai palvelimen tietokoneen kohdasta Asetukset → Pariliitos.",
+    "Liitä koko pariliitoslinkki komennosta codo pair tai palvelimen tietokoneen kohdasta Asetukset → Pariliitos.",
   "server.connect.password.prompt": "Eikö pariliitoslinkkiä ole?",
   "server.connect.password.use": "Käytä salasanaa",
-  "server.connect.password.hint": "Näet sen suorittamalla palvelimen tietokoneella opencode service get password.",
+  "server.connect.password.hint": "Näet sen suorittamalla palvelimen tietokoneella codo service get password.",
   "server.connect.link.prompt": "Onko sinulla pariliitoslinkki?",
   "server.connect.link.use": "Käytä pariliitoslinkkiä",
   "server.connect.pair.link": "Suorita tämä komento palvelimen tietokoneella saadaksesi pariliitoslinkin ja QR-koodin.",
   "server.connect.scan.failed": "Tämä selain ei pystynyt lukemaan QR-koodia. Syötä yhteystietosi manuaalisesti.",
   "server.connect.link.expired":
-    "Tämä pariliitoslinkki on vanhentunut tai jo käytetty. Hae uusi suorittamalla opencode pair.",
+    "Tämä pariliitoslinkki on vanhentunut tai jo käytetty. Hae uusi suorittamalla codo pair.",
   "server.connect.link.unreachable":
     "Osoitteeseen {{url}} ei saatu yhteyttä. Varmista, että tämä laite tavoittaa palvelimen, ja yritä uudelleen.",
   "server.connect.link.legacy":
-    "Tämä pariliitoskoodi on OpenCoden vanhemmasta versiosta. Päivitä OpenCode palvelimella ja suorita sitten opencode pair uudelleen.",
+    "Tämä pariliitoskoodi on COdon vanhemmasta versiosta. Päivitä COdo palvelimella ja suorita sitten codo pair uudelleen.",
   "server.connect.camera.native":
     "Tämä sivu ei voi käyttää kameraa HTTP:n kautta. Liitä pariliitoslinkki yllä olevaan kenttään.",
   "dialog.server.signedOut":

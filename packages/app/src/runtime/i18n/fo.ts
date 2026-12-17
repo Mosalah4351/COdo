@@ -713,8 +713,8 @@ export const dict = {
   "server.connect.address.invalid": "Skriva eina gylduga HTTP ella HTTPS ambætaraadressu.",
   "server.connect.failed": "Fekk ikki samband. Kanna ambætaraadressuna og loyniorðið, og royn síðani aftur.",
   "server.connect.scan": "Skanna QR-kotu",
-  "server.connect.scan.description": "Peika myndatólið á QR-kotuna, sum opencode pair vísir.",
-  "server.connect.scan.invalid": "Hetta er ikki ein OpenCode paringarkoda. Skanna kotuna, sum opencode pair vísir.",
+  "server.connect.scan.description": "Peika myndatólið á QR-kotuna, sum codo pair vísir.",
+  "server.connect.scan.invalid": "Hetta er ikki ein COdo paringarkoda. Skanna kotuna, sum codo pair vísir.",
   "server.connect.camera": "Para myndatól",
   "server.connect.camera.starting": "Opna myndatól...",
   "server.connect.mixedContent":
@@ -858,7 +858,7 @@ export const dict = {
   "session.location.moving": "Flytur setu…",
   "session.location.moveFailed": "Tað eydnaðist ikki at flyta setuna",
   "server.thisComputer": "Hendan teldan",
-  "command.provider.connect.description": "Rita inn á OpenCode Go, OpenCode Console ella ein annan modellveitara",
+  "command.provider.connect.description": "Rita inn á COdo Go, COdo Console ella ein annan modellveitara",
   "command.config.reload": "Endurles uppseting",
   "command.config.reload.description":
     "Endurles agentar, skipanir, førleikar, MCP ambætarar og tilskot frá uppsetingini",
@@ -914,8 +914,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Samband",
   "provider.connect.breadcrumb.label": "Sambandsstig",
   "provider.connect.methods.description": "Vel hvussu {{provider}} skal knýtast saman.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Royn aftur",
   "provider.connect.console.serviceKeyDescription":
     "Set samband við einum API-lykli til tænastukontu úr OpenCode Console.",
@@ -941,7 +941,7 @@ export const dict = {
   "provider.connect.models.description": "Vel eitt modell at byrja við. Tú kanst skifta modell nær tú vilt.",
   "provider.connect.models.available": "Tøk modell",
   "provider.connect.chatgptWelcome.title": "ChatGPT tengt",
-  "provider.connect.chatgptWelcome.description": "Hóskandi umbønir í OpenCode kunnu brúka ChatGPT-ætlanina hjá tær.",
+  "provider.connect.chatgptWelcome.description": "Hóskandi umbønir í COdo kunnu brúka ChatGPT-ætlanina hjá tær.",
   "provider.connect.chatgptWelcome.usage": "Umsit nýtslu í ChatGPT-innstillingunum",
   "provider.connect.chatgptWelcome.confirm": "Skilt",
   "provider.connect.models.list": "Modell tøk frá {{provider}}",
@@ -951,7 +951,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Lat aftur",
   "provider.connect.console.refreshFailed":
     "Kontan er tengd, men vit kundu ikki heinta modellini. Royn aftur fyri at dagføra tey.",
-  "provider.connect.console.connected": "OpenCode tengt",
+  "provider.connect.console.connected": "COdo tengt",
   "provider.connect.console.noModels":
     "Kontan er tengd, men hetta Console workspace hevur eingi tøk modell. Kanna uppsetingina í Console og dagfør síðani.",
   "provider.connect.console.modelsLoading": "Modellini verða enn heintað. Dagfør fyri at kanna aftur.",
@@ -1057,20 +1057,20 @@ export const dict = {
   "server.connect.link": "Paringarleinki",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Set alt paringarleinkið inn frá opencode pair, ella frá Innstillingar → Paring á teldu ambætarans.",
+    "Set alt paringarleinkið inn frá codo pair, ella frá Innstillingar → Paring á teldu ambætarans.",
   "server.connect.password.prompt": "Einki paringarleinki?",
   "server.connect.password.use": "Brúka loyniorð",
-  "server.connect.password.hint": "Fyri at síggja tað, koyr opencode service get password á teldu ambætarans.",
+  "server.connect.password.hint": "Fyri at síggja tað, koyr codo service get password á teldu ambætarans.",
   "server.connect.link.prompt": "Hevur tú eitt paringarleinki?",
   "server.connect.link.use": "Brúka paringarleinki",
   "server.connect.pair.link": "Koyr hesa skipanina á teldu ambætarans fyri at fáa eitt paringarleinki og eina QR-kotu.",
   "server.connect.scan.failed": "Hesin kagin kundi ikki lesa QR-kotuna. Skriva sambandsupplýsingarnar manuelt.",
   "server.connect.link.expired":
-    "Hetta paringarleinkið er útgingið ella longu brúkt. Koyr opencode pair fyri at fáa eitt nýtt.",
+    "Hetta paringarleinkið er útgingið ella longu brúkt. Koyr codo pair fyri at fáa eitt nýtt.",
   "server.connect.link.unreachable":
     "Kundi ikki røkka {{url}}. Kanna at henda eindin røkkur ambætaran, og royn síðani aftur.",
   "server.connect.link.legacy":
-    "Henda paringarkotan er frá eini eldri útgávu av OpenCode. Dagfør OpenCode á ambætaranum, og koyr síðani opencode pair aftur.",
+    "Henda paringarkotan er frá eini eldri útgávu av COdo. Dagfør COdo á ambætaranum, og koyr síðani codo pair aftur.",
   "server.connect.camera.native": "Henda síðan kann ikki brúka myndatólið yvir HTTP. Set paringarleinkið inn omanfyri.",
   "dialog.server.signedOut":
     "Innritanin á hesum ambætaranum er ikki gyldug longur. Set eitt nýtt paringarleinki inn, ella skriva loyniorðið hjá ambætaranum.",

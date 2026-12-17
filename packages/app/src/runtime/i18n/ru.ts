@@ -807,7 +807,7 @@ export const dict = {
   "server.connect.failed": "Не удалось подключиться. Проверьте адрес сервера и пароль, затем попробуйте снова.",
   "server.connect.scan": "Сканировать QR-код",
   "server.connect.scan.description": "Наведите камеру на QR-код, показанный парой opencode.",
-  "server.connect.scan.invalid": "Это не код пары OpenCode. Сканируйте код, показанный парой opencode.",
+  "server.connect.scan.invalid": "Это не код пары COdo. Сканируйте код, показанный парой opencode.",
   "server.connect.camera": "Сопряжение камеры",
   "server.connect.camera.starting": "Открытие камеры…",
   "server.connect.mixedContent":
@@ -953,7 +953,7 @@ export const dict = {
   "session.location.moving": "Перемещение сессии…",
   "session.location.moveFailed": "Не удалось переместить сессию",
   "server.thisComputer": "Этот компьютер",
-  "command.provider.connect.description": "Войти в OpenCode Go, OpenCode Console или у другого провайдера моделей",
+  "command.provider.connect.description": "Войти в COdo Go, COdo Console или у другого провайдера моделей",
   "command.config.reload": "Перезагрузить конфигурацию",
   "command.config.reload.description": "Перезагрузить агентов, команды, навыки, серверы MCP и плагины из конфигурации",
   "command.config.reload.pending": "Перезагрузка конфигурации…",
@@ -1010,8 +1010,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Подключение",
   "provider.connect.breadcrumb.label": "Шаги подключения",
   "provider.connect.methods.description": "Выберите способ подключения {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Повторить",
   "provider.connect.console.serviceKeyDescription":
     "Подключиться с помощью ключа API сервисного аккаунта из OpenCode Console.",
@@ -1039,7 +1039,7 @@ export const dict = {
   "provider.connect.models.description": "Выберите модель для начала. Сменить модель можно в любой момент.",
   "provider.connect.models.available": "Доступные модели",
   "provider.connect.chatgptWelcome.title": "ChatGPT подключён",
-  "provider.connect.chatgptWelcome.description": "Подходящие запросы в OpenCode могут использовать ваш план ChatGPT.",
+  "provider.connect.chatgptWelcome.description": "Подходящие запросы в COdo могут использовать ваш план ChatGPT.",
   "provider.connect.chatgptWelcome.usage": "Управляйте использованием в настройках ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Понятно",
   "provider.connect.models.list": "Модели, доступные у {{provider}}",
@@ -1049,7 +1049,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Закрыть",
   "provider.connect.console.refreshFailed":
     "Аккаунт подключён, но не удалось загрузить модели. Повторите попытку, чтобы обновить их.",
-  "provider.connect.console.connected": "OpenCode подключён",
+  "provider.connect.console.connected": "COdo подключён",
   "provider.connect.console.noModels":
     "Аккаунт подключён, но в этом рабочем пространстве Console нет доступных моделей. Проверьте его настройки в Console и обновите.",
   "provider.connect.console.modelsLoading": "Модели ещё загружаются. Обновите, чтобы проверить снова.",
@@ -1154,22 +1154,22 @@ export const dict = {
   "server.connect.link": "Ссылка сопряжения",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Вставьте полную ссылку сопряжения из opencode pair или из «Настройки → Сопряжение» на компьютере с сервером.",
+    "Вставьте полную ссылку сопряжения из codo pair или из «Настройки → Сопряжение» на компьютере с сервером.",
   "server.connect.password.prompt": "Нет ссылки сопряжения?",
   "server.connect.password.use": "Использовать пароль",
   "server.connect.password.hint":
-    "Чтобы его увидеть, выполните opencode service get password на компьютере с сервером.",
+    "Чтобы его увидеть, выполните codo service get password на компьютере с сервером.",
   "server.connect.link.prompt": "Есть ссылка сопряжения?",
   "server.connect.link.use": "Использовать ссылку сопряжения",
   "server.connect.pair.link":
     "Выполните эту команду на компьютере с сервером, чтобы получить ссылку сопряжения и QR-код.",
   "server.connect.scan.failed": "Этот браузер не смог прочитать QR-код. Введите данные подключения вручную.",
   "server.connect.link.expired":
-    "Срок действия ссылки сопряжения истёк или она уже использована. Выполните opencode pair, чтобы получить новую.",
+    "Срок действия ссылки сопряжения истёк или она уже использована. Выполните codo pair, чтобы получить новую.",
   "server.connect.link.unreachable":
     "Не удалось подключиться к {{url}}. Проверьте, что это устройство может достучаться до сервера, и повторите попытку.",
   "server.connect.link.legacy":
-    "Этот код сопряжения из старой версии OpenCode. Обновите OpenCode на сервере, затем снова выполните opencode pair.",
+    "Этот код сопряжения из старой версии COdo. Обновите COdo на сервере, затем снова выполните codo pair.",
   "server.connect.camera.native": "Эта страница не может использовать камеру по HTTP. Вставьте ссылку сопряжения выше.",
   "dialog.server.signedOut":
     "Ваш вход на этот сервер больше не действителен. Вставьте новую ссылку сопряжения или введите пароль сервера.",

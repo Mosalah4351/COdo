@@ -728,8 +728,8 @@ export const dict = {
   "server.connect.address.invalid": "یک نشانی معتبر سرور HTTP یا HTTPS وارد کنید.",
   "server.connect.failed": "اتصال ممکن نشد. نشانی سرور و گذرواژه را بررسی کنید و دوباره تلاش کنید.",
   "server.connect.scan": "پویش کد QR",
-  "server.connect.scan.description": "دوربین را به‌سمت کد QR نمایش‌داده‌شده توسط opencode pair بگیرید.",
-  "server.connect.scan.invalid": "این کد جفت‌سازی OpenCode نیست. کدی را پویش کنید که opencode pair نشان می‌دهد.",
+  "server.connect.scan.description": "دوربین را به‌سمت کد QR نمایش‌داده‌شده توسط codo pair بگیرید.",
+  "server.connect.scan.invalid": "این کد جفت‌سازی COdo نیست. کدی را پویش کنید که codo pair نشان می‌دهد.",
   "server.connect.camera": "دوربین جفت‌سازی",
   "server.connect.camera.starting": "در حال باز کردن دوربین…",
   "server.connect.mixedContent":
@@ -861,7 +861,7 @@ export const dict = {
   "session.location.moving": "در حال انتقال جلسه…",
   "session.location.moveFailed": "انتقال جلسه ناموفق بود",
   "server.thisComputer": "این رایانه",
-  "command.provider.connect.description": "ورود به OpenCode Go، ‏OpenCode Console یا ارائه‌دهنده مدل دیگر",
+  "command.provider.connect.description": "ورود به COdo Go، ‏COdo Console یا ارائه‌دهنده مدل دیگر",
   "command.config.reload": "بارگیری مجدد پیکربندی",
   "command.config.reload.description":
     "بارگیری مجدد عامل‌ها، دستورها، مهارت‌ها، سرورهای MCP و افزونه‌ها از پیکربندی شما",
@@ -917,10 +917,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "اتصال",
   "provider.connect.breadcrumb.label": "مراحل اتصال",
   "provider.connect.methods.description": "روش اتصال ⁨{{provider}}⁩ را انتخاب کنید.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "تلاش دوباره",
-  "provider.connect.console.serviceKeyDescription": "با کلید API حساب سرویس از OpenCode Console متصل شوید.",
+  "provider.connect.console.serviceKeyDescription": "با کلید API حساب سرویس از COdo Console متصل شوید.",
   "provider.connect.console.instructions":
     "در مرورگر خود ادامه دهید. مطمئن شوید کدی که آنجا نمایش داده می‌شود با کد زیر یکسان است.",
   "provider.connect.console.deviceCode": "کد دستگاه",
@@ -951,7 +951,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "بستن",
   "provider.connect.console.refreshFailed":
     "حساب شما متصل است، اما بارگیری مدل‌ها ممکن نشد. برای تازه‌سازی دوباره تلاش کنید.",
-  "provider.connect.console.connected": "OpenCode متصل شد",
+  "provider.connect.console.connected": "COdo متصل شد",
   "provider.connect.console.noModels":
     "حساب شما متصل است، اما این فضای کاری Console هیچ مدل در دسترسی ندارد. تنظیمات آن را در Console بررسی کنید و سپس تازه‌سازی کنید.",
   "provider.connect.console.modelsLoading": "مدل‌های شما هنوز در حال بارگیری‌اند. برای بررسی دوباره، تازه‌سازی کنید.",
@@ -1057,20 +1057,20 @@ export const dict = {
   "server.connect.link": "پیوند جفت‌سازی",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "پیوند کامل جفت‌سازی را از opencode pair یا از «تنظیمات ← جفت‌سازی» در رایانه سرور بچسبانید.",
+    "پیوند کامل جفت‌سازی را از codo pair یا از «تنظیمات ← جفت‌سازی» در رایانه سرور بچسبانید.",
   "server.connect.password.prompt": "پیوند جفت‌سازی ندارید؟",
   "server.connect.password.use": "استفاده از گذرواژه",
-  "server.connect.password.hint": "برای دیدن آن، در رایانه سرور opencode service get password را اجرا کنید.",
+  "server.connect.password.hint": "برای دیدن آن، در رایانه سرور codo service get password را اجرا کنید.",
   "server.connect.link.prompt": "پیوند جفت‌سازی دارید؟",
   "server.connect.link.use": "استفاده از پیوند جفت‌سازی",
   "server.connect.pair.link": "این دستور را در رایانه سرور اجرا کنید تا پیوند جفت‌سازی و کد QR بگیرید.",
   "server.connect.scan.failed": "این مرورگر نتوانست کد QR را بخواند. جزئیات اتصال را دستی وارد کنید.",
   "server.connect.link.expired":
-    "این پیوند جفت‌سازی منقضی شده یا قبلاً استفاده شده است. برای دریافت پیوند جدید opencode pair را اجرا کنید.",
+    "این پیوند جفت‌سازی منقضی شده یا قبلاً استفاده شده است. برای دریافت پیوند جدید codo pair را اجرا کنید.",
   "server.connect.link.unreachable":
     "دسترسی به ⁨{{url}}⁩ ممکن نشد. مطمئن شوید این دستگاه به سرور دسترسی دارد و دوباره تلاش کنید.",
   "server.connect.link.legacy":
-    "این کد جفت‌سازی از نسخه قدیمی‌تر OpenCode است. OpenCode را روی سرور به‌روزرسانی کنید و دوباره opencode pair را اجرا کنید.",
+    "این کد جفت‌سازی از نسخه قدیمی‌تر COdo است. COdo را روی سرور به‌روزرسانی کنید و دوباره codo pair را اجرا کنید.",
   "server.connect.camera.native":
     "این صفحه نمی‌تواند از طریق HTTP از دوربین استفاده کند. پیوند جفت‌سازی را در بالا بچسبانید.",
   "dialog.server.signedOut":

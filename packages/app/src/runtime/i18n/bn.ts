@@ -732,7 +732,7 @@ export const dict = {
   "server.connect.failed": "সংযোগ করা যায়নি। সার্ভার ঠিকানা এবং পাসওয়ার্ড পরীক্ষা করুন, তারপর আবার চেষ্টা করুন.",
   "server.connect.scan": "QR কোড স্ক্যান করুন",
   "server.connect.scan.description": "আপনার ক্যামেরাকে ওপেনকোড পেয়ার দ্বারা দেখানো QR কোডে নির্দেশ করুন৷",
-  "server.connect.scan.invalid": "এটি একটি OpenCode পেয়ারিং কোড নয়৷ ওপেনকোড পেয়ার দ্বারা দেখানো কোডটি স্ক্যান করুন।",
+  "server.connect.scan.invalid": "এটি একটি COdo পেয়ারিং কোড নয়৷ ওপেনকোড পেয়ার দ্বারা দেখানো কোডটি স্ক্যান করুন।",
   "server.connect.camera": "পেয়ারিং ক্যামেরা",
   "server.connect.camera.starting": "ক্যামেরা খোলা হচ্ছে...",
   "server.connect.mixedContent":
@@ -866,7 +866,7 @@ export const dict = {
   "session.location.moving": "সেশন সরানো হচ্ছে…",
   "session.location.moveFailed": "সেশন সরানো যায়নি",
   "server.thisComputer": "এই কম্পিউটার",
-  "command.provider.connect.description": "OpenCode Go, OpenCode Console বা অন্য কোনো মডেল প্রদানকারীতে সাইন ইন করুন",
+  "command.provider.connect.description": "COdo Go, COdo Console বা অন্য কোনো মডেল প্রদানকারীতে সাইন ইন করুন",
   "command.config.reload": "কনফিগারেশন পুনরায় লোড করুন",
   "command.config.reload.description":
     "আপনার কনফিগ থেকে এজেন্ট, কমান্ড, দক্ষতা, MCP সার্ভার এবং প্লাগইন পুনরায় লোড করুন",
@@ -922,8 +922,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "সংযোগ",
   "provider.connect.breadcrumb.label": "সংযোগের ধাপ",
   "provider.connect.methods.description": "{{provider}} কীভাবে সংযুক্ত করবেন তা বেছে নিন।",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "আবার চেষ্টা করুন",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console-এর একটি সার্ভিস-অ্যাকাউন্ট API কী ব্যবহার করে সংযোগ করুন।",
@@ -959,7 +959,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "বন্ধ",
   "provider.connect.console.refreshFailed":
     "আপনার অ্যাকাউন্ট সংযুক্ত হয়েছে, কিন্তু আপনার মডেল লোড করা যায়নি। রিফ্রেশ করতে আবার চেষ্টা করুন।",
-  "provider.connect.console.connected": "OpenCode সংযুক্ত",
+  "provider.connect.console.connected": "COdo সংযুক্ত",
   "provider.connect.console.noModels":
     "আপনার অ্যাকাউন্ট সংযুক্ত হয়েছে, কিন্তু এই Console ওয়ার্কস্পেসে কোনো মডেল উপলব্ধ নেই। Console-এ এর সেটআপ পরীক্ষা করুন, তারপর রিফ্রেশ করুন।",
   "provider.connect.console.modelsLoading": "আপনার মডেল এখনও লোড হচ্ছে। আবার পরীক্ষা করতে রিফ্রেশ করুন।",
@@ -1065,20 +1065,20 @@ export const dict = {
   "server.connect.link": "পেয়ারিং লিঙ্ক",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "opencode pair থেকে, বা সার্ভারের কম্পিউটারে সেটিংস → পেয়ারিং থেকে সম্পূর্ণ পেয়ারিং লিঙ্কটি পেস্ট করুন।",
+    "codo pair থেকে, বা সার্ভারের কম্পিউটারে সেটিংস → পেয়ারিং থেকে সম্পূর্ণ পেয়ারিং লিঙ্কটি পেস্ট করুন।",
   "server.connect.password.prompt": "পেয়ারিং লিঙ্ক নেই?",
   "server.connect.password.use": "পাসওয়ার্ড ব্যবহার করুন",
-  "server.connect.password.hint": "এটি দেখতে, সার্ভারের কম্পিউটারে opencode service get password চালান।",
+  "server.connect.password.hint": "এটি দেখতে, সার্ভারের কম্পিউটারে codo service get password চালান।",
   "server.connect.link.prompt": "পেয়ারিং লিঙ্ক আছে?",
   "server.connect.link.use": "পেয়ারিং লিঙ্ক ব্যবহার করুন",
   "server.connect.pair.link": "পেয়ারিং লিঙ্ক ও QR কোড পেতে সার্ভারের কম্পিউটারে এই কমান্ডটি চালান।",
   "server.connect.scan.failed": "এই ব্রাউজার QR কোডটি পড়তে পারেনি। আপনার সংযোগের বিবরণ ম্যানুয়ালি লিখুন।",
   "server.connect.link.expired":
-    "এই পেয়ারিং লিঙ্কের মেয়াদ শেষ হয়েছে বা এটি ইতিমধ্যে ব্যবহার করা হয়েছে। নতুন একটি পেতে opencode pair চালান।",
+    "এই পেয়ারিং লিঙ্কের মেয়াদ শেষ হয়েছে বা এটি ইতিমধ্যে ব্যবহার করা হয়েছে। নতুন একটি পেতে codo pair চালান।",
   "server.connect.link.unreachable":
     "{{url}}-এ পৌঁছানো যায়নি। এই ডিভাইস সার্ভারে পৌঁছাতে পারে কিনা পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।",
   "server.connect.link.legacy":
-    "এই পেয়ারিং কোডটি OpenCode-এর একটি পুরোনো সংস্করণের। সার্ভারে OpenCode আপডেট করুন, তারপর আবার opencode pair চালান।",
+    "এই পেয়ারিং কোডটি COdo-এর একটি পুরোনো সংস্করণের। সার্ভারে COdo আপডেট করুন, তারপর আবার codo pair চালান।",
   "server.connect.camera.native": "এই পৃষ্ঠা HTTP-তে ক্যামেরা ব্যবহার করতে পারে না। উপরে পেয়ারিং লিঙ্কটি পেস্ট করুন।",
   "dialog.server.signedOut":
     "এই সার্ভারের জন্য আপনার সাইন-ইন আর বৈধ নয়। একটি নতুন পেয়ারিং লিঙ্ক পেস্ট করুন, অথবা সার্ভারের পাসওয়ার্ড লিখুন।",

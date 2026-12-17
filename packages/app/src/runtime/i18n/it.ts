@@ -23,9 +23,9 @@ export const dict = {
   "server.connect.address.invalid": "Inserisci un indirizzo server HTTP o HTTPS valido.",
   "server.connect.failed": "Impossibile connettersi. Controlla l'indirizzo del server e la password, quindi riprova.",
   "server.connect.scan": "Scansiona il codice QR",
-  "server.connect.scan.description": "Punta la fotocamera sul codice QR mostrato da opencode pair.",
+  "server.connect.scan.description": "Punta la fotocamera sul codice QR mostrato da codo pair.",
   "server.connect.scan.invalid":
-    "Questo non è un codice di abbinamento OpenCode. Scansiona il codice mostrato da opencode pair.",
+    "Questo non è un codice di abbinamento COdo. Scansiona il codice mostrato da codo pair.",
   "server.connect.camera": "Associazione della fotocamera",
   "server.connect.camera.starting": "Apertura della fotocamera…",
   "server.connect.mixedContent":
@@ -887,7 +887,7 @@ export const dict = {
   "session.location.moving": "Spostamento della sessione…",
   "session.location.moveFailed": "Impossibile spostare la sessione",
   "server.thisComputer": "Questo computer",
-  "command.provider.connect.description": "Accedi a OpenCode Go, OpenCode Console o a un altro provider di modelli",
+  "command.provider.connect.description": "Accedi a COdo Go, COdo Console o a un altro provider di modelli",
   "command.config.reload": "Ricarica configurazione",
   "command.config.reload.description": "Ricarica agenti, comandi, skill, server MCP e plugin dalla configurazione",
   "command.config.reload.pending": "Ricaricamento della configurazione…",
@@ -942,8 +942,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Connetti",
   "provider.connect.breadcrumb.label": "Passaggi di connessione",
   "provider.connect.methods.description": "Scegli come connettere {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Riprova",
   "provider.connect.console.serviceKeyDescription":
     "Connettiti con una chiave API di un account di servizio di OpenCode Console.",
@@ -969,7 +969,7 @@ export const dict = {
   "provider.connect.models.description": "Scegli un modello per iniziare. Puoi cambiarlo in qualsiasi momento.",
   "provider.connect.models.available": "Modelli disponibili",
   "provider.connect.chatgptWelcome.title": "ChatGPT connesso",
-  "provider.connect.chatgptWelcome.description": "Le richieste idonee in OpenCode possono usare il tuo piano ChatGPT.",
+  "provider.connect.chatgptWelcome.description": "Le richieste idonee in COdo possono usare il tuo piano ChatGPT.",
   "provider.connect.chatgptWelcome.usage": "Gestisci l'utilizzo nelle impostazioni di ChatGPT",
   "provider.connect.chatgptWelcome.confirm": "Ho capito",
   "provider.connect.models.list": "Modelli disponibili da {{provider}}",
@@ -979,7 +979,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Chiudi",
   "provider.connect.console.refreshFailed":
     "Il tuo account è connesso, ma non è stato possibile caricare i modelli. Riprova per aggiornarli.",
-  "provider.connect.console.connected": "OpenCode connesso",
+  "provider.connect.console.connected": "COdo connesso",
   "provider.connect.console.noModels":
     "Il tuo account è connesso, ma quest'area di lavoro di Console non ha modelli disponibili. Controlla la configurazione in Console, poi aggiorna.",
   "provider.connect.console.modelsLoading": "I modelli sono ancora in caricamento. Aggiorna per controllare di nuovo.",
@@ -1085,10 +1085,10 @@ export const dict = {
   "server.connect.link": "Link di abbinamento",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Incolla il link di abbinamento completo da opencode pair o da Impostazioni → Abbinamento sul computer del server.",
+    "Incolla il link di abbinamento completo da codo pair o da Impostazioni → Abbinamento sul computer del server.",
   "server.connect.password.prompt": "Nessun link di abbinamento?",
   "server.connect.password.use": "Usa password",
-  "server.connect.password.hint": "Per vederla, esegui opencode service get password sul computer del server.",
+  "server.connect.password.hint": "Per vederla, esegui codo service get password sul computer del server.",
   "server.connect.link.prompt": "Hai un link di abbinamento?",
   "server.connect.link.use": "Usa link di abbinamento",
   "server.connect.pair.link":
@@ -1096,11 +1096,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Questo browser non riesce a leggere il codice QR. Inserisci manualmente i dettagli della connessione.",
   "server.connect.link.expired":
-    "Questo link di abbinamento è scaduto o è già stato usato. Esegui opencode pair per ottenerne uno nuovo.",
+    "Questo link di abbinamento è scaduto o è già stato usato. Esegui codo pair per ottenerne uno nuovo.",
   "server.connect.link.unreachable":
     "Impossibile raggiungere {{url}}. Verifica che questo dispositivo possa raggiungere il server, poi riprova.",
   "server.connect.link.legacy":
-    "Questo codice di abbinamento proviene da una versione precedente di OpenCode. Aggiorna OpenCode sul server, poi esegui di nuovo opencode pair.",
+    "Questo codice di abbinamento proviene da una versione precedente di COdo. Aggiorna COdo sul server, poi esegui di nuovo codo pair.",
   "server.connect.camera.native":
     "Questa pagina non può usare la fotocamera tramite HTTP. Incolla il link di abbinamento qui sopra.",
   "dialog.server.signedOut":

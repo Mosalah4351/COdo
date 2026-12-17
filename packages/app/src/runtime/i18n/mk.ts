@@ -728,8 +728,8 @@ export const dict = {
   "server.connect.failed":
     "Не можеше да се поврзе. Проверете ја адресата на серверот и лозинката, потоа обидете се повторно.",
   "server.connect.scan": "Скенирај QR код",
-  "server.connect.scan.description": "Насочете ја вашата камера кон QR кодот прикажан од opencode pair.",
-  "server.connect.scan.invalid": "Ова не е OpenCode паринг код. Скенирајте го кодот прикажан од opencode pair.",
+  "server.connect.scan.description": "Насочете ја вашата камера кон QR кодот прикажан од codo pair.",
+  "server.connect.scan.invalid": "Ова не е COdo паринг код. Скенирајте го кодот прикажан од codo pair.",
   "server.connect.camera": "Парирање со камера",
   "server.connect.camera.starting": "Отворање на камерата…",
   "server.connect.mixedContent":
@@ -866,7 +866,7 @@ export const dict = {
   "session.location.moving": "Се преместува сесијата…",
   "session.location.moveFailed": "Сесијата не можеше да се премести",
   "server.thisComputer": "Овој компјутер",
-  "command.provider.connect.description": "Најавете се на OpenCode Go, OpenCode Console или друг провајдер на модели",
+  "command.provider.connect.description": "Најавете се на COdo Go, COdo Console или друг провајдер на модели",
   "command.config.reload": "Превчитај ја конфигурацијата",
   "command.config.reload.description":
     "Превчитај агенти, команди, вештини, MCP сервери и приклучоци од конфигурацијата",
@@ -922,10 +922,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Поврзи",
   "provider.connect.breadcrumb.label": "Чекори за поврзување",
   "provider.connect.methods.description": "Изберете како да се поврзе {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Обиди се повторно",
-  "provider.connect.console.serviceKeyDescription": "Поврзете се со API клуч на сервисна сметка од OpenCode Console.",
+  "provider.connect.console.serviceKeyDescription": "Поврзете се со API клуч на сервисна сметка од COdo Console.",
   "provider.connect.console.instructions":
     "Продолжете во прелистувачот. Потврдете дека кодот прикажан таму се совпаѓа со кодот подолу.",
   "provider.connect.console.deviceCode": "Код на уредот",
@@ -960,7 +960,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Затвори",
   "provider.connect.console.refreshFailed":
     "Сметката е поврзана, но не можевме да ги вчитаме моделите. Обидете се повторно за да ги освежите.",
-  "provider.connect.console.connected": "OpenCode е поврзан",
+  "provider.connect.console.connected": "COdo е поврзан",
   "provider.connect.console.noModels":
     "Сметката е поврзана, но овој Console работен простор нема достапни модели. Проверете ги неговите поставки во Console, а потоа освежете.",
   "provider.connect.console.modelsLoading": "Моделите сè уште се вчитуваат. Освежете за да проверите повторно.",
@@ -1068,10 +1068,10 @@ export const dict = {
   "server.connect.link": "Врска за спарување",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Залепете ја целата врска за спарување од opencode pair или од Поставки → Спарување на компјутерот на серверот.",
+    "Залепете ја целата врска за спарување од codo pair или од Поставки → Спарување на компјутерот на серверот.",
   "server.connect.password.prompt": "Немате врска за спарување?",
   "server.connect.password.use": "Користи лозинка",
-  "server.connect.password.hint": "За да ја видите, извршете opencode service get password на компјутерот на серверот.",
+  "server.connect.password.hint": "За да ја видите, извршете codo service get password на компјутерот на серверот.",
   "server.connect.link.prompt": "Имате врска за спарување?",
   "server.connect.link.use": "Користи врска за спарување",
   "server.connect.pair.link":
@@ -1079,11 +1079,11 @@ export const dict = {
   "server.connect.scan.failed":
     "Овој прелистувач не можеше да го прочита QR кодот. Внесете ги деталите за поврзување рачно.",
   "server.connect.link.expired":
-    "Оваа врска за спарување истече или е веќе искористена. Извршете opencode pair за да добиете нова.",
+    "Оваа врска за спарување истече или е веќе искористена. Извршете codo pair за да добиете нова.",
   "server.connect.link.unreachable":
     "{{url}} не е достапен. Проверете дали овој уред може да го достигне серверот, а потоа обидете се повторно.",
   "server.connect.link.legacy":
-    "Овој код за спарување е од постара верзија на OpenCode. Ажурирајте го OpenCode на серверот, а потоа повторно извршете opencode pair.",
+    "Овој код за спарување е од постара верзија на COdo. Ажурирајте го COdo на серверот, а потоа повторно извршете codo pair.",
   "server.connect.camera.native":
     "Оваа страница не може да ја користи камерата преку HTTP. Залепете ја врската за спарување погоре.",
   "dialog.server.signedOut":

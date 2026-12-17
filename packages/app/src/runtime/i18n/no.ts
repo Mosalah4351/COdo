@@ -27,8 +27,8 @@ export const dict = {
   "server.connect.address.invalid": "Skriv inn en gyldig HTTP- eller HTTPS-serveradresse.",
   "server.connect.failed": "Kunne ikke koble til. Sjekk serveradressen og passordet, og prøv på nytt.",
   "server.connect.scan": "Skann QR-koden",
-  "server.connect.scan.description": "Pek kameraet mot QR-koden vist av opencode pair.",
-  "server.connect.scan.invalid": "Dette er ikke en OpenCode-paringskode. Skann koden vist av opencode pair.",
+  "server.connect.scan.description": "Pek kameraet mot QR-koden vist av codo pair.",
+  "server.connect.scan.invalid": "Dette er ikke en COdo-paringskode. Skann koden vist av codo pair.",
   "server.connect.camera": "Sammenkobling av kamera",
   "server.connect.camera.starting": "Åpner kamera …",
   "server.connect.mixedContent":
@@ -928,7 +928,7 @@ export const dict = {
   "session.location.moving": "Flytter økt …",
   "session.location.moveFailed": "Kunne ikke flytte økten",
   "server.thisComputer": "Denne datamaskinen",
-  "command.provider.connect.description": "Logg på OpenCode Go, OpenCode Console eller en annen modelleverandør",
+  "command.provider.connect.description": "Logg på COdo Go, COdo Console eller en annen modelleverandør",
   "command.config.reload": "Last inn konfigurasjonen på nytt",
   "command.config.reload.description":
     "Last inn agenter, kommandoer, ferdigheter, MCP-servere og programtillegg fra konfigurasjonen på nytt",
@@ -984,8 +984,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Koble til",
   "provider.connect.breadcrumb.label": "Tilkoblingstrinn",
   "provider.connect.methods.description": "Velg hvordan du vil koble til {{provider}}.",
-  "provider.connect.opencode.name": "OpenCode",
-  "provider.connect.opencode.freeName": "OpenCode Free",
+  "provider.connect.opencode.name": "COdo",
+  "provider.connect.opencode.freeName": "COdo Free",
   "provider.connect.console.retry": "Prøv igjen",
   "provider.connect.console.serviceKeyDescription":
     "Koble til med en API-nøkkel for en tjenestekonto fra OpenCode Console.",
@@ -1020,7 +1020,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Lukk",
   "provider.connect.console.refreshFailed":
     "Kontoen din er tilkoblet, men vi kunne ikke laste inn modellene dine. Prøv igjen for å oppdatere dem.",
-  "provider.connect.console.connected": "OpenCode er tilkoblet",
+  "provider.connect.console.connected": "COdo er tilkoblet",
   "provider.connect.console.noModels":
     "Kontoen din er tilkoblet, men dette Console-arbeidsområdet har ingen tilgjengelige modeller. Sjekk oppsettet i Console og oppdater deretter.",
   "provider.connect.console.modelsLoading": "Modellene dine lastes fortsatt inn. Oppdater for å sjekke igjen.",
@@ -1126,19 +1126,19 @@ export const dict = {
   "server.connect.link": "Paringslenke",
   "server.connect.link.placeholder": "http://192.168.1.2:4096/auth/connect/…",
   "server.connect.link.invalid":
-    "Lim inn hele paringslenken fra opencode pair, eller fra Innstillinger → Paring på serverens datamaskin.",
+    "Lim inn hele paringslenken fra codo pair, eller fra Innstillinger → Paring på serverens datamaskin.",
   "server.connect.password.prompt": "Ingen paringslenke?",
   "server.connect.password.use": "Bruk passord",
-  "server.connect.password.hint": "Kjør opencode service get password på serverens datamaskin for å se det.",
+  "server.connect.password.hint": "Kjør codo service get password på serverens datamaskin for å se det.",
   "server.connect.link.prompt": "Har du en paringslenke?",
   "server.connect.link.use": "Bruk paringslenke",
   "server.connect.pair.link": "Kjør denne kommandoen på serverens datamaskin for å få en paringslenke og QR-kode.",
   "server.connect.scan.failed": "Denne nettleseren kunne ikke lese QR-koden. Skriv inn tilkoblingsdetaljene manuelt.",
   "server.connect.link.expired":
-    "Denne paringslenken er utløpt eller allerede brukt. Kjør opencode pair for å få en ny.",
+    "Denne paringslenken er utløpt eller allerede brukt. Kjør codo pair for å få en ny.",
   "server.connect.link.unreachable": "Kunne ikke nå {{url}}. Sjekk at denne enheten kan nå serveren, og prøv igjen.",
   "server.connect.link.legacy":
-    "Denne paringskoden er fra en eldre versjon av OpenCode. Oppdater OpenCode på serveren, og kjør opencode pair på nytt.",
+    "Denne paringskoden er fra en eldre versjon av COdo. Oppdater COdo på serveren, og kjør codo pair på nytt.",
   "server.connect.camera.native": "Denne siden kan ikke bruke kameraet over HTTP. Lim inn paringslenken ovenfor.",
   "dialog.server.signedOut":
     "Påloggingen din for denne serveren er ikke lenger gyldig. Lim inn en ny paringslenke, eller skriv inn serverpassordet.",
