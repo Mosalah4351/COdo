@@ -9,6 +9,7 @@ import { showToast } from "@/shell/notifications/toast"
 import legal from "./legal.svg"
 import anomalyBrush from "./anomaly-brush.svg"
 import { AnimatedWordmark } from "./animated-wordmark"
+import { SettingsAboutUpdate } from "./update"
 import { FALLBACK_OTHER_CONTRIBUTORS, loadOtherContributorCount } from "./contributors"
 import {
   INITIAL_ABOUT_COPY_STATE,
@@ -145,6 +146,7 @@ export function SettingsAbout(props: { active: boolean }) {
           </Tooltip>
         </div>
         <p>{language.t("settings.about.license")}</p>
+        <SettingsAboutUpdate active={props.active} />
       </div>
 
       <AnimatedWordmark active={props.active} />
