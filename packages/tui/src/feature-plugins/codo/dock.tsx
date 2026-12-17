@@ -92,6 +92,14 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     }
     return false
   }
+  // A file being written for the first time is not in the diff yet, so it is listed from the running tool call.
+  const rows = createMemo(() => {
+    const listed = files()
+    const fresh = [...working()]
+      .filter((path) => !listed.some((row) => isWorking(row) || row.file === path || row.path === path))
+      .map((path) => ({ file: path, path, additions: undefined, deletions: undefined }))
+    return [...fresh, ...listed]
+  })
   const done = createMemo(() => files().filter((row) => !isWorking(row)))
   // Totals count only files that are finished, so an in-progress file is never counted or claimed early.
   const totals = createMemo(() => ({
@@ -212,8 +220,8 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
               </text>
             </box>
             <Show when={changes.open}>
-              <Show when={files().length > 0} fallback={<text fg={muted()} wrapMode="none">no changes yet</text>}>
-                <For each={files().slice(0, 2)}>
+              <Show when={rows().length > 0} fallback={<text fg={muted()} wrapMode="none">no changes yet</text>}>
+                <For each={rows().slice(0, 2)}>
                   {(file) => {
                     const path = file.file ?? file.path ?? ""
                     return (
@@ -237,8 +245,8 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                   }}
                 </For>
                 <text fg={muted()} wrapMode="none">
-                  {files().length} file{files().length > 1 ? "s" : ""}
-                  <Show when={files().length > 2}> · {files().length - 2} not shown</Show>
+                  {rows().length} file{rows().length > 1 ? "s" : ""}
+                  <Show when={rows().length > 2}> · {rows().length - 2} not shown</Show>
                   <span style={{ fg: theme.diff.text.added }}> +{totals().add}</span>
                   <span style={{ fg: theme.diff.text.removed }}> -{totals().del}</span>
                 </text>

@@ -7,6 +7,7 @@ import { fileURLToPath } from "url"
 import { Effect } from "effect"
 import { Skill } from "../skill.js"
 import { SkillFile } from "../config/plugin/skill-file.js"
+import { files as bundled } from "./codo-skills.data.js"
 
 // COdo ships its own skill library (business, compose, security, research...) as plain SKILL.md folders.
 // Bundles nest skills inside skills (business/sales/workflows/...), so this walks the whole tree instead of
@@ -26,9 +27,18 @@ function find(dir: string, out: string[] = []) {
 export function load() {
   const skills: Skill.Info[] = []
   const seen = new Set<string>()
-  if (!fs.existsSync(root)) return skills
-  for (const file of find(root).sort()) {
-    const parsed = SkillFile.parse(path.dirname(file), file, fs.readFileSync(file, "utf8"))
+  // A source checkout reads the folder; a compiled binary has no folder beside it, so it reads the same files
+  // baked in at build time. Both paths register every skill the same way, so routing and the loadable list agree.
+  const sources = fs.existsSync(root)
+    ? find(root)
+        .sort()
+        .map((file) => ({ directory: path.dirname(file), file, content: fs.readFileSync(file, "utf8") }))
+    : bundled.map((item) => {
+        const directory = path.join(root, item.dir)
+        return { directory, file: path.join(directory, "SKILL.md"), content: item.content }
+      })
+  for (const source of sources) {
+    const parsed = SkillFile.parse(source.directory, source.file, source.content)
     if (parsed._tag !== "Parsed") continue
     // The frontmatter name is unique across bundles ("business:arxiv"); the folder name is not.
     const id = String(parsed.skill.name)
