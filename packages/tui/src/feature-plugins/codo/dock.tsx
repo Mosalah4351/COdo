@@ -7,12 +7,29 @@ import { useLocal } from "../../context/local"
 import { createGoal } from "../prompt/goal"
 import { createSmartJudge, judgeLabel } from "./smart-judge"
 import { Locale } from "../../util/locale"
+import { spawn } from "node:child_process"
 
 // COdo DOCK: three live status panels (GOAL / CHANGES / TOOLS) above the prompt, plus a one-line info bar.
 function basename(path: string) {
   const parts = path.split("/")
   return parts[parts.length - 1] || path
 }
+
+// Opens a changed file the way COdo opens one elsewhere: through the editor the user already has set.
+function openInEditor(file: string) {
+  const editor = process.env.VISUAL || process.env.EDITOR
+  if (!editor) return false
+  try {
+    const child = spawn(editor, [file], { detached: true, stdio: "ignore", shell: process.platform === "win32" })
+    child.unref()
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Tools that write a file, so a running one means that file is being worked on right now.
+const writingTools = new Set(["edit", "write", "patch", "multiedit", "apply_patch", "create"])
 
 export function Dock(props: { context: Plugin.Context; sessionID: string }) {
   const theme = props.context.theme
@@ -52,9 +69,34 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     }
   })
   const files = createMemo(() => diff() ?? [])
+  const [changes, updateChanges] = props.context.storage.store("dock.changes", { initial: { open: true } })
+  // A file the agent is editing right now: its counts are not final, so the panel says so instead of showing them.
+  const working = createMemo(() => {
+    const current = messages().findLast((message) => message.type === "assistant" && !message.time.completed)
+    const content = current?.type === "assistant" ? current.content : []
+    const paths = new Set<string>()
+    for (const part of content) {
+      if (part.type !== "tool" || part.state.status !== "running") continue
+      if (!writingTools.has(part.name.toLowerCase())) continue
+      const input = part.state.input as { filePath?: string; path?: string; file_path?: string }
+      const path = input.filePath ?? input.path ?? input.file_path
+      if (path) paths.add(path)
+    }
+    return paths
+  })
+  const isWorking = (row: { file?: string; path?: string }) => {
+    const target = row.file ?? row.path
+    if (!target) return false
+    for (const path of working()) {
+      if (path === target || path.endsWith(`/${target}`) || target.endsWith(`/${path}`)) return true
+    }
+    return false
+  }
+  const done = createMemo(() => files().filter((row) => !isWorking(row)))
+  // Totals count only files that are finished, so an in-progress file is never counted or claimed early.
   const totals = createMemo(() => ({
-    add: files().reduce((a, f) => a + (f.additions ?? 0), 0),
-    del: files().reduce((a, f) => a + (f.deletions ?? 0), 0),
+    add: done().reduce((a, f) => a + (f.additions ?? 0), 0),
+    del: done().reduce((a, f) => a + (f.deletions ?? 0), 0),
   }))
   const mcp = createMemo(() => {
     const list = props.context.data.location.mcp.server.list(session()?.location) ?? []
@@ -152,26 +194,54 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
             </Show>
           </box>
           <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
-            <text fg={secondary()}>▸ CHANGES</text>
-            <Show when={files().length > 0} fallback={<text fg={muted()} wrapMode="none">no changes yet</text>}>
-              <For each={files().slice(0, 2)}>
-                {(file) => (
-                  <text fg={theme.text.base} wrapMode="none">
-                    {Locale.truncate(basename(file.file ?? file.path ?? ""), 18)}
-                    <Show when={(file.additions ?? 0) > 0}>
-                      <span style={{ fg: theme.diff.text.added }}> +{file.additions}</span>
-                    </Show>
-                    <Show when={(file.deletions ?? 0) > 0}>
-                      <span style={{ fg: theme.diff.text.removed }}> -{file.deletions}</span>
-                    </Show>
-                  </text>
-                )}
-              </For>
+            <box
+              flexDirection="row"
+              gap={1}
+              flexShrink={0}
+              onMouseDown={() => {
+                void updateChanges((draft) => {
+                  draft.open = !draft.open
+                }).catch((error) => console.error("Failed to persist CHANGES panel state", error))
+              }}
+            >
               <text fg={muted()} wrapMode="none">
-                {files().length} file{files().length > 1 ? "s" : ""}
-                <span style={{ fg: theme.diff.text.added }}> +{totals().add}</span>
-                <span style={{ fg: theme.diff.text.removed }}> -{totals().del}</span>
+                {changes.open ? "▼" : "▶"}
               </text>
+              <text fg={secondary()} wrapMode="none">
+                ▸ CHANGES
+              </text>
+            </box>
+            <Show when={changes.open}>
+              <Show when={files().length > 0} fallback={<text fg={muted()} wrapMode="none">no changes yet</text>}>
+                <For each={files().slice(0, 2)}>
+                  {(file) => {
+                    const path = file.file ?? file.path ?? ""
+                    return (
+                      <box flexDirection="column" flexShrink={0} onMouseUp={() => openInEditor(path)}>
+                        <text fg={theme.text.base} wrapMode="word">
+                          {basename(path)}
+                          <Show when={isWorking(file)}>
+                            <span style={{ fg: muted() }}> working on it</span>
+                          </Show>
+                          <Show when={!isWorking(file)}>
+                            <Show when={(file.additions ?? 0) > 0}>
+                              <span style={{ fg: theme.diff.text.added }}> +{file.additions}</span>
+                            </Show>
+                            <Show when={(file.deletions ?? 0) > 0}>
+                              <span style={{ fg: theme.diff.text.removed }}> -{file.deletions}</span>
+                            </Show>
+                          </Show>
+                        </text>
+                      </box>
+                    )
+                  }}
+                </For>
+                <text fg={muted()} wrapMode="none">
+                  {files().length} file{files().length > 1 ? "s" : ""}
+                  <span style={{ fg: theme.diff.text.added }}> +{totals().add}</span>
+                  <span style={{ fg: theme.diff.text.removed }}> -{totals().del}</span>
+                </text>
+              </Show>
             </Show>
           </box>
           <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
