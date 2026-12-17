@@ -175,7 +175,12 @@ Effect.gen(function* () {
   // channel through which a startup failure's reason reaches the user.
   Effect.tapCause((cause) =>
     Effect.sync(() => {
-      if (Cause.hasInterruptsOnly(cause)) return
+      // A startup interrupted before it can run otherwise exits with no word at all, which reads as a
+      // silent failure - a second launch that returns to the prompt and says nothing. Say it plainly.
+      if (Cause.hasInterruptsOnly(cause)) {
+        process.stderr.write("Startup was interrupted before COdo could run.\n")
+        return
+      }
       if (!getErrorReported(Cause.squash(cause))) return
       process.stderr.write(Cause.pretty(cause) + "\n")
     }),
