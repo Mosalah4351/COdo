@@ -76,8 +76,16 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     const content = current?.type === "assistant" ? current.content : []
     const paths = new Set<string>()
     for (const part of content) {
-      if (part.type !== "tool" || part.state.status !== "running") continue
-      if (!writingTools.has(part.name.toLowerCase())) continue
+      if (part.type !== "tool" || !writingTools.has(part.name.toLowerCase())) continue
+      // While the tool call is still streaming its arguments are a partial JSON string, and the path shows up in
+      // it before the call runs, so the row can say "working on it" for the whole write and not its last blink.
+      if (part.state.status === "streaming") {
+        const partial = part.state.input
+        const match = partial.match(/"(?:filePath|file_path|path)"\s*:\s*"((?:[^"\\]|\\.)*)"/)
+        if (match?.[1]) paths.add(match[1].replace(/\\"/g, '"'))
+        continue
+      }
+      if (part.state.status !== "running") continue
       const input = part.state.input as { filePath?: string; path?: string; file_path?: string }
       const path = input.filePath ?? input.path ?? input.file_path
       if (path) paths.add(path)
