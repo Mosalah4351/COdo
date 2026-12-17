@@ -53,6 +53,7 @@ export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }
             {(item) => (
               <box
                 flexDirection="row"
+                alignItems="flex-start"
                 gap={1}
                 minWidth={0}
                 onMouseUp={() =>
@@ -69,7 +70,8 @@ export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }
                 >
                   •
                 </text>
-                <text fg={theme.text.base} wrapMode="none" truncate flexGrow={1} flexShrink={1} minWidth={0}>
+                {/* A long server name takes the next line instead of losing its middle to an ellipsis. */}
+                <text fg={theme.text.base} wrapMode="word" flexGrow={1} flexShrink={1} minWidth={0}>
                   <b>{item.name}</b>
                 </text>
                 <text

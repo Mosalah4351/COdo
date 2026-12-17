@@ -2,7 +2,6 @@ import { useLegacyTheme } from "../../context/theme-compat"
 import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
-import { FilePath } from "../../ui/file-path"
 import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
 import { usePromptMove } from "../../component/prompt/move"
 import { hasConnectedProvider } from "../../util/connected-provider"
@@ -96,6 +95,11 @@ function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
     const branch = props.context.data.location.vcs.info(props.context.location)?.branch.current
     return branch ? `${value}:${branch}` : value
   })
+  // The bar names the working directory, home-relative, instead of the word "local".
+  const directoryLabel = createMemo(() => {
+    if (!props.context.location) return undefined
+    return props.context.ui.format.path(props.context.location.directory)
+  })
   return (
     <box gap={1}>
       <SidebarOnboarding context={props.context} sessionID={props.sessionID} />
@@ -107,11 +111,13 @@ function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
             onMouseOut={actions.onMouseOut}
             onMouseUp={actions.onMouseUp}
           >
-            <FilePath
-              value={value()}
-              maxWidth={38}
+            {/* The path wraps onto another line rather than being cut in the middle. */}
+            <text
               fg={actions.hovered() ? props.context.theme.text.base : props.context.theme.text.muted}
-            />
+              wrapMode="word"
+            >
+              {value()}
+            </text>
           </box>
         )}
       </Show>
@@ -119,7 +125,9 @@ function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
         <text fg={legacy.primary}>▌</text>
         <text fg={props.context.theme.text.base}>COdo</text>
         <text fg={legacy.primary}>▐</text>
-        <text fg={props.context.theme.text.muted}>local</text>
+        <text fg={props.context.theme.text.muted} wrapMode="word" flexGrow={1} flexShrink={1} minWidth={0}>
+          {directoryLabel() ?? "local"}
+        </text>
       </box>
     </box>
   )
