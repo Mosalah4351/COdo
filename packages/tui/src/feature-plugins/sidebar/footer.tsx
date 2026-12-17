@@ -1,10 +1,30 @@
 import { useLegacyTheme } from "../../context/theme-compat"
 import { Plugin } from "@opencode/plugin/tui"
-import { createMemo, Show } from "solid-js"
+import { createMemo, For, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
 import { usePromptMove } from "../../component/prompt/move"
 import { hasConnectedProvider } from "../../util/connected-provider"
+import { SESSION_SIDEBAR_WIDTH } from "../../ui/layout"
+import { stringWidth } from "../../util/string-width"
+
+// A path that does not fit moves to the next line at a separator, never in the middle of a segment.
+export function wrapPath(value: string, width: number) {
+  if (stringWidth(value) <= width) return [value]
+  const parts = value.split(/(?<=[\\/])/)
+  const lines: string[] = []
+  let current = ""
+  for (const part of parts) {
+    if (current && stringWidth(current + part) > width) {
+      lines.push(current)
+      current = part
+      continue
+    }
+    current += part
+  }
+  if (current) lines.push(current)
+  return lines
+}
 
 const upstreamPromos: boolean = false
 
@@ -111,13 +131,19 @@ function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
             onMouseOut={actions.onMouseOut}
             onMouseUp={actions.onMouseUp}
           >
-            {/* The path wraps onto another line rather than being cut in the middle. */}
-            <text
-              fg={actions.hovered() ? props.context.theme.text.base : props.context.theme.text.muted}
-              wrapMode="word"
-            >
-              {value()}
-            </text>
+            {/* The path wraps onto another line at a separator rather than being cut in the middle. */}
+            <box flexDirection="column">
+              <For each={wrapPath(value(), SESSION_SIDEBAR_WIDTH - 6)}>
+                {(line) => (
+                  <text
+                    fg={actions.hovered() ? props.context.theme.text.base : props.context.theme.text.muted}
+                    wrapMode="none"
+                  >
+                    {line}
+                  </text>
+                )}
+              </For>
+            </box>
           </box>
         )}
       </Show>
@@ -125,9 +151,15 @@ function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
         <text fg={legacy.primary}>▌</text>
         <text fg={props.context.theme.text.base}>COdo</text>
         <text fg={legacy.primary}>▐</text>
-        <text fg={props.context.theme.text.muted} wrapMode="word" flexGrow={1} flexShrink={1} minWidth={0}>
-          {directoryLabel() ?? "local"}
-        </text>
+        <box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
+          <For each={wrapPath(directoryLabel() ?? "local", SESSION_SIDEBAR_WIDTH - 16)}>
+            {(line) => (
+              <text fg={props.context.theme.text.muted} wrapMode="none">
+                {line}
+              </text>
+            )}
+          </For>
+        </box>
       </box>
     </box>
   )

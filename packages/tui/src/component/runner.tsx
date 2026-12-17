@@ -85,8 +85,14 @@ export function Runner(props: { children?: JSX.Element } = {}) {
     const code = tint(theme.accent, theme.background, 0.35)
     const board = RGBA.fromInts(230, 126, 34)
     const wheel = RGBA.fromInts(236, 240, 241)
+    // The penguin stands on snow rather than on the themed road. Snow follows the theme's own text colour, so it
+    // reads as white on a dark theme and as a soft grey on a light one, and it is dimmed so the line never glares.
+    const snow = tint(theme.text, theme.background, 0.3)
+    const snowDim = tint(theme.text, theme.background, 0.55)
+    const ground = style === "penguin" ? snow : tick
+    const groundDim = style === "penguin" ? snowDim : dim
     // road with scrolling dashes
-    if (style !== "rocket") for (let x = 0; x < W; x++) grid[GROUND][x] = (x + t * 2) % 8 < 2 ? tick : dim
+    if (style !== "rocket") for (let x = 0; x < W; x++) grid[GROUND][x] = (x + t * 2) % 8 < 2 ? ground : groundDim
     // parallax: floating code brackets drifting by in the sky
     const sky = ["{", "}", ";", "[]", "()", "<>"]
     if (style === "skater" || style === "runner") for (let k = 0; k < 4; k++) {
@@ -193,7 +199,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
       // paw prints in the road behind
       for (let i = 0; i < 3; i++) {
         const x = left - 2 - ((t + i * 5) % 12)
-        if (x >= 0) grid[GROUND - 1][x] = tick
+        if (x >= 0) grid[GROUND - 1][x] = i === 0 ? snow : snowDim
       }
     }
     if (style === "robot") {
@@ -239,7 +245,7 @@ export function Runner(props: { children?: JSX.Element } = {}) {
       )
       for (let i = 0; i < 3; i++) {
         const x = left - 2 - ((t + i * 5) % 12)
-        if (x >= 0) grid[GROUND - 1][x] = tick
+        if (x >= 0) grid[GROUND - 1][x] = i === 0 ? snow : snowDim
       }
     }
     // run-length merge: adjacent cells with the same colors become one span (far fewer nodes to diff)

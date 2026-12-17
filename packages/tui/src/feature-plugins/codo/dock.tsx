@@ -238,6 +238,7 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                 </For>
                 <text fg={muted()} wrapMode="none">
                   {files().length} file{files().length > 1 ? "s" : ""}
+                  <Show when={files().length > 2}> · {files().length - 2} not shown</Show>
                   <span style={{ fg: theme.diff.text.added }}> +{totals().add}</span>
                   <span style={{ fg: theme.diff.text.removed }}> -{totals().del}</span>
                 </text>
