@@ -16,6 +16,9 @@ export type UpdateState =
   | { readonly type: "installing"; readonly version: string }
   | { readonly type: "failed"; readonly message: string }
 
+/** One line of a release's What's New list. */
+export type ReleaseNote = { readonly title: string; readonly body: string }
+
 export type UpdateSource = {
   readonly remote: boolean
   readonly subscribe: (notify: (notice: ClientNotice) => void) => () => void
@@ -24,6 +27,8 @@ export type UpdateSource = {
     onInstall: (version: string) => void,
   ) => Promise<ClientNotice | { readonly type: "unavailable"; readonly message: string } | undefined>
   readonly apply: (version: string) => Promise<void>
+  /** What's New for a version, from whichever release feed the build carries. */
+  readonly notes?: (version: string, signal: AbortSignal) => Promise<readonly ReleaseNote[]>
 }
 
 export const { use: useUpdateNotification, provider: UpdateNotificationProvider } = createSimpleContext({
@@ -36,6 +41,7 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
     const log = useLog({ component: "update-notification" })
     const [state, setState] = createSignal<UpdateState>()
     const [notification, setNotification] = createSignal<Notice>()
+    const [notes, setNotes] = createSignal<readonly ReleaseNote[]>([])
     const [notifications, markNotification] = useStorage().store<{ versions: string[] }>("update-notifications", {
       initial: { versions: [] },
     })
@@ -75,6 +81,8 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
         () => {
           epilogue.updatedVersion(current.version)
           setState({ type: "installed", version: current.version })
+          // The home line reads the notification, and there is nothing left to install.
+          setNotification(undefined)
         },
         (error) => setState({ type: "failed", message: errorMessage(error) }),
       )
@@ -94,6 +102,15 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
       if (result?.type === "unavailable") return result.message
       if (result?.type === "installed") epilogue.updatedVersion(result.version)
       setState(result)
+      if (result?.type === "available") notify({ source: "client", type: "available", version: result.version })
+    }
+
+    const loadNotes = async (version: string) => {
+      const fetchNotes = props.updater?.notes
+      if (!fetchNotes) return
+      const controller = new AbortController()
+      const result = await fetchNotes(version, controller.signal).catch(() => [])
+      setNotes(result)
     }
 
     const restart = () => {
@@ -112,8 +129,16 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
       if (known && active?.type !== "installing" && !(active?.type === "installed" && active.version === known.version))
         setState({ type: known.type, version: known.version })
       const status = state()?.type
+      const pending = state()
+      const version =
+        known?.version ??
+        (pending?.type === "available" || pending?.type === "installing" || pending?.type === "installed"
+          ? pending.version
+          : undefined)
+      if (version) void loadNotes(version)
       dialog.replace(() => (
         <DialogUpdate
+          notes={notes}
           check={status === undefined || status === "failed" ? check : undefined}
           state={state}
           skip={dismiss}
@@ -126,6 +151,10 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
     onMount(() => {
       if (!props.updater) return
       onCleanup(props.updater.subscribe((notice) => notify({ ...notice, source: "client" })))
+      const controller = new AbortController()
+      onCleanup(() => controller.abort())
+      // The home line and the palette entry read this, so it runs at start rather than on demand.
+      void check(controller.signal)
     })
 
     onCleanup(
