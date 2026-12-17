@@ -29,19 +29,20 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
       <box>
         {/* The whole header row toggles, and a closed header keeps the token total worth reading. */}
         <box flexDirection="row" gap={1} onMouseDown={toggle}>
-          <text fg={theme.text.base} wrapMode="none">
+          <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
             {view.open ? "▼" : "▶"}
           </text>
-          <text fg={theme.text.base} wrapMode="none">
+          {/* The section name keeps its width; the summary sits on the line below when closed. */}
+          <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
             <span style={{ fg: legacy.primary }}>▸ CONTEXT</span>
           </text>
-          <Show when={!view.open && state()}>
-            <text fg={theme.text.muted} wrapMode="none">
-              {(state()?.tokens ?? 0).toLocaleString()} tokens
-              <Show when={state()?.percent !== undefined}> · {state()?.percent}%</Show>
-            </text>
-          </Show>
         </box>
+        <Show when={!view.open && state()}>
+          <text fg={theme.text.muted} wrapMode="none">
+            {(state()?.tokens ?? 0).toLocaleString()} tokens
+            <Show when={state()?.percent !== undefined}> · {state()?.percent}%</Show>
+          </text>
+        </Show>
         <Show when={view.open}>
         <Show when={state()}>
           {(value) => (
