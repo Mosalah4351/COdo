@@ -46,18 +46,19 @@ export function Sidebar(props: { sessionID: string }) {
         <box flexShrink={0} paddingRight={2} paddingBottom={1}>
           {/* The whole header row toggles, not just the triangle, and a closed header still names the session. */}
           <box flexDirection="row" gap={1} onMouseDown={toggle}>
-            <text fg={legacy.primary} wrapMode="none">
+            <text fg={legacy.primary} wrapMode="none" flexShrink={0}>
               {view.open ? "▼" : "▶"}
             </text>
-            <text fg={legacy.primary} wrapMode="none">
+            {/* The section name keeps its width; the title is what wraps, on the line below. */}
+            <text fg={legacy.primary} wrapMode="none" flexShrink={0}>
               ▸ SESSION
             </text>
-            <Show when={!view.open}>
-              <text fg={theme.text.base} wrapMode="word" flexGrow={1} flexShrink={1} minWidth={0}>
-                {withTimestampedFallback(session())}
-              </text>
-            </Show>
           </box>
+          <Show when={!view.open}>
+            <text fg={theme.text.base} wrapMode="word">
+              {withTimestampedFallback(session())}
+            </text>
+          </Show>
           <Show when={view.open}>
           <title_shimmer
             fg={theme.text.base}
