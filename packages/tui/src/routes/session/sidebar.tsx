@@ -1,4 +1,5 @@
 import { useData } from "../../context/data"
+import { useStorage } from "../../context/storage"
 import { createMemo, Show } from "solid-js"
 import { useTheme } from "../../context/theme"
 import { useConfig } from "../../config"
@@ -19,6 +20,12 @@ export function Sidebar(props: { sessionID: string }) {
   const config = useConfig().data
   const session = createMemo(() => data.session.get(props.sessionID))
   const scrollAcceleration = createMemo(() => getScrollAcceleration(config))
+  // Collapsed state lives in the session's own storage, so a section stays closed across repaints.
+  const [view, updateView] = useStorage().store("view.session", { initial: { open: true } })
+  const toggle = () =>
+    void updateView((draft) => {
+      draft.open = !draft.open
+    }).catch((error) => console.error("Failed to persist SESSION section state", error))
 
   return (
     <Show when={session()}>
@@ -37,7 +44,21 @@ export function Sidebar(props: { sessionID: string }) {
           <text fg={legacy.primary} wrapMode="none">{"─".repeat(SESSION_SIDEBAR_WIDTH - 6)}</text>
         </box>
         <box flexShrink={0} paddingRight={2} paddingBottom={1}>
-          <text fg={legacy.primary}>▸ SESSION</text>
+          {/* The whole header row toggles, not just the triangle, and a closed header still names the session. */}
+          <box flexDirection="row" gap={1} onMouseDown={toggle}>
+            <text fg={legacy.primary} wrapMode="none">
+              {view.open ? "▼" : "▶"}
+            </text>
+            <text fg={legacy.primary} wrapMode="none">
+              ▸ SESSION
+            </text>
+            <Show when={!view.open}>
+              <text fg={theme.text.base} wrapMode="word" flexGrow={1} flexShrink={1} minWidth={0}>
+                {withTimestampedFallback(session())}
+              </text>
+            </Show>
+          </box>
+          <Show when={view.open}>
           <title_shimmer
             fg={theme.text.base}
             rename={{
@@ -54,6 +75,7 @@ export function Sidebar(props: { sessionID: string }) {
           >
             {withTimestampedFallback(session())}
           </title_shimmer>
+          </Show>
         </box>
         <scrollbox
           flexGrow={1}

@@ -14,6 +14,11 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
   const msg = createMemo(() => props.context.data.session.message.list(props.sessionID))
   const session = createMemo(() => props.context.data.session.get(props.sessionID))
   const cost = createMemo(() => props.context.data.session.cost(props.sessionID))
+  const [view, updateView] = props.context.storage.store("view", { initial: { open: true } })
+  const toggle = () =>
+    void updateView((draft) => {
+      draft.open = !draft.open
+    }).catch((error) => console.error("Failed to persist CONTEXT section state", error))
 
   const state = createMemo(() =>
     contextUsage(msg(), props.context.data.location.model.list(session()?.location), session()?.revert?.messageID),
@@ -22,9 +27,22 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
   return (
     <Show when={state() || cost() > 0}>
       <box>
-        <text fg={theme.text.base}>
-          <span style={{ fg: legacy.primary }}>▸ CONTEXT</span>
-        </text>
+        {/* The whole header row toggles, and a closed header keeps the token total worth reading. */}
+        <box flexDirection="row" gap={1} onMouseDown={toggle}>
+          <text fg={theme.text.base} wrapMode="none">
+            {view.open ? "▼" : "▶"}
+          </text>
+          <text fg={theme.text.base} wrapMode="none">
+            <span style={{ fg: legacy.primary }}>▸ CONTEXT</span>
+          </text>
+          <Show when={!view.open && state()}>
+            <text fg={theme.text.muted} wrapMode="none">
+              {(state()?.tokens ?? 0).toLocaleString()} tokens
+              <Show when={state()?.percent !== undefined}> · {state()?.percent}%</Show>
+            </text>
+          </Show>
+        </box>
+        <Show when={view.open}>
         <Show when={state()}>
           {(value) => (
             <>
@@ -40,6 +58,7 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
         </Show>
         <Show when={cost() > 0}>
           <text fg={theme.text.muted}>{money.format(cost())} spent</text>
+        </Show>
         </Show>
       </box>
     </Show>
