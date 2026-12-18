@@ -13,6 +13,7 @@ import {
   lazy,
   type JSX,
 } from "solid-js"
+import { CodoPromptToggles } from "@/session/codo-prompt-toggles"
 import { createStore } from "solid-js/store"
 import { Portal } from "solid-js/web"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
@@ -272,6 +273,21 @@ export function ComposerEditor(props: ComposerEditorProps) {
         onDragOver={props.controller.onDragOver}
         onDrop={props.controller.onDrop}
       >
+        {/* The prompt's own header: what this build and model are on the left, the two permission switches on the
+            right, exactly as the 3.0 web UI had it. */}
+        <Show when={mode() === "normal" && !touch()}>
+          <div
+            data-slot="composer-titlebar"
+            class="flex h-7 shrink-0 items-center gap-2 border-b border-v2-border-border-base bg-v2-background-bg-layer-02 px-2.5"
+          >
+            <span data-slot="composer-title" class="font-mono text-12-regular text-v2-text-text-muted">
+              codo <span class="opacity-60">·</span> prompt
+            </span>
+            <span class="ms-auto flex items-center gap-1.5">
+              <CodoPromptToggles />
+            </span>
+          </div>
+        </Show>
         <div
           ref={content}
           data-slot="composer-content"

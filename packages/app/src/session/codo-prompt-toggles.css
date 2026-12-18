@@ -1,0 +1,95 @@
+/* COdo prompt toggles: the two permission modes that change what the agent may do without asking, kept next to the
+   prompt because that is where they get switched. Square, mono, green when on, like the TUI's status chips. */
+[data-component="codo-prompt-toggles"] {
+  --codo-green: #39ff14;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+[data-component="codo-prompt-toggles"] [data-slot="chip"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--v2-border-border-base);
+  border-radius: 0;
+  background: var(--v2-background-bg-layer-01);
+  color: var(--v2-text-text-muted);
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-component="codo-prompt-toggles"] [data-slot="chip"]:hover {
+  color: var(--v2-text-text-base);
+  border-color: var(--v2-border-border-strong);
+}
+
+[data-component="codo-prompt-toggles"] [data-slot="box"] {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--v2-border-border-strong);
+  background: transparent;
+}
+
+[data-component="codo-prompt-toggles"] [data-slot="chip"][data-on] {
+  color: var(--codo-green);
+  border-color: #3d6b32;
+  background: #17230f;
+}
+
+[data-component="codo-prompt-toggles"] [data-slot="chip"][data-on] [data-slot="box"] {
+  background: var(--codo-green);
+  border-color: var(--codo-green);
+}
+
+/* The confirm hangs under the chips, inside the prompt frame. */
+[data-slot="confirm-backdrop"] {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+}
+
+[data-slot="confirm"] {
+  position: fixed;
+  z-index: 40;
+  width: 268px;
+  padding: 9px 10px;
+  border: 1px solid var(--v2-border-border-strong);
+  background: var(--v2-background-bg-layer-02);
+  box-shadow: var(--v2-elevation-raised);
+}
+
+[data-slot="confirm"] p {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--v2-text-text-muted);
+}
+
+[data-slot="confirm"] [data-slot="actions"] {
+  display: flex;
+  gap: 6px;
+}
+
+[data-slot="confirm"] [data-slot="actions"] button {
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid var(--v2-border-border-strong);
+  background: var(--v2-background-bg-layer-01);
+  color: var(--v2-text-text-base);
+  cursor: pointer;
+}
+
+[data-slot="confirm"] [data-slot="on"] {
+  border-color: #5c2f86 !important;
+  background: #2b1540 !important;
+  color: #f0e2ff !important;
+}

@@ -19,6 +19,7 @@ import { useProjectStart } from "@/home/projects/start"
 import { WindowsAppMenu } from "./windows-menu"
 import { createTitlebarHistory } from "./history"
 import { TitlebarTabStrip } from "@/shell/titlebar/tab-strip"
+import { CodoMark, CodoWordmark } from "@/components/codo-mark"
 import { createPinnedLeading, PinMenuItems, PinnedArea, PinsProvider, usePins } from "@/shell/titlebar/pinned-area"
 import { macVerticalTrafficLights, SidebarToggle } from "@/shell/sidebar-toggle"
 import { SidebarInbox } from "@/shell/titlebar/inbox"
@@ -820,6 +821,14 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                         <Show when={!mobile() && !props.verticalTabs}>
                           {/* Pulls the first tab's avatar 10px from Search, past the row gap plus the tab's own inset. */}
                           <div class="-me-0.5 flex shrink-0 items-center gap-0.5">
+                            {/* COdo brand plate, top-left of the shell. The wordmark drops out on narrow bars. */}
+                            <span
+                              data-slot="codo-brand"
+                              class="me-1.5 flex h-7 shrink-0 items-center gap-1.5 border border-v2-border-border-base bg-v2-background-bg-layer-01 px-1.5"
+                            >
+                              <CodoMark size={14} />
+                              <CodoWordmark height={11} class="hidden lg:block" />
+                            </span>
                             {homeButton()}
                             <Show when={!settings.appearance.navigationPrototype()}>{searchButton()}</Show>
                             {automationsButton()}

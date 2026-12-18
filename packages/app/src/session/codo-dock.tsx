@@ -3,9 +3,13 @@ import { SmartJudge } from "@opencode/schema/smart-judge"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
 import { useDialog } from "@opencode/ui/context/dialog"
-import { createEffect, createSignal, For, on, onCleanup, Show, type Accessor } from "solid-js"
+import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, type Accessor } from "solid-js"
 import { useServer } from "@/runtime/server/current"
+import { useServerSDK } from "@/runtime/server/client"
+import { CodoConfetti } from "@/components/codo-confetti"
+import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useCodoStatus } from "@/session/codo-status"
 
 // COdo dock: the goal and smart-judge state of a session, ported from the TUI dock
 // (packages/tui/src/feature-plugins/codo/dock.tsx). Fetches through each plugin's RPC and
@@ -95,14 +99,38 @@ export function judgeStatusClass(judge: SmartJudge.State) {
   return "text-v2-state-fg-warning"
 }
 
-export function CodoDock(props: { sessionID: Accessor<string | undefined>; directory: Accessor<string | undefined> }) {
+
+type ChangedFile = { file: string; additions: number; deletions: number }
+
+// The COdo deck: three cards above the composer, the web counterpart of the TUI dock. GOAL shows the goal and the
+// judge, CHANGES the files the session touched in the working tree, TOOLS the MCP servers and the permission switch.
+export function CodoDock(props: {
+  sessionID: Accessor<string | undefined>
+  directory: Accessor<string | undefined>
+  projectID?: Accessor<string | undefined>
+}) {
   const language = useLanguage()
   const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
   const { goal, judge } = useCodoState(props.sessionID, props.directory)
-  const [expanded, setExpanded] = createSignal(false)
+  const sdk = useServerSDK()
   const dialog = useDialog()
+  const status = useCodoStatus(props.directory)
+  const [confetti, setConfetti] = createSignal(0)
+  const [changes, setChanges] = createSignal<ChangedFile[]>([])
 
-  // The full verdict history lives in its own dialog; the dock stays a summary.
+  // Confetti once when the goal turns met (or the judge does), never for a state that was already met on load.
+  const met = createMemo(() => goal()?.status === "complete" || judge()?.status === "met")
+  createEffect(
+    on(
+      [met, props.sessionID],
+      ([now, id], prev) => {
+        if (!prev || prev[1] !== id) return
+        if (now && !prev[0]) setConfetti((n) => n + 1)
+      },
+      { defer: false },
+    ),
+  )
+
   const openHistory = () => {
     const sessionID = props.sessionID()
     if (!sessionID) return
@@ -111,81 +139,86 @@ export function CodoDock(props: { sessionID: Accessor<string | undefined>; direc
     })
   }
 
+  // Working-tree changes: refreshed when the goal or judge moves and on a slow timer while the deck is visible.
+  const refresh = () => {
+    const directory = props.directory()
+    if (!directory) return
+    void sdk.api.vcs.status({ location: { directory } }).then(
+      (r) => setChanges(r.data as ChangedFile[]),
+      () => undefined,
+    )
+  }
+  createEffect(on([props.directory, goal, judge], refresh))
+  const timer = setInterval(() => !document.hidden && refresh(), 6000)
+  onCleanup(() => clearInterval(timer))
+
+
+  const added = () => changes().reduce((n, f) => n + f.additions, 0)
+  const removed = () => changes().reduce((n, f) => n + f.deletions, 0)
+
   return (
-    <Show when={goal() || judge()}>
-      <div
-        data-component="codo-dock"
-        class="flex shrink-0 flex-col gap-0.5 border-t border-v2-border-border-base bg-v2-background-bg-base px-3 py-1.5 text-[12px] leading-5"
-      >
-        <Show when={goal()}>
-          {(g) => (
-            <div class="flex min-w-0 items-baseline gap-2">
-              <span
-                class="shrink-0 font-medium"
-                classList={{
-                  "text-v2-state-fg-success": g().status === "complete",
-                  "text-v2-state-fg-warning": g().status === "paused",
-                  "text-v2-text-text-muted": g().status === "active",
-                }}
-              >
-                {goalLabel(t, g())}
-              </span>
-              <span class="truncate text-v2-text-text-base">{g().objective}</span>
-              <Show when={g().status === "active" && g().rounds > 0}>
-                <span class="shrink-0 text-v2-text-text-faint">
-                  {g().rounds}/{g().maxRounds}
-                </span>
-              </Show>
-            </div>
-          )}
-        </Show>
-        <Show when={judge()}>
-          {(j) => (
-            <div class="flex min-w-0 flex-col">
-              <div class="flex min-w-0 items-center gap-1">
-                <button
-                  type="button"
-                  class="flex min-w-0 flex-1 items-center gap-1.5 rounded-[4px] text-start hover:bg-v2-overlay-simple-overlay-hover"
-                  aria-expanded={expanded()}
-                  aria-label={t("codo.dock.details")}
-                  onClick={() => setExpanded((v) => !v)}
-                >
-                  <Icon
-                    name="chevron-down"
-                    class="size-3.5 shrink-0 text-v2-icon-icon-muted transition-transform duration-150"
-                    classList={{ "-rotate-90": !expanded() }}
-                  />
-                  <span class={`shrink-0 font-medium ${judgeStatusClass(j())}`}>{judgeLabel(t, j())}</span>
-                  <span class="truncate text-v2-text-text-muted">{j().condition}</span>
+    <Show when={props.sessionID()}>
+      <Show when={confetti()} keyed>
+        {() => <CodoConfetti onDone={() => setConfetti(0)} />}
+      </Show>
+      <div data-component="codo-stack">
+      <div data-component="codo-deck">
+        <section data-card="goal" data-met={met() ? "" : undefined}>
+          <header>
+            <span data-slot="title"><span data-slot="glyph" data-card="goal">◎</span>Goal</span>
+            <Show when={goal()}>{(g) => <span data-slot="chip" data-status={g().status}>{goalLabel(t, g())}</span>}</Show>
+          </header>
+          <Show
+            when={goal() || judge()}
+            fallback={<p data-slot="muted">No goal yet. Set one with /goal.</p>}
+          >
+            <Show when={goal()}>{(g) => <p data-slot="text" title={g().objective}>{g().objective}</p>}</Show>
+            <Show when={judge()}>
+              {(j) => (
+                <button type="button" data-slot="judge" onClick={openHistory} aria-label={t("codo.history.open")}>
+                  <span class={judgeStatusClass(j())}>{judgeLabel(t, j())}</span>
+                  <span data-slot="muted">{j().condition}</span>
                 </button>
-                <IconButton
-                  size="small"
-                  variant="ghost-muted"
-                  icon={<Icon name="outline-list-changelog" size="small" />}
-                  aria-label={t("codo.history.open")}
-                  onClick={openHistory}
-                />
-              </div>
-              <Show when={expanded()}>
-                <div class="flex flex-col gap-1 pb-1 ps-5 pt-0.5">
-                  <For each={j().rounds ?? []}>
-                    {(round) => (
-                      <div class="flex min-w-0 flex-col">
-                        <span class={`shrink-0 font-medium ${VERDICT_CLASS[round.verdict]}`}>
-                          {t(`codo.dock.round.${round.verdict}`)} · {round.attempt}
-                        </span>
-                        <span class="whitespace-pre-wrap break-words text-v2-text-text-muted">{round.reason}</span>
-                      </div>
-                    )}
-                  </For>
-                  <Show when={(j().rounds ?? []).length === 0 && j().reason}>
-                    <span class="whitespace-pre-wrap break-words text-v2-text-text-muted">{j().reason}</span>
-                  </Show>
-                </div>
-              </Show>
-            </div>
-          )}
-        </Show>
+              )}
+            </Show>
+          </Show>
+        </section>
+
+        <section data-card="changes">
+          <header>
+            <span data-slot="title"><span data-slot="glyph" data-card="changes">±</span>Changes</span>
+            <Show when={changes().length > 0}>
+              <span data-slot="diffstat">
+                <b data-add>+{added()}</b> <b data-del>−{removed()}</b>
+              </span>
+            </Show>
+          </header>
+          <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes yet</p>}>
+            <ul data-slot="files">
+              <For each={changes().slice(0, 3)}>{(f) => <li title={f.file}>{f.file}</li>}</For>
+            </ul>
+            <Show when={changes().length > 3}>
+              <p data-slot="muted">+{changes().length - 3} more</p>
+            </Show>
+          </Show>
+        </section>
+
+        <section data-card="tools">
+          <header>
+            <span data-slot="title"><span data-slot="glyph" data-card="tools">⌘</span>Tools</span>
+          </header>
+          <button type="button" data-slot="row" onClick={status.openMcp}>
+            <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
+            <span>{status.mcpServers().length} MCP</span>
+            <Icon name="chevron-right" class="ms-auto size-3.5 text-v2-icon-icon-muted" />
+          </button>
+          <div data-slot="row" title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}>
+            <span data-slot="dot" data-warn={status.lsp().disabled ? "" : undefined} />
+            <span>{status.lsp().disabled ? "LSP disabled" : `${status.lsp().servers.length} LSP`}</span>
+          </div>
+          {/* The permission switches sit in the prompt's title bar, where they get used; this card keeps the readout. */}
+        </section>
+      </div>
       </div>
     </Show>
   )
