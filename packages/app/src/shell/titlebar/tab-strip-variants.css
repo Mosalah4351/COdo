@@ -11,7 +11,8 @@
 
 [data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] {
   counter-increment: codo-tab;
-  border-radius: 0;
+  /* rounded segments, the same 12px the deck cards and the composer use, so the strip belongs to the same family */
+  border-radius: 12px;
   padding-inline: 10px 8px;
   background: transparent;
 }
@@ -35,13 +36,15 @@
   background: var(--v2-state-fg-success);
 }
 
-[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] + [data-slot="titlebar-tab-item"] {
-  box-shadow: inset 1px 0 0 var(--v2-border-border-muted);
+/* no hairline dividers: the rounded shapes separate the segments */
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tabs-scroll"] {
+  gap: 4px;
 }
 
 [data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"][data-active] {
   background: var(--v2-background-bg-layer-02);
   box-shadow: inset 0 -2px 0 0 var(--v2-state-fg-success);
+  border-radius: 12px;
 }
 
 /* the lettered project badge is what made the row read as theirs; the numeral replaces it */
@@ -104,30 +107,28 @@
   opacity: 1;
 }
 
-/* The close control renders as an empty box in both candidates because the stock icon it asks for is not in the set
-   we ship. Both designs draw their own: a mono x in the tab's own colour, green on hover. */
-[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button {
+
+/* The tab item renders inside a popover portal, so the strip container is not its ancestor in the DOM: these rules
+   are scoped by the presence of a chosen direction on the page instead. */
+body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="tab-close"] button {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   color: inherit !important;
-  width: 16px;
-  min-width: 16px;
 }
 
-[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button svg {
+body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="tab-close"] button:hover {
+  color: var(--v2-state-fg-success) !important;
+}
+
+body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="tab-close"] button svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.4;
+}
+
+/* The sidebar toggle also lives in the session header, so the strip does not repeat it. */
+body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="titlebar-tabs"] [aria-label*="sidebar" i],
+body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="titlebar-tabs"] [aria-label*="Sidebar" i] {
   display: none !important;
-}
-
-[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button::before {
-  content: "x";
-  display: block;
-  font-family: var(--v2-font-family-code);
-  font-size: 12px;
-  line-height: 1;
-  color: inherit;
-}
-
-[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button:hover::before {
-  color: var(--v2-state-fg-success);
 }

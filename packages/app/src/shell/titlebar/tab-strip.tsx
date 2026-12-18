@@ -62,9 +62,10 @@ import "./tab-strip-variants.css"
 // While the two candidate strip designs are being chosen, the page picks one with ?strip=rail|ledger.
 // With no parameter the current strip renders, so nothing changes for anyone who does not ask for a variant.
 const stripVariant = () => {
-  if (typeof window === "undefined") return undefined
+  // The rail is the chosen design; ?strip=ledger still renders the alternative while it is kept for comparison.
+  if (typeof window === "undefined") return "rail"
   const value = new URLSearchParams(window.location.search).get("strip")
-  return value === "rail" || value === "ledger" ? value : undefined
+  return value === "ledger" ? "ledger" : "rail"
 }
 
 

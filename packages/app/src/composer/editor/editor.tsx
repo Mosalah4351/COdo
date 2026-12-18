@@ -92,7 +92,6 @@ export type ComposerEditorProps = {
   borderUnderlay?: boolean
   class?: string
   modelControl?: JSX.Element
-  workflowControl?: JSX.Element
   modelControlsVisible?: boolean
   attachKeybind?: string[]
   attachShortcut?: string
@@ -526,7 +525,6 @@ export function ComposerEditor(props: ComposerEditorProps) {
                   />
                 )}
               </Show>
-              <Show when={props.workflowControl}>{props.workflowControl}</Show>
               <Show when={props.modelControlsVisible ?? true}>
                 {props.modelControl}
                 <Show when={view.variant} keyed>

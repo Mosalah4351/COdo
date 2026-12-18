@@ -75,7 +75,6 @@ export function Composer(props: {
         queueFirstLabel={language.t("session.queue.first")}
         exitShellKeybind={[formatKeybind("esc", language.t)]}
         suggestionBoundary={props.suggestionBoundary}
-        workflowControl={<ComposerWorkflowControl workflow={props.model.workflow()} onOpen={props.model.openWorkflowPicker} />}
         modelControl={
           <ComposerModelControl
             loading={props.model.model.loading}
@@ -267,33 +266,6 @@ function ComposerModelControl(props: {
           />
         </Show>
       </Tooltip>
-    </Show>
-  )
-}
-
-// The workflow the session follows, named as the picker named it, with the scope its skills went to. It stays in the
-// footer for the whole session, so the choice is visible long after the toast that confirmed it.
-function ComposerWorkflowControl(props: {
-  workflow: { name: string; scope?: "local" | "global" } | undefined
-  onOpen: () => void
-}) {
-  return (
-    <Show when={props.workflow}>
-      {(picked) => (
-        <button
-          type="button"
-          data-action="composer-workflow"
-          data-slot="composer-workflow"
-          class="flex h-7 min-w-0 max-w-[40cqw] items-center gap-1 rounded-md px-2 text-12-regular text-v2-text-text-muted hover:bg-v2-background-bg-layer-02"
-          onMouseDown={(event: MouseEvent) => event.preventDefault()}
-          onClick={props.onOpen}
-        >
-          <bdi class="min-w-0 truncate">{picked().name}</bdi>
-          <Show when={picked().scope}>
-            <span class="shrink-0 opacity-60">- {picked().scope}</span>
-          </Show>
-        </button>
-      )}
     </Show>
   )
 }
