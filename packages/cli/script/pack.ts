@@ -54,7 +54,13 @@ async function packDistribution(input: {
   if (versions.size > 1) throw new Error(`Binary package versions do not match for ${input.name}`)
   const version = versions.values().next().value
   if (!version) throw new Error(`No binary packages found for ${input.name}`)
-  if (version !== Script.version) throw new Error(`Expected ${Script.version}, got ${version} for ${input.name}`)
+  // A wrapper-only release republishes codo-ai alone, at a version above the platform packages, because those
+  // binaries did not change and are already published. That was his call for 3.1.1: the 3.1.0 wrapper shipped
+  // without a README, so its npm page was blank. Nothing else may take this path, and the platform packages
+  // keep their own published version in optionalDependencies either way.
+  const wrapperOnly = process.env.CODO_WRAPPER_ONLY === "1"
+  if (!wrapperOnly && version !== Script.version) throw new Error(`Expected ${Script.version}, got ${version} for ${input.name}`)
+  const wrapperVersion = wrapperOnly ? Script.version : version
 
   await $`mkdir -p ${input.root}/${input.name}/bin`
   await $`cp ./script/postinstall.mjs ${input.root}/${input.name}/postinstall.mjs`
@@ -78,7 +84,7 @@ async function packDistribution(input: {
         },
         ...(input.command !== input.binary ? { opencodeSourceBinary: input.binary } : {}),
         scripts: { postinstall: "node ./postinstall.mjs" },
-        version,
+        version: wrapperVersion,
         license: pkg.license,
         repository: { type: "git", url: "git+https://github.com/Mosalah4351/COdo.git" },
         os: ["darwin", "linux", "win32"],
@@ -90,8 +96,16 @@ async function packDistribution(input: {
     ),
   )
 
-  await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("codo-", "")}`)))
+  // npm fills the package page from a README in the tarball, and bun pm pack only picks one up from the package
+  // directory, so copy the repository's own README next to the wrapper's package.json before packing it.
+  const readme = path.resolve(dir, "../../README.md")
+  if (existsSync(readme)) await $`cp ${readme} ${input.root}/${input.name}/README.md`
+
+  if (!wrapperOnly) {
+    await Promise.all(Object.keys(binaries).map((name) => pack(`${input.root}/${name.replace("codo-", "")}`)))
+  }
   await pack(`${input.root}/${input.name}`)
+  if (wrapperOnly) return
   await Promise.all(
     Object.keys(binaries)
       .map((name) => name.slice(input.packagePrefix.length))

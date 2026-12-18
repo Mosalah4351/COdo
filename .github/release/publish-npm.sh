@@ -42,10 +42,18 @@ for file in "${files[@]}"; do
     codo-cli-darwin-*:"$npm_dir"/* | codo-cli-windows-*:"$npm_dir"/*)
       [ "${CODO_ALLOW_UNSIGNED:-false}" = true ] || die "$name is not signed" ;;
   esac
-  [ "$version" = "$OPENCODE_VERSION" ] || die "$name has version $version, expected $OPENCODE_VERSION"
+  # A wrapper-only release ships codo-ai above the platform packages, because those binaries did not change and
+  # are already published. That was his call for 3.1.1: the 3.1.0 wrapper went up without a README, so its npm
+  # page was blank. Only the wrapper may take this path, only at the exact version the caller names, and every
+  # platform package must still match OPENCODE_VERSION exactly.
+  if [ "$name" = codo-ai ] && [ -n "${CODO_WRAPPER_ONLY_VERSION:-}" ]; then
+    [ "$version" = "$CODO_WRAPPER_ONLY_VERSION" ] || die "$name has version $version, expected $CODO_WRAPPER_ONLY_VERSION"
+  else
+    [ "$version" = "$OPENCODE_VERSION" ] || die "$name has version $version, expected $OPENCODE_VERSION"
+  fi
   [ "$config" = false ] || die "$name sets publishConfig beyond access"
   [ "$install" = false ] || [ "$name" = codo-ai ] || die "$name has an install script"
-  printf '%s\t%s\n' "$name" "$file" >> "$list"
+  printf '%s\t%s\t%s\n' "$name" "$file" "$version" >> "$list"
 done
 for name in $expected; do cut -f1 "$list" | grep -qxF -- "$name" || die "Missing package $name"; done
 
@@ -66,9 +74,10 @@ flags=(--tag "$OPENCODE_NPM_TAG" --access public --ignore-scripts)
 if dry_run; then flags+=(--dry-run); elif [ "${CODO_SKIP_PROVENANCE:-false}" != true ]; then flags+=(--provenance); fi
 
 publish() {
-  while IFS=$'\t' read -r name file; do
-    if ! dry_run && npm view "$name@$OPENCODE_VERSION" version > /dev/null 2>&1; then
-      echo "already published $name@$OPENCODE_VERSION"
+  while IFS=$'\t' read -r name file ver; do
+    ver=${ver:-$OPENCODE_VERSION}
+    if ! dry_run && npm view "$name@$ver" version > /dev/null 2>&1; then
+      echo "already published $name@$ver"
       continue
     fi
     npm publish "$file" "${flags[@]}"
