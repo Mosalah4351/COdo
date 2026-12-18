@@ -9,7 +9,10 @@ import { roots } from "#global-roots"
 import { Flock } from "./flock.js"
 import { makeGlobalNode } from "./effect/app-node.js"
 
-const app = "opencode"
+// The name that roots every global path below. It was "opencode", which put COdo inside the other product's
+// directories: one shared session database, one shared service registration and one set of ports, so each install
+// saw the other's sessions and contended for its listeners. COdo keeps its own store now.
+const app = "codo"
 const { data, cache, config, state, tmp } = roots(app)
 
 const paths = {

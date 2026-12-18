@@ -4,6 +4,15 @@ Release notes for COdo, newest first. COdo is a terminal AI coding agent: you gi
 with parallel agents, and security-tests the change before you commit. It is built on the OpenCode V2 codebase
 (MIT); see NOTICES.md.
 
+## v3.1.5 — 2026-12-18
+
+### Highlights
+
+- **`codo` runs without install scripts**: The command is now a small launcher that finds the platform binary at run time and starts it, so an install that skips install scripts gives a working `codo` instead of a placeholder. Nothing has to be allowed to run for it to work.
+- **One caret per section**: SESSION, CONTEXT, MCP, TODO and CHANGES each drew two carets side by side. Each has one now, and collapsing SESSION hides the session under it rather than leaving its title behind.
+- **/update says what actually happened**: When you are already on the latest version it says so and that nothing was installed, instead of "Update successful"; a failed check or a failed install says it failed.
+- **Release notes show up**: What's new reads the GitHub release for the version, with the changelog that ships beside the binary as the fallback.
+
 ## v3.1.4 — 2026-12-18
 
 ### Highlights

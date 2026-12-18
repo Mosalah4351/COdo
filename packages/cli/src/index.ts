@@ -18,6 +18,7 @@ import { EffectFlock } from "@opencode/util/effect-flock"
 import { Heap } from "./heap"
 import { CpuProfile } from "./cpu-profile"
 import { ShutdownDeadline } from "./shutdown-deadline"
+import { migrateSharedConfig } from "./migrate-config"
 
 // Keep requests to the local service off any proxy. Bun reads lowercase `no_proxy` alone whenever it is set, so both
 // spellings get the same merged list.
@@ -33,6 +34,15 @@ process.env.NO_PROXY = noProxy
 process.env.no_proxy = noProxy
 
 ensurePluginRuntime()
+
+// COdo used to share OpenCode's directories. Carry the settings across once, before anything reads them, and say so
+// in the log: an upgrade must not look like a wiped setup. Sessions are not copied; see migrate-config.ts.
+try {
+  const carried = migrateSharedConfig()
+  if (carried.length > 0) console.error(`codo: carried your settings over from the shared directory (${carried.join(", ")})`)
+} catch (error) {
+  console.error(`codo: could not carry the shared settings over: ${error instanceof Error ? error.message : String(error)}`)
+}
 
 if (process.env.OPENCODE_SSH_ASKPASS_PORT) {
   const { askpass } = await import("./ssh-askpass")

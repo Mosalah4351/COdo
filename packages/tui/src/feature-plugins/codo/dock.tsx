@@ -130,13 +130,32 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     }
     return false
   }
+  // A change record can arrive with escaped separators ("C:\\Users\\...") and an absolute path that is far wider
+  // than this panel. Show it relative to the project, elided in the middle so the file name always survives, and
+  // say plainly when a file lives outside the project.
+  const projectRoot = createMemo(() => session()?.location?.directory ?? "")
+  const cleanPath = (path: string) => path.replace(/\\\\/g, "/").replace(/\\/g, "/").replace(/\/+/g, "/")
+  const inProject = (path: string) => {
+    const root = cleanPath(projectRoot())
+    return !root || cleanPath(path).startsWith(root)
+  }
+  const shortPath = (path: string) => {
+    const full = cleanPath(path)
+    const root = cleanPath(projectRoot())
+    const relative = root && full.startsWith(root) ? full.slice(root.length).replace(/^\/+/, "") : full
+    const parts = relative.split("/").filter(Boolean)
+    if (parts.length <= 2) return parts.join("/")
+    return `${parts[0]}/.../${parts.at(-1)}`
+  }
   // A file being written for the first time is not in the diff yet, so it is listed from the running tool call.
   const rows = createMemo(() => {
     const listed = files()
     const fresh = [...working()]
       .filter((path) => !listed.some((row) => isWorking(row) || row.file === path || row.path === path))
       .map((path) => ({ file: path, path, additions: undefined, deletions: undefined }))
-    return [...fresh, ...listed]
+    const all = [...fresh, ...listed]
+    const path = (row: { file?: string; path?: string }) => row.file ?? row.path ?? ""
+    return [...all.filter((row) => inProject(path(row))), ...all.filter((row) => !inProject(path(row)))]
   })
   const done = createMemo(() => files().filter((row) => !isWorking(row)))
   // Totals count only files that are finished, so an in-progress file is never counted or claimed early.
@@ -255,6 +274,9 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
               </text>
               <text fg={secondary()} wrapMode="none">
                 CHANGES
+                <Show when={rows().length > 0}>
+                  <span style={{ fg: muted() }}> {rows().length}</span>
+                </Show>
               </text>
             </box>
             <Show when={changes.open}>
@@ -264,8 +286,11 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                     const path = file.file ?? file.path ?? ""
                     return (
                       <box flexDirection="column" flexShrink={0} onMouseUp={() => openInEditor(path)}>
-                        <text fg={theme.text.base} wrapMode="word">
-                          {basename(path)}
+                        <text fg={theme.text.base} wrapMode="none">
+                          <Show when={!inProject(path)}>
+                            <span style={{ fg: theme.text.feedback.warning.base }}>outside </span>
+                          </Show>
+                          {shortPath(path)}
                           <Show when={isWorking(file)}>
                             <span style={{ fg: muted() }}> working on it</span>
                           </Show>
