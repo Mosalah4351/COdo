@@ -92,7 +92,20 @@ export function CodoStatusLine(props: { directory?: Accessor<string | undefined>
   )
 }
 
-function CodoStatusLineContent(props: { directory?: Accessor<string | undefined> }) {
+/**
+ * The prompt's own header line: the agent and model it will send with, then the MCP servers behind their dot. It is
+ * the same state as the status line above the box, in the shorter form the header has room for: no counts and no
+ * language servers, which the dock and the longer line carry.
+ */
+export function CodoPromptStatus(props: { directory?: Accessor<string | undefined> }) {
+  return (
+    <Show when={statusContextAvailable()} fallback={<span data-component="codo-status-line" />}>
+      <CodoStatusLineContent {...props} compact />
+    </Show>
+  )
+}
+
+function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>; compact?: boolean }) {
   const location = useWorkspaceLocation()
   const status = useCodoStatus(() => props.directory?.() ?? location().directory)
 
@@ -105,15 +118,17 @@ function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>
       </span>
       <button type="button" data-slot="stat" onClick={status.openMcp} title="MCP servers">
         <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
-        {status.mcpServers().length} MCP
+        {props.compact ? "MCP" : `${status.mcpServers().length} MCP`}
       </button>
-      <span
-        data-slot="stat"
-        data-slot-lsp=""
-        title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}
-      >
-        {status.lsp().servers.length} LSP
-      </span>
+      <Show when={!props.compact}>
+        <span
+          data-slot="stat"
+          data-slot-lsp=""
+          title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}
+        >
+          {status.lsp().servers.length} LSP
+        </span>
+      </Show>
     </span>
   )
 }

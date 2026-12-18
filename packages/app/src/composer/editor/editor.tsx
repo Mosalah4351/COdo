@@ -14,6 +14,7 @@ import {
   type JSX,
 } from "solid-js"
 import { CodoPromptToggles } from "@/session/codo-prompt-toggles"
+import { CodoPromptStatus } from "@/session/codo-status"
 import { createStore } from "solid-js/store"
 import { Portal } from "solid-js/web"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
@@ -280,8 +281,8 @@ export function ComposerEditor(props: ComposerEditorProps) {
             data-slot="composer-titlebar"
             class="flex h-7 shrink-0 items-center gap-2 border-b border-v2-border-border-base bg-v2-background-bg-layer-02 px-2.5"
           >
-            <span data-slot="composer-title" class="font-mono text-12-regular text-v2-text-text-muted">
-              codo <span class="opacity-60">·</span> prompt
+            <span data-slot="composer-title" class="min-w-0">
+              <CodoPromptStatus />
             </span>
             <span class="ms-auto flex items-center gap-1.5">
               <CodoPromptToggles />
