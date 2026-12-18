@@ -13,7 +13,10 @@ targets="linux-arm64 linux-x64 linux-x64-baseline linux-arm64-musl linux-x64-mus
 expected="codo-ai"
 for target in $targets; do expected="$expected codo-cli-$target"; done
 
-if ! dry_run; then
+# Tarballs built by CI carry provenance from this repository's own workflow, and it is checked here. The 3.1.0
+# artifacts were built on a workstation because Actions is billing-locked on this account, so there is nothing
+# to verify; that is the one case where the caller may say to skip it, and it is said explicitly.
+if ! dry_run && [ "${CODO_SKIP_ATTESTATION:-false}" != true ]; then
   for file in "$npm_dir"/*.tgz; do
     gh attestation verify "$file" --repo Mosalah4351/COdo --signer-workflow Mosalah4351/COdo/.github/workflows/release.yml > /dev/null
   done
@@ -32,8 +35,12 @@ for file in "${files[@]}"; do
   printf '%s\n' $expected | grep -qxF -- "$name" || die "Unexpected package $name in $file"
   # The signed copy of a macOS or Windows CLI package replaces the unsigned one from the build.
   if cut -f1 "$list" | grep -qxF -- "$name"; then continue; fi
+  # COdo 3.1.0 ships unsigned macOS and Windows packages because this project has no Apple Developer ID and
+  # no Windows certificate; shipping those platforms unsigned was his decision, taken over not shipping them
+  # at all. The rule still holds everywhere else, and still holds here unless the caller says so explicitly.
   case "$name:$file" in
-    codo-cli-darwin-*:"$npm_dir"/* | codo-cli-windows-*:"$npm_dir"/*) die "$name is not signed" ;;
+    codo-cli-darwin-*:"$npm_dir"/* | codo-cli-windows-*:"$npm_dir"/*)
+      [ "${CODO_ALLOW_UNSIGNED:-false}" = true ] || die "$name is not signed" ;;
   esac
   [ "$version" = "$OPENCODE_VERSION" ] || die "$name has version $version, expected $OPENCODE_VERSION"
   [ "$config" = false ] || die "$name sets publishConfig beyond access"
@@ -54,7 +61,9 @@ printf 'registry=https://registry.npmjs.org/\n' > "$RUNNER_TEMP/npmrc"
 export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc"
 cd "$(mktemp -d)"
 flags=(--tag "$OPENCODE_NPM_TAG" --access public --ignore-scripts)
-if dry_run; then flags+=(--dry-run); else flags+=(--provenance); fi
+# Provenance is minted by the CI workflow's OIDC identity. A publish made from a workstation has no provider to
+# attest with, and npm refuses outright, so that one case can say to skip it. CI releases keep it.
+if dry_run; then flags+=(--dry-run); elif [ "${CODO_SKIP_PROVENANCE:-false}" != true ]; then flags+=(--provenance); fi
 
 publish() {
   while IFS=$'\t' read -r name file; do
