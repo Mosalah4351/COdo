@@ -1453,6 +1453,9 @@ function ComposerEditorPopover(props: {
                     <span class="min-w-0 truncate text-v2-text-text-muted">{item().description}</span>
                   </Show>
                 </div>
+                <Show when={suggestionTag(item())}>
+                  <span class="shrink-0 text-v2-text-text-muted">{suggestionTag(item())}</span>
+                </Show>
                 <Show when={item().keybind?.length}>
                   <span class="shrink-0 text-v2-text-text-muted">{item().keybind?.join("+")}</span>
                 </Show>
@@ -1744,6 +1747,23 @@ function ComposerEditorTouchBar(props: { controller: ComposerEditorModel; docked
       </Show>
     </div>
   )
+}
+
+// The right-hand column says what a row is, the same words the terminal uses: a subagent, a document by its
+// extension, or plain "file". Skills are not an "@" mention, so they are never tagged here.
+const DOCUMENT_EXTENSIONS = new Set([
+  "md", "mdx", "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt", "rtf", "odt", "ods", "odp", "epub",
+])
+
+function suggestionTag(item: ComposerSuggestion) {
+  if (item.kind === "agent") return "subagent"
+  if (item.kind === "skill") return "skill"
+  if (item.kind !== "file" && item.kind !== "reference") return undefined
+  const base = (item.path ?? item.label).split("/").pop() ?? ""
+  const dot = base.lastIndexOf(".")
+  if (dot <= 0) return "file"
+  const extension = base.slice(dot + 1).toLowerCase()
+  return DOCUMENT_EXTENSIONS.has(extension) ? extension : "file"
 }
 
 function ComposerSuggestionIcon(props: { item: ComposerSuggestion }) {

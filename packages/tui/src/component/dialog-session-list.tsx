@@ -20,7 +20,7 @@ import { errorMessage } from "../util/error"
 import { useSessionTabs } from "../context/session-tabs"
 import { useStorage } from "../context/storage"
 import { useConfig, useNewDesigns } from "../config"
-import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
+import { displayLabel } from "@opencode/util/session-title-fallback"
 import { projectName } from "../util/project"
 import { useLocation } from "../context/location"
 
@@ -98,7 +98,7 @@ export function DialogSessionList() {
       )
     if (!query) return sessions
     return sessions.filter(
-      (session) => !session.parentID && withTimestampedFallback(session).toLowerCase().includes(query),
+      (session) => !session.parentID && displayLabel(session).toLowerCase().includes(query),
     )
   })
   const sessions = createMemo(() => {
@@ -167,7 +167,7 @@ export function DialogSessionList() {
       return {
         title: deleting
           ? `Press ${shortcuts.get("session.delete")} again to confirm`
-          : withTimestampedFallback(session),
+          : displayLabel(session),
         value: session.id,
         category,
         footer,
@@ -293,7 +293,7 @@ export function DialogSessionList() {
           onTrigger: (option: { value: string }) => {
             // The row title may be the delete confirmation prompt, so prefill from the session itself.
             const session = sessions().find((session) => session.id === option.value)
-            DialogSessionRename.show(dialog, option.value, session && withTimestampedFallback(session))
+            DialogSessionRename.show(dialog, option.value, session && displayLabel(session))
           },
         },
       ]}

@@ -38,7 +38,6 @@ import { deleteCells } from "../../prompt/content"
 import { Keymap, type KeymapCommand } from "../../context/keymap"
 import { mentionTriggerIndex, slashTriggerIndex } from "../../prompt/display"
 import type { FileSystemEntry } from "@opencode/client"
-import { Skill } from "@opencode/schema/skill"
 import { stringWidth } from "../../util/string-width"
 import { parseFileLineRange, stripFileLineRange } from "../../prompt/parse"
 import { moveSelection, reconcileSelectionWindow, revealSelectionOffset } from "../../ui/select-controller"
@@ -433,22 +432,6 @@ export function Autocomplete(props: {
       )
   })
 
-  const skillOptions = createMemo(() =>
-    (data.location.skill.list(location.current) ?? []).map(
-      (skill): AutocompleteOption => ({
-        display: "@" + skill.id,
-        description: skill.description,
-        kind: "skill",
-        onSelect: () => {
-          insertPart(skill.id, {
-            type: "skill",
-            value: { id: Skill.ID.make(skill.id), mention: { start: 0, end: 0, text: "" } },
-          })
-        },
-      }),
-    ),
-  )
-
   const referenceAliases = createMemo(() =>
     references()
       .filter((reference) => !reference.hidden)
@@ -547,9 +530,11 @@ export function Autocomplete(props: {
     // Files come from fff already fuzzy ranked and filtered
     // it shouldn't be additionally sorted by fuzzysort as it will loose the results
     const fileOptions: AutocompleteOption[] = store.visible === "reference" ? fileSearch.options : []
+    // Skills are not an "@" mention: "@" offers files, references and agents, and a skill is reached through
+    // /skills, so typing "@" never fills the list with skills he did not ask for.
     const nonFileOptions: AutocompleteOption[] =
       store.visible === "reference"
-        ? [...skillOptions(), ...referenceAliasesValue, ...agentsValue]
+        ? [...referenceAliasesValue, ...agentsValue]
         : store.index === 0
           ? [...commandsValue]
           : []
@@ -850,10 +835,22 @@ export function Autocomplete(props: {
   const emptyError = createMemo(() => store.visible === "reference" && !files.loading && visibleFiles().failed)
   // The scrollbox paints this under the classic design; new designs paint it per row.
   const rowBackground = () => (newDesigns() ? theme.background.raised.high : undefined)
-  const labels = {
-    skill: "skill",
-    agent: "agent",
-    reference: "reference",
+  // The right-hand column says what a row is: a subagent, or a file tagged with its extension when it is a document
+  // people open, and plain "file" otherwise. Skills are not an "@" mention, so they are not in this list at all.
+  const documentExtensions = new Set([
+    "md", "mdx", "pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "txt", "rtf", "odt", "ods", "odp", "epub",
+  ])
+  const fileTag = (name: string) => {
+    const base = name.split("/").pop() ?? name
+    const dot = base.lastIndexOf(".")
+    if (dot <= 0) return "file"
+    const extension = base.slice(dot + 1).toLowerCase()
+    return documentExtensions.has(extension) ? extension : "file"
+  }
+  const tagOf = (option: AutocompleteOption) => {
+    if (option.kind === "agent") return "subagent"
+    if (option.kind === "skill") return "skill"
+    return fileTag(option.display ?? "")
   }
 
   return (
@@ -904,10 +901,7 @@ export function Autocomplete(props: {
         >
           {(option, index) => {
             const destructive = () => option().destructive
-            const label = () => {
-              const kind = option().kind
-              return kind ? labels[kind] : undefined
-            }
+            const label = () => tagOf(option())
             const contentWidth = () => {
               const text = label()
               return Math.max(1, position().width - 4 - (text ? stringWidth(text) + 2 : 0))
