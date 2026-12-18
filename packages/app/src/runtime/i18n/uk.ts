@@ -17,7 +17,7 @@ export const dict = {
   "session.queue.count.many": "{{count}} елементів у черзі",
   "settings.about.otherContributor.few": "{{count}} інші",
   "settings.about.otherContributor.many": "{{count}} інших",
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "COdo",
   "desktop.menu.file": "Файл",
   "desktop.menu.edit": "Редагування",
   "desktop.menu.view": "Вигляд",

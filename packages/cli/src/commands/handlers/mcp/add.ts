@@ -38,11 +38,13 @@ export default Runtime.handler(
 )
 
 export async function resolveConfigPath(directory: string) {
+  // COdo writes its own file: editing opencode.json here would change what the other product reads, and a shared
+  // store is exactly what this release separates. An existing codo.json is reused; otherwise one is created.
   const candidates = [
-    path.join(directory, "opencode.json"),
-    path.join(directory, "opencode.jsonc"),
-    path.join(directory, ".opencode", "opencode.json"),
-    path.join(directory, ".opencode", "opencode.jsonc"),
+    path.join(directory, "codo.json"),
+    path.join(directory, "codo.jsonc"),
+    path.join(directory, ".codo", "codo.json"),
+    path.join(directory, ".codo", "codo.jsonc"),
   ]
   for (const candidate of candidates) {
     if (

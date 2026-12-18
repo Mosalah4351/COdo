@@ -244,7 +244,7 @@ export const DESKTOP_NATIVE_ENGLISH = {
     "OpenCode uses files on network volumes for projects you open and commands you run there.",
   "desktop.removableVolumesUsage":
     "OpenCode uses files on removable volumes for projects you open and commands you run there.",
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "COdo",
   "desktop.menu.file": "File",
   "desktop.menu.edit": "Edit",
   "desktop.menu.view": "View",

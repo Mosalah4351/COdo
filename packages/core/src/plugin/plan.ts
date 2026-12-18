@@ -23,7 +23,8 @@ export const Plugin = define({
   id: "opencode.plan",
   effect: Effect.fn(function* (ctx) {
     const global = yield* Global.Service
-    const directory = path.join(global.home, ".opencode", "plan")
+    // Plan notes are COdo's own state; they belong in COdo's data directory, not the other product's home dir.
+    const directory = path.join(global.data, "plan")
     yield* ctx.agent.transform((editor) => {
       editor.update(plan, (item) => {
         item.name = Agent.Name.make("Plan")

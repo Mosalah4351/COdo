@@ -41,7 +41,7 @@ export type UpdateSource = {
 
 export const { use: useUpdateNotification, provider: UpdateNotificationProvider } = createSimpleContext({
   name: "UpdateNotification",
-  init: (props: { updater?: UpdateSource }) => {
+  init: (props: { updater?: UpdateSource; current?: string }) => {
     const event = useEvent()
     const exit = useExit()
     const epilogue = useEpilogue()
@@ -53,6 +53,15 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
     const [notifications, markNotification] = useStorage().store<{ versions: string[] }>("update-notifications", {
       initial: { versions: [] },
     })
+    // A machine that starts ten times a day should not ask the registry ten times, so the answer is kept for six
+    // hours. A cache written by a different running version (an update landed) is ignored rather than trusted.
+    const CACHE_TTL = 6 * 60 * 60_000
+    const [cache, setCache] = useStorage().store<{
+      current?: string
+      latest?: string
+      newer?: boolean
+      checkedAt?: number
+    }>("update-check", { initial: {} })
 
     const notify = (notice: Notice) => {
       if (!props.updater) return
@@ -96,6 +105,16 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
       )
     }
 
+    type CheckResult = UpdateState | { readonly type: "unavailable"; readonly message: string }
+
+    const settle = (result: CheckResult | undefined) => {
+      if (!result) return
+      if (result.type === "unavailable") return result.message
+      if (result.type === "installed") epilogue.updatedVersion(result.version)
+      setState(result)
+      if (result.type === "available") notify({ source: "client", type: "available", version: result.version })
+    }
+
     const check = async (signal: AbortSignal) => {
       const updater = props.updater
       if (!updater || state()?.type === "installing") return
@@ -107,10 +126,29 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
           if (state()?.type === "installing") setState(undefined)
         })
       if (signal.aborted) return
-      if (result?.type === "unavailable") return result.message
-      if (result?.type === "installed") epilogue.updatedVersion(result.version)
-      setState(result)
-      if (result?.type === "available") notify({ source: "client", type: "available", version: result.version })
+      if (result?.type === "available" || result?.type === "current") {
+        void setCache((draft) => {
+          draft.current = props.current
+          draft.latest = result.type === "available" ? result.version : props.current
+          draft.newer = result.type === "available"
+          draft.checkedAt = Date.now()
+        }).catch((error) => log.error("failed to persist update check", { error }))
+      }
+      return settle(result)
+    }
+
+    /**
+     * The start-of-run check. It answers from the cache when the cache is fresh and was written by this version,
+     * so a machine that starts often does not hit the registry every time; otherwise it asks once, in the
+     * background. A slow or offline answer leaves no notice at all rather than an error on screen.
+     */
+    const startup = (signal: AbortSignal) => {
+      const fresh = !!cache.checkedAt && Date.now() - cache.checkedAt < CACHE_TTL && cache.current === props.current
+      if (fresh && cache.latest) {
+        if (cache.newer) return settle({ type: "available", version: cache.latest })
+        return settle({ type: "current", version: props.current })
+      }
+      return void check(signal)
     }
 
     const loadNotes = async (version: string) => {
@@ -161,8 +199,9 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
       onCleanup(props.updater.subscribe((notice) => notify({ ...notice, source: "client" })))
       const controller = new AbortController()
       onCleanup(() => controller.abort())
-      // The home line and the palette entry read this, so it runs at start rather than on demand.
-      void check(controller.signal)
+      // The home line, the startup notice and the palette entry read this, so it runs at start rather than on
+      // demand. Nothing waits on it: the prompt is already drawn while this resolves.
+      startup(controller.signal)
     })
 
     onCleanup(

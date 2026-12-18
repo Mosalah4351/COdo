@@ -7,7 +7,7 @@ import { Global } from "@opencode/util/global"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_VERSION } from "./version"
 import { AppProcess } from "@opencode/util/process"
 import { randomBytes, randomUUID } from "node:crypto"
-import { Effect, Option, Redacted, Schema } from "effect"
+import { Effect, FileSystem, Option, Redacted, Schema } from "effect"
 import { PersistentPty } from "@opencode/schema/persistent-pty"
 import { HttpServer } from "effect/http"
 import { NetAddress } from "effect/net"
@@ -67,15 +67,36 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
   return yield* Effect.scoped(
     Effect.gen(function* () {
       const foreground = options.mode === "default"
-      const registrationFile = options.mode === "service" ? yield* ServiceConfig.registrationFile() : undefined
+      // Both a background service and a foreground `codo web` register where they serve, so the next run can tell
+      // which version holds an address instead of quietly starting a second server beside it.
+      const registrationFile =
+        options.mode === "service"
+          ? yield* ServiceConfig.registrationFile()
+          : options.mode === "default"
+            ? yield* ServiceConfig.serveRegistrationFile()
+            : undefined
       const config = options.mode === "service" ? yield* ServiceConfig.read() : {}
       const hostname = options.hostname ?? config.hostname ?? "127.0.0.1"
-      const port = options.port ?? config.port ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
+      // A foreground server keeps the channel's address, so the URL a user already has keeps working after an update.
+      const port =
+        options.port ??
+        config.port ??
+        (options.mode === "service" || options.mode === "default" ? ServiceConfig.defaultPort() : undefined)
       const findIncumbent =
-        registrationFile !== undefined && port !== undefined
+        options.mode === "service" && registrationFile !== undefined && port !== undefined
           ? Service.incumbent({ file: registrationFile, url: serviceURL(hostname, port) })
           : undefined
       if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
+      // One server per address. An older server that keeps serving is exactly why an update can look like it did
+      // nothing, so ask the one already on this address which version it is, and act on the answer.
+      let bindPort = port
+      let serveNotice: string | undefined
+      if (options.mode === "default") {
+        const resolved = yield* serveIncumbent({ hostname, port, own: registrationFile })
+        if (resolved === undefined) return
+        bindPort = resolved.port
+        serveNotice = resolved.notice
+      }
       // Desktop can launch the service directly without injecting its saved environment.
       Object.assign(process.env, ServiceConfig.processEnv(config.env))
       // Keep a package-manager or curl install replaceable while the service runs; Desktop updates its own copy.
@@ -106,7 +127,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
             channel: OPENCODE_CHANNEL,
           },
           hostname,
-          port,
+          port: bindPort,
           cors: options.cors ?? config.cors,
           password,
           pty: { handoff },
@@ -154,7 +175,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
           : {
               onListen: (address, shutdown) =>
                 Effect.gen(function* () {
-                  if (!config.password) yield* ServiceConfig.password(password)
+                  if (options.mode === "service" && !config.password) yield* ServiceConfig.password(password)
                   return yield* ServiceRegistration.register({
                     address,
                     password,
@@ -211,7 +232,12 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
         )
       }
       const url = HttpServer.formatAddress(server.address)
-      console.log(options.mode === "stdio" ? JSON.stringify({ url }) : `server listening on ${url}`)
+      if (serveNotice !== undefined) console.log(serveNotice)
+      console.log(
+        options.mode === "stdio"
+          ? JSON.stringify({ url })
+          : `server listening on ${url} (COdo v${OPENCODE_VERSION})`,
+      )
       if (foreground && !environmentPassword) console.log(`server password ${password}`)
       return yield* options.mode === "service"
         ? server.shutdown
@@ -220,6 +246,64 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
           : Effect.never
     }).pipe(Effect.annotateLogs({ role: "server" })),
   )
+})
+
+type ServeIncumbent = { readonly port: number | undefined; readonly notice?: string }
+
+/** The registration a server writes about itself: where it serves and which version it is. */
+const readRegistration = Effect.fnUntraced(function* (file: string) {
+  const fs = yield* FileSystem.FileSystem
+  const text = yield* fs.readFileString(file).pipe(Effect.option)
+  if (Option.isNone(text)) return undefined
+  try {
+    const parsed = JSON.parse(text.value) as { url?: unknown; version?: unknown }
+    if (typeof parsed.url !== "string" || typeof parsed.version !== "string") return undefined
+    return { url: parsed.url, version: parsed.version }
+  } catch {
+    return undefined
+  }
+})
+
+const waitUntilStopped = Effect.fnUntraced(function* (file: string, timeout: number) {
+  const deadline = Date.now() + timeout
+  while (Date.now() < deadline) {
+    if ((yield* Service.discover({ file, version: undefined })) === undefined) return true
+    yield* Effect.sleep("200 millis")
+  }
+  return false
+})
+
+/**
+ * What a foreground server should do about one already on its address: attach when it is this version, replace it
+ * on the same address when it is older, and step aside with a plain sentence when it cannot be stopped. Stepping
+ * aside still serves this build, on a free port, so the notice can name the address that is actually current.
+ * Returns undefined when this process should not start a server at all.
+ */
+const serveIncumbent = Effect.fnUntraced(function* (input: {
+  readonly hostname: string
+  readonly port: number | undefined
+  readonly own: string | undefined
+}): Effect.fn.Return<ServeIncumbent | undefined> {
+  if (input.own === undefined || input.port === undefined) return { port: input.port }
+  const url = serviceURL(input.hostname, input.port)
+  for (const file of [input.own, yield* ServiceConfig.registrationFile()]) {
+    const running = yield* readRegistration(file)
+    if (running === undefined || running.url !== url) continue
+    if (running.version === OPENCODE_VERSION) {
+      console.log(`COdo v${OPENCODE_VERSION} is already serving at ${running.url}`)
+      return undefined
+    }
+    console.log(`Replacing COdo v${running.version} at ${running.url} with v${OPENCODE_VERSION}...`)
+    yield* Service.stop({ file, pty: "none" }).pipe(Effect.ignore)
+    if (yield* waitUntilStopped(file, 5_000)) return { port: input.port }
+    return {
+      port: 0,
+      notice:
+        `COdo v${running.version} is still serving at ${running.url} and could not be stopped. ` +
+        `This build is v${OPENCODE_VERSION}`,
+    }
+  }
+  return { port: input.port }
 })
 
 function serviceURL(hostname: string, port: number) {

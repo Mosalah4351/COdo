@@ -1,6 +1,8 @@
 import { neverAskMode } from "../../util/permission-modes"
 import { Plugin } from "@opencode/plugin/tui"
 import { useLegacyTheme } from "../../context/theme-compat"
+import { DialogChanges } from "./dialog-changes"
+import { useUpdateNotification } from "../../context/update-notification"
 import { createEffect, createMemo, createResource, createSignal, For, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useLocal } from "../../context/local"
@@ -10,11 +12,6 @@ import { Locale } from "../../util/locale"
 import { spawn } from "node:child_process"
 
 // COdo DOCK: three live status panels (GOAL / CHANGES / TOOLS) above the prompt, plus a one-line info bar.
-function basename(path: string) {
-  const parts = path.split("/")
-  return parts[parts.length - 1] || path
-}
-
 // Opens a changed file the way COdo opens one elsewhere: through the editor the user already has set.
 function openInEditor(file: string) {
   const editor = process.env.VISUAL || process.env.EDITOR
@@ -42,11 +39,20 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
   const goal = createGoal(props.context, () => props.sessionID)
   const judge = createSmartJudge(props.context, () => props.sessionID)
   const session = createMemo(() => props.context.data.session.get(props.sessionID))
+  // The notice he should not have to go looking for: a newer release, both versions, and the command. It reads the
+  // same state as the home line, so a version he skipped stays skipped and it disappears once he is current.
+  const update = useUpdateNotification()
+  const updateNotice = createMemo(() => {
+    const notice = update.notification()
+    const running = props.context.app.version
+    if (!notice || notice.type !== "available" || !running || running === notice.version) return undefined
+    return { running, version: notice.version }
+  })
   const messages = createMemo(() => props.context.data.session.message.list(props.sessionID))
   const [diff, { refetch }] = createResource(
     () => ({ sessionID: props.sessionID, location: session()?.location }),
     async (input) => {
-      type Row = { file?: string; path?: string; additions?: number; deletions?: number }
+      type Row = { file?: string; path?: string; additions?: number; deletions?: number; patch?: string }
       const rows = (value: unknown): Row[] => {
         const v = value as { data?: unknown } | undefined
         const list = Array.isArray(value) ? value : v?.data
@@ -135,9 +141,12 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
   // say plainly when a file lives outside the project.
   const projectRoot = createMemo(() => session()?.location?.directory ?? "")
   const cleanPath = (path: string) => path.replace(/\\\\/g, "/").replace(/\\/g, "/").replace(/\/+/g, "/")
+  // A relative path is inside the project by definition; only an absolute path can sit outside it.
   const inProject = (path: string) => {
+    const full = cleanPath(path)
+    if (!/^([a-zA-Z]:)?\//.test(full)) return true
     const root = cleanPath(projectRoot())
-    return !root || cleanPath(path).startsWith(root)
+    return !root || full.startsWith(root)
   }
   const shortPath = (path: string) => {
     const full = cleanPath(path)
@@ -163,10 +172,13 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     add: done().reduce((a, f) => a + (f.additions ?? 0), 0),
     del: done().reduce((a, f) => a + (f.deletions ?? 0), 0),
   }))
-  const mcp = createMemo(() => {
-    const list = props.context.data.location.mcp.server.list(session()?.location) ?? []
-    return list.filter((s) => s.status.status === "connected").length
-  })
+  const mcpServers = createMemo(() => props.context.data.location.mcp.server.list(session()?.location) ?? [])
+  const mcp = createMemo(() => mcpServers().filter((s) => s.status.status === "connected").length)
+  // A count of failures with no way to read the reason is the same dead end the CHANGES panel had, so the count
+  // opens the same server list the home footer opens, where each failure shows its own error.
+  const mcpFailed = createMemo(
+    () => mcpServers().filter((s) => s.status.status === "failed" || s.status.status === "needs_auth").length,
+  )
   const goalLabel = createMemo(() => {
     const g = goal()
     if (!g) return { text: "—", fg: muted() }
@@ -259,20 +271,27 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
             </Show>
           </box>
           <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
-            <box
-              flexDirection="row"
-              gap={1}
-              flexShrink={0}
-              onMouseDown={() => {
-                void updateChanges((draft) => {
-                  draft.open = !draft.open
-                }).catch((error) => console.error("Failed to persist CHANGES panel state", error))
-              }}
-            >
-              <text fg={muted()} wrapMode="none">
+            <box flexDirection="row" gap={1} flexShrink={0}>
+              <text
+                fg={muted()}
+                wrapMode="none"
+                onMouseUp={() => {
+                  void updateChanges((draft) => {
+                    draft.open = !draft.open
+                  }).catch((error) => console.error("Failed to persist CHANGES panel state", error))
+                }}
+              >
                 {changes.open ? "▼" : "▶"}
               </text>
-              <text fg={secondary()} wrapMode="none">
+              <text
+                fg={secondary()}
+                wrapMode="none"
+                onMouseUp={() =>
+                  props.context.ui.dialog.show(() => (
+                    <DialogChanges rows={rows()} root={projectRoot()} shorten={shortPath} />
+                  ))
+                }
+              >
                 CHANGES
                 <Show when={rows().length > 0}>
                   <span style={{ fg: muted() }}> {rows().length}</span>
@@ -318,7 +337,14 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
           </box>
           <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
             <text fg={secondary()}>▸ TOOLS</text>
-            <text fg={muted()} wrapMode="none">{mcp()} MCP</text>
+            <box flexDirection="row" flexShrink={0} onMouseUp={() => props.context.keymap.dispatch("mcp.list")}>
+              <Show
+                when={mcpFailed() > 0}
+                fallback={<text fg={muted()} wrapMode="none">{mcp()} MCP</text>}
+              >
+                <text fg={theme.text.feedback.error.base} wrapMode="none">{mcpFailed()} MCP failed</text>
+              </Show>
+            </box>
             <text fg={muted()} wrapMode="none">skip-perms: {local.permission.mode === "autoaccept" ? "on" : "off"}</text>
             <text fg={muted()} wrapMode="none">never-ask: {neverAskMode() ? "on" : "off"}</text>
           </box>
@@ -336,6 +362,17 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
             )}
           </Show>
         </text>
+        <Show when={updateNotice()}>
+          {(notice) => (
+            <text
+              fg={theme.text.feedback.warning.base}
+              wrapMode="none"
+              onMouseUp={() => update.open?.("notification")}
+            >
+              v{notice().running} → v{notice().version} available · /update
+            </text>
+          )}
+        </Show>
       </box>
     </box>
   )

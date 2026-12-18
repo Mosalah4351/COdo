@@ -1974,20 +1974,20 @@ impl Mini {
         self.prompt.agent_name(agent).unwrap_or_else(|| capitalize(agent))
     }
 
-    /// The terminal title on Linux (`setTitle`): `OC | <title>`, or `OpenCode` without a real title.
+    /// The terminal title on Linux (`setTitle`): `COdo | <title>`, or `COdo` without a real title.
     fn set_title(&self, title: Option<&str>) {
         if !cfg!(target_os = "linux") {
             return;
         }
         match title.filter(|title| !title.is_empty() && !is_fallback_title(title)) {
-            None => self.app.set_title("OpenCode"),
+            None => self.app.set_title("COdo"),
             Some(title) => {
                 let short = if title.encode_utf16().count() > 40 {
                     format!("{}…", title.chars().take(37).collect::<String>())
                 } else {
                     title.to_owned()
                 };
-                self.app.set_title(&opencode_ui::terminal_title(&format!("OC | {short}")));
+                self.app.set_title(&opencode_ui::terminal_title(&format!("COdo | {short}")));
             }
         }
     }

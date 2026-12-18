@@ -10,7 +10,9 @@ import { Project } from "../project.js"
 import { AbsolutePath } from "../schema.js"
 import type { Options } from "../config.js"
 
-export const names = ["opencode.json", "opencode.jsonc"]
+// COdo's own file name comes first, so a project can carry settings for each product without one editing the
+// other's file; the OpenCode names stay in the list so an existing repo keeps working unchanged.
+export const names = ["codo.json", "codo.jsonc", "opencode.json", "opencode.jsonc"]
 
 /** Eligible sources in priority order, including paths that may appear later. */
 export interface Sources {

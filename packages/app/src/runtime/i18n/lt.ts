@@ -1,5 +1,5 @@
 export const dict = {
-  "desktop.menu.app": "OpenCode",
+  "desktop.menu.app": "COdo",
   "desktop.menu.file": "Failas",
   "desktop.menu.edit": "Taisa",
   "desktop.menu.view": "Rodymas",

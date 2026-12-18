@@ -87,7 +87,7 @@ pub fn terminal_text(text: &str) -> std::borrow::Cow<'_, str> {
 mod tests {
     #[test]
     fn terminal_title_collapses_control_runs() {
-        assert_eq!(super::terminal_title("OC | a\r\nb\tc\u{85}"), "OC | a b c ");
+        assert_eq!(super::terminal_title("COdo | a\r\nb\tc\u{85}"), "COdo | a b c ");
         assert_eq!(super::terminal_title("plain"), "plain");
     }
 

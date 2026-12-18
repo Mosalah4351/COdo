@@ -147,6 +147,16 @@ export const registrationFile = Effect.fnUntraced(function* () {
   return file
 })
 
+/**
+ * Where a foreground `codo web` registers itself. It is a separate file from the background service so the two never
+ * overwrite each other, and it carries the same fields, so the next run can tell which version is serving an address
+ * instead of starting a second server beside it.
+ */
+export const serveRegistrationFile = Effect.fnUntraced(function* () {
+  const global = yield* Global.Service
+  return path.join(global.state, filename().replace(/^service/, "serve"))
+})
+
 export const options = Effect.fnUntraced(function* (input: { readonly checkVersion?: boolean } = {}) {
   return {
     file: yield* registrationFile(),
