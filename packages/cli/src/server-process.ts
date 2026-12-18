@@ -2,6 +2,7 @@ export * as ServerProcess from "./server-process"
 
 import { NodeServices } from "@effect/platform-node"
 import { Service } from "@opencode/client/effect/service"
+import { nextFreePort, resolvePort } from "./services/port-resolution"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_VERSION } from "./version"
@@ -91,6 +92,54 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       // nothing, so ask the one already on this address which version it is, and act on the answer.
       let bindPort = port
       let serveNotice: string | undefined
+      // A background service must never be blocked by a process the person using it cannot see. When the address is
+      // taken, ask what holds it: our own current server is reused, an older COdo (or a stray left by the other
+      // product's identity, which our registration file no longer describes) is asked to stop so the port can be
+      // taken, and anything we cannot identify makes us move to a free port instead of killing it.
+      if (options.mode === "service" && bindPort !== undefined) {
+        const resolution = yield* Effect.promise(() =>
+          resolvePort({ current: bindPort as number, version: OPENCODE_VERSION, hostname }),
+        )
+        if (resolution.action === "reuse") {
+          console.log(`COdo v${resolution.version ?? OPENCODE_VERSION} is already serving at ${serviceURL(hostname, resolution.port)}`)
+          return
+        }
+        if (resolution.action === "take" && resolution.reason === "replace") {
+          for (const file of [registrationFile, yield* ServiceConfig.registrationFile()]) {
+            if (file !== undefined) yield* Service.stop({ file, pty: "none" }).pipe(Effect.ignore)
+          }
+          console.log(`Replacing the server already on ${serviceURL(hostname, resolution.port)}...`)
+          // A server we identified but could not stop (a stray from an older install, or one registered under the
+          // other product's identity, whose registration we no longer read) still must not block the person using
+          // this: give it a moment, then move rather than fail.
+          const after = yield* Effect.promise(() => resolvePort({ current: resolution.port, version: OPENCODE_VERSION, hostname }))
+          if (after.action !== "take" && after.action !== "reuse") {
+            const freePort = yield* Effect.promise(() => nextFreePort(hostname, resolution.port))
+            if (freePort === undefined) {
+              console.error(`Port ${resolution.port} is held by a COdo server that would not stop, and no free port was found beside it.`)
+              return
+            }
+            yield* ServiceConfig.set("port", String(freePort)).pipe(Effect.ignore)
+            bindPort = freePort
+            console.log(
+              `Port ${resolution.port} is still held after asking it to stop; serving on ${freePort} instead. ` +
+                `COdo will keep using ${freePort}.`,
+            )
+          }
+        }
+        if (resolution.action === "move") {
+          yield* ServiceConfig.set("port", String(resolution.port)).pipe(Effect.ignore)
+          bindPort = resolution.port
+          console.log(
+            `Port ${resolution.from} is in use by another program; serving on ${resolution.port} instead. ` +
+              `COdo will keep using ${resolution.port}.`,
+          )
+        }
+        if (resolution.action === "fail") {
+          console.error(resolution.reason)
+          return
+        }
+      }
       if (options.mode === "default") {
         const resolved = yield* serveIncumbent({ hostname, port, own: registrationFile })
         if (resolved === undefined) return
@@ -205,8 +254,8 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
             const owner = port === undefined ? undefined : yield* PortOwner.describe(port, hostname)
             return yield* Effect.fail(
               new Error(
-                `Managed service port ${port} on ${hostname} is already in use by ${owner ?? "another process"}. ` +
-                  "Configure another port with `opencode service set port <port>` and start the service again.",
+                `Managed service port ${port} on ${hostname} is already in use by ${owner ?? "another program"}. ` +
+                  "Pick another port with `codo service set port <port>` and start COdo again.",
                 { cause: error },
               ),
             )
