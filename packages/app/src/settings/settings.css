@@ -414,8 +414,9 @@
 }
 
 .settings-about-wordmark {
-  width: 190px;
-  height: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-shrink: 0;
 }
 

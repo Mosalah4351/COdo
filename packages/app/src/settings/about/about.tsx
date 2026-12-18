@@ -5,7 +5,7 @@ import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { ExternalLink } from "@/runtime/platform/external-link"
-import { CodoWordmark } from "@/servers/connect/codo-wordmark"
+import { CodoMark, CodoWordmark } from "@/components/codo-mark"
 import { showToast } from "@/shell/notifications/toast"
 import legal from "./legal.svg"
 import anomalyBrush from "./anomaly-brush.svg"
@@ -124,7 +124,10 @@ export function SettingsAbout(props: { active: boolean }) {
   return (
     <div class="settings-about-content">
       <div class="settings-about-intro">
-        <CodoWordmark class="settings-about-wordmark" />
+        <div class="settings-about-wordmark">
+          <CodoMark size={34} />
+          <CodoWordmark height={34} />
+        </div>
         <div class="settings-about-version-line">
           <Tooltip
             value={language.t(copy().copied ? "common.copied" : "ui.message.copy")}
