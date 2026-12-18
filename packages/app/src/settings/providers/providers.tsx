@@ -18,6 +18,7 @@ import { CONSOLE_INTEGRATION } from "@/providers/connect/dialog-machine"
 import { DialogConnectProvider, useProviderConnectController } from "@/providers/connect/dialog"
 import { ProviderModelIcon } from "@/providers/models/provider-group"
 import { SettingsList } from "@/settings/list"
+import { DialogCustomProvider } from "./custom-provider"
 import { activeProviderAccount, providerAccounts, type ProviderAccount } from "./accounts"
 import { AccountNameInput } from "./account-name"
 import { useProviderAccountActions } from "./account-actions"
@@ -630,6 +631,27 @@ export const SettingsProviders: Component<{
           </SettingsList>
         </div>
 
+        <div class="settings-section" data-component="custom-provider-section">
+          <h3 class="settings-section-title">{language.t("settings.providers.section.custom")}</h3>
+          <SettingsList>
+            <div class="settings-row">
+              <div class="settings-row-text">
+                <span class="settings-provider-name">{language.t("settings.providers.custom.name")}</span>
+                <span class="settings-provider-description">{language.t("settings.providers.custom.description")}</span>
+              </div>
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  dialog.show(() => (
+                    <DialogCustomProvider directory={props.directory} onAdded={() => void accountActions.refresh()} />
+                  ))
+                }
+              >
+                {language.t("settings.providers.custom.add")}
+              </Button>
+            </div>
+          </SettingsList>
+        </div>
         <div class="settings-section">
           <h3 class="settings-section-title">{language.t("settings.providers.section.popular")}</h3>
           <SettingsList variant="catalog">
