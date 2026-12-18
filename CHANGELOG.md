@@ -4,6 +4,14 @@ Release notes for COdo, newest first. COdo is a terminal AI coding agent: you gi
 with parallel agents, and security-tests the change before you commit. It is built on the OpenCode V2 codebase
 (MIT); see NOTICES.md.
 
+## v3.1.4 — 2026-12-18
+
+### Highlights
+
+- **The agents load again**: Every published build showed `codo.agents` as failed in the plugins panel, because the plugin went looking for its prompt files inside the binary. Compose, Sec-Test, Business and Scrape are back, and so are the security and research personas they dispatch.
+- **Install checked from scratch**: A clean `npm install -g codo-ai` on stock npm, with install scripts left on, replaces the placeholder with the real binary and `codo --version` answers.
+- **A clear message when scripts are off**: With install scripts disabled the placeholder still prints that the postinstall did not run and what to do about it, instead of failing silently.
+
 ## v3.1.3 — 2026-12-18
 
 ### Highlights

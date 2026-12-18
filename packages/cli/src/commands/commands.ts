@@ -595,6 +595,9 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     }),
     Spec.make("serve", {
       description: "Start the v2 API and web server",
+      // `codo web` is what people reach for first; it is a real alias, so help, completions and the unknown-command
+      // message all treat it as serve rather than as a special case in the entry point.
+      aliases: ["web"],
       params: {
         hostname: Flag.String("hostname").pipe(Flag.optional),
         port: Flag.Int("port").pipe(Flag.optional),
