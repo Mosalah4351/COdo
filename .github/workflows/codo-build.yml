@@ -1,0 +1,58 @@
+# Builds COdo's npm artifacts on GitHub-hosted runners, with no secrets and no publish step.
+# release.yml is left as it is; this workflow only produces the tarballs so a publish can be made from
+# artifacts whose names the publish guard has already been told to expect.
+name: codo-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codo-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build npm tarballs
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install
+        run: bun install
+
+      - name: Version in both manifests
+        run: |
+          set -euo pipefail
+          root=$(jq -r .version package.json)
+          cli=$(jq -r .version packages/cli/package.json)
+          echo "root=$root cli=$cli"
+          [ "$root" = "$cli" ] || { echo "::error::version mismatch"; exit 1; }
+
+      # One invocation builds every target, and the web bundle is built once for all of them.
+      - name: Build all targets
+        working-directory: packages/cli
+        run: bun script/build.ts
+
+      - name: Pack
+        working-directory: packages/cli
+        run: bun script/pack.ts
+
+      - name: List what was packed
+        run: ls -l dist/npm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codo-npm
+          path: dist/npm/*.tgz
+          if-no-files-found: error
+          retention-days: 7
