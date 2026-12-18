@@ -60,7 +60,7 @@ export type AutocompleteOption = {
   path?: string
   absolute?: string
   destructive?: { id: string; confirm: string; run: () => void }
-  kind?: "skill" | "agent" | "reference"
+  kind?: "skill" | "agent" | "reference" | "command"
   queueable?: boolean
 }
 
@@ -470,6 +470,7 @@ export function Autocomplete(props: {
       return [slash.name, ...(slash.aliases ?? [])].map((name) => ({
         display: `/${name}`,
         description: command.description ?? command.title,
+        kind: "command" as const,
         onSelect: slash.arguments ? () => insertSlash(name) : command.run,
       }))
     })
@@ -480,6 +481,7 @@ export function Autocomplete(props: {
       results.push({
         display: "/" + serverCommand.name,
         description: serverCommand.description,
+        kind: "command",
         queueable: true,
         onSelect: () => insertSlash(serverCommand.name),
       })
@@ -850,6 +852,8 @@ export function Autocomplete(props: {
   const tagOf = (option: AutocompleteOption) => {
     if (option.kind === "agent") return "subagent"
     if (option.kind === "skill") return "skill"
+    // A slash command is not a file, and the leading "/" already says what it is, so its column stays empty.
+    if (option.kind === "command") return undefined
     return fileTag(option.display ?? "")
   }
 
