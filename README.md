@@ -6,7 +6,7 @@
 
 **Spec in. Code out. Security built in.**
 
-A terminal AI coding agent that plans from your spec, builds with parallel agents, and security-tests every change before you commit.
+A terminal AI coding agent that plans from your spec, builds with parallel agents, and security-tests every change before you commit. The same agent runs in your browser.
 
 [![npm](https://img.shields.io/npm/v/codo-ai?color=7c3aed)](https://www.npmjs.com/package/codo-ai)
 [![downloads](https://img.shields.io/npm/dw/codo-ai?color=22c55e)](https://www.npmjs.com/package/codo-ai)
@@ -20,9 +20,7 @@ npx codo-ai
 
 <img src="docs/demo.gif" alt="COdo terminal walkthrough: Compose agent, command palette, workflow select, questions, Sensei advice, sub-agents, judge" width="780"/>
 
-<sub>Scripted walkthrough of the real COdo interface with a mock model (labels and numbers are illustrative).</sub>
-
-[Website](https://codo-ai.vercel.app/) · [Docs](https://codo-ai.vercel.app/docs) · [Issues](https://github.com/Mosalah4351/COdo/issues)
+[Website](https://codo-ai.vercel.app/) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/Mosalah4351/COdo/issues)
 
 </div>
 
@@ -35,16 +33,37 @@ npm install -g codo-ai
 cd your-project && codo
 ```
 
-Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node 18+ or Bun.
+Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node.js 18 or newer.
 
-## The same agent, in the browser and on the desktop
+## In the terminal
+
+<img src="docs/terminal.png" alt="COdo in a terminal: the logo, the prompt, the status line and the keyboard hints" width="820"/>
+
+Type what you want and press enter. `/` lists the commands, `shift+tab` cycles agents, `ctrl+p` opens the command palette, and the `menu` chip in the corner does the same. `/skills` lists the skills, `/connect` adds a provider.
+
+Once a session starts, the DOCK sits above the prompt: **GOAL** shows the goal and what the judge said, **CHANGES** shows the files the session touched, **TOOLS** shows the MCP servers and the permission switches.
+
+## In the browser
 
 ```bash
-codo web                         # opens the COdo web UI on your machine
-codo web --port 4096             # or a port you pick
+codo web                          # serve the web UI
+codo web --port 4096              # or pick the port
 ```
 
-The web UI is the same engine and the same sessions as the terminal: a session list down the left, the conversation in the middle, and the GOAL, CHANGES and TOOLS cards in the dock under the prompt. Add a project directory and it scopes the session list to that project. If an older COdo server is already running on that address, the new one replaces it and says so. A desktop build of the same UI is in `packages/desktop`.
+It prints the address and a password. Open the address and paste the password, or run `codo pair` for a one-time link instead.
+
+<img src="docs/web.png" alt="COdo in the browser: the session list on the left, the GOAL, CHANGES and TOOLS cards, and the composer" width="820"/>
+
+The same engine and the same sessions as the terminal. The session list on the left belongs to the project directory, the conversation sits in the middle, and the deck under the composer is the terminal's DOCK: GOAL, CHANGES and TOOLS. Start a session in one surface and it is in the other.
+
+## The desktop app
+
+The Electron shell of the same UI lives in `packages/desktop`. It is not part of the npm package: no installer is published, nothing is signed, and it still builds under the upstream app identifier. Until there is a release, the only way to run it is from a checkout:
+
+```bash
+bun install
+bun run dev:desktop
+```
 
 ## Why COdo
 
@@ -57,12 +76,10 @@ Most AI coding tools are a chat box. COdo is a working loop: plan, build, secure
 | **Sec-Test** | Six security personas threat-model your design before code exists, audit every diff, and hand back findings with ID, severity, evidence and a working fix. |
 | **Goals with a judge** | `/smart-judge "coverage > 80%, zero HIGH CVEs"`. A separate judge decides if it is met. The builder never grades its own work. |
 | **Sensei** | A senior advisor agent the orchestrator can ask before it commits to a plan. |
-| **Beyond code** | 40+ built-in skills: deep research, docx, xlsx, pptx, pdf, even MP4 video. `/scraper` asks permission first and respects robots.txt. |
+| **Beyond code** | 40+ built-in skills: deep research, docx, xlsx, pptx, pdf, even MP4 video. Scraping asks before it fetches, including whether to honor robots.txt. |
 | **Any model** | 75+ providers, free to start. Bring your own key or subscription. |
 
 ## What a session looks like (example output)
-
-*Illustrative example of the flow, not a recorded run.*
 
 ```text
 $ codo
@@ -74,8 +91,6 @@ $ codo
 > /smart-judge "all tests pass, no HIGH findings"
   judge     -> judge met
 ```
-
-Press `tab` to switch agents, `ctrl+p` for the command palette (or click the `menu` chip, top right), `/skills` to see all skills.
 
 ## COdo vs. the rest
 
@@ -90,13 +105,14 @@ Press `tab` to switch agents, `ctrl+p` for the command palette (or click the `me
 
 ## Also included
 
-Themeable TUI (35+ themes), desktop app, VS Code extension, LSP auto-loading, MCP support, parallel sessions, shareable session links.
+Themeable TUI (35+ themes), MCP servers, parallel sessions in tabs (`ctrl+tab`), session export and import, a `codo.json` config file, and the same UI in the browser.
 
 ## Honest notes
 
 - COdo is a young project. Expect rough edges, and please open an issue when you hit one.
 - Sec-Test is an AI review that catches issues early. It does not replace a human security audit.
 - You bring the model: COdo needs a provider key, a subscription, or a free tier.
+- The desktop app is a preview built from a checkout, not a shipped release.
 
 ## Contributing
 

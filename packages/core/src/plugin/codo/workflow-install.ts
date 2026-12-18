@@ -59,7 +59,7 @@ async function copyGsdCore(source: string, projectDir: string): Promise<boolean>
     }
   }
   // Write .gsd-runtime as "opencode" (overwriting whatever was copied)
-  await writeFile(join(dest, ".gsd-runtime"), "opencode", "utf-8")
+  await writeFile(join(dest, ".gsd-runtime"), "codo", "utf-8")
   // Scripts live at .agents/scripts/ (parent of gsd-core/), matching global layout
   const agentsScripts = join(projectDir, ".agents", "scripts")
   const srcScripts = existsSync(join(root, GSD_SCRIPTS_DIR)) ? join(root, GSD_SCRIPTS_DIR) : join(source, GSD_SCRIPTS_DIR)
