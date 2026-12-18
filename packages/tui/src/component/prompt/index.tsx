@@ -2001,7 +2001,10 @@ export function Prompt(props: PromptProps) {
                   {neverAskMode() ? "Never-ask: on" : "Never-ask: off"}
                 </text>
                 <text fg={theme.text.base}>
-                  <span style={{ fg: legacy.secondary }}>▸</span> <span style={{ fg: legacy.primary }}>tab</span>{" "}
+                  {/* The binding is agent.cycle = shift+tab (config/keybind.ts). The label used to say "tab", which
+                      named a key that does something else entirely. */}
+                  <span style={{ fg: legacy.secondary }}>▸</span>{" "}
+                  <span style={{ fg: legacy.primary }}>shift+tab</span>{" "}
                   <span style={{ fg: legacy.textMuted }}>agents</span>{" "}
                   <span style={{ fg: legacy.primary }}>ctrl+p</span> <span style={{ fg: legacy.textMuted }}>cmds</span>
                 </text>
