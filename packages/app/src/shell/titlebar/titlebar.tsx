@@ -257,6 +257,13 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
         <Match when>
           {(_) => {
             const layout = useLayout()
+            // The sidebar names the directory its session list belongs to, shortened to the last two segments.
+            const directoryLabel = () => {
+              const directory = layout.home.selection().directory
+              if (!directory) return undefined
+              const parts = directory.split(/[\\/]/).filter(Boolean)
+              return parts.length <= 2 ? parts.join("/") : `…/${parts.slice(-2).join("/")}`
+            }
             const global = useGlobal()
 
             const projectNavigation = useProjectNavigation()
@@ -821,14 +828,6 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                         <Show when={!mobile() && !props.verticalTabs}>
                           {/* Pulls the first tab's avatar 10px from Search, past the row gap plus the tab's own inset. */}
                           <div class="-me-0.5 flex shrink-0 items-center gap-0.5">
-                            {/* COdo brand plate, top-left of the shell. The wordmark drops out on narrow bars. */}
-                            <span
-                              data-slot="codo-brand"
-                              class="me-1.5 flex h-7 shrink-0 items-center gap-1.5 border border-v2-border-border-base bg-v2-background-bg-layer-01 px-1.5"
-                            >
-                              <CodoMark size={14} />
-                              <CodoWordmark height={11} class="hidden lg:block" />
-                            </span>
                             {homeButton()}
                             <Show when={!settings.appearance.navigationPrototype()}>{searchButton()}</Show>
                             {automationsButton()}
@@ -1068,6 +1067,28 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                           <div class="min-w-0 flex-1">{firstSidebarAction()}</div>
                                         </Show>
                                         <SidebarToggle handoff="out" />
+                                      </div>
+                                    </Show>
+                                    {/* The directory the session list belongs to, shortened the way a path is
+                                        shortened elsewhere: the last two segments, which is what identifies it. */}
+                                    {/* The COdo mark heads the sidebar, as in the 3.0 shell, with the directory the
+                                        list belongs to underneath it. */}
+                                    <div
+                                      data-slot="codo-sidebar-brand"
+                                      class="flex w-full shrink-0 items-center gap-1.5 px-2 pt-2 pb-1"
+                                    >
+                                      <CodoMark size={16} />
+                                      <CodoWordmark height={13} class="hidden md:block" />
+                                    </div>
+                                    <Show when={directoryLabel()}>
+                                      <div
+                                        data-slot="codo-sidebar-directory"
+                                        class="flex w-full shrink-0 items-center justify-between gap-2 px-2 pb-1 text-11-regular"
+                                      >
+                                        <span class="uppercase tracking-wide text-v2-text-text-faint">Directory</span>
+                                        <span class="truncate text-v2-text-text-base" title={directoryLabel()}>
+                                          {directoryLabel()}
+                                        </span>
                                       </div>
                                     </Show>
                                     <div class="flex w-full shrink-0 flex-col gap-[3px]">
