@@ -28,7 +28,7 @@
   min-width: 0;
   min-height: 116px;
   padding: 14px 16px 15px;
-  border-radius: 14px;
+  border-radius: var(--codo-shell-radius, 16px);
   border: 1px solid rgb(191 95 255 / 0.28);
   background: color-mix(in srgb, var(--v2-background-bg-base) 92%, #bf5fff 8%);
   font-size: 13px;
@@ -228,4 +228,75 @@
   max-width: 100%;
   flex: 1 1 0%;
   min-width: 0;
+}
+
+/* Folding the deck: the cards animate shut on height and opacity together, and the space they used goes back to the
+   transcript and the prompt instead of leaving a gap. The control stays put so it can be reopened from the same spot. */
+[data-component="codo-deck-toggle-row"] {
+  display: flex;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+  padding: 0 2px;
+}
+
+[data-slot="deck-toggle"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--v2-border-border-muted);
+  border-radius: var(--codo-shell-radius-sm, 8px);
+  background: transparent;
+  color: var(--v2-text-text-faint);
+  font-family: var(--v2-font-family-code);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+[data-slot="deck-toggle"]:hover {
+  color: var(--v2-text-text-base);
+  border-color: var(--v2-border-border-base);
+}
+
+/* The marker: a green dot on the control when the folded deck is holding something worth knowing about. */
+[data-slot="deck-toggle"][data-marker]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--v2-state-fg-success);
+}
+
+[data-slot="deck-toggle"] svg {
+  transition: transform 160ms ease;
+}
+
+[data-slot="deck-toggle"] svg[data-flip] {
+  transform: rotate(180deg);
+}
+
+[data-component="codo-deck"] {
+  overflow: hidden;
+  max-height: 260px;
+  transform-origin: bottom center;
+  transition: max-height 190ms ease, opacity 150ms ease, transform 190ms ease, margin 190ms ease;
+}
+
+[data-component="codo-deck"][data-collapsed] {
+  max-height: 0;
+  opacity: 0;
+  transform: scaleY(0.96);
+  margin: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-component="codo-deck"],
+  [data-slot="deck-toggle"] svg {
+    transition: none;
+  }
 }

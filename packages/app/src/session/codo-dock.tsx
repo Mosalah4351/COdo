@@ -153,6 +153,34 @@ export function CodoDock(props: {
   onCleanup(() => clearInterval(timer))
 
 
+  // The deck can be folded away. The choice is the user's, kept in local storage so it survives a reload and a new
+  // session, and expanded is the default for anyone who has never touched it.
+  const DECK_KEY = "codo.deck.open"
+  const readDeck = () => {
+    try {
+      return window.localStorage.getItem(DECK_KEY) !== "false"
+    } catch {
+      return true
+    }
+  }
+  const [deckOpen, setDeckOpen] = createSignal(readDeck())
+  const toggleDeck = () => {
+    const next = !deckOpen()
+    setDeckOpen(next)
+    try {
+      window.localStorage.setItem(DECK_KEY, String(next))
+    } catch {
+      // A blocked storage API only costs the memory of the choice, not the behaviour.
+    }
+  }
+  // Folded, the deck still has to say what it was signalling: a met goal or pending changes show as a marker on the
+  // control itself, so nothing needs expanding to notice them.
+  const deckMarker = () => {
+    if (met()) return "Goal met"
+    if (changes().length > 0) return `${changes().length} changed file${changes().length === 1 ? "" : "s"}`
+    return undefined
+  }
+
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
   const removed = () => changes().reduce((n, f) => n + f.deletions, 0)
 
@@ -161,8 +189,22 @@ export function CodoDock(props: {
       <Show when={confetti()} keyed>
         {() => <CodoConfetti onDone={() => setConfetti(0)} />}
       </Show>
-      <div data-component="codo-stack">
-      <div data-component="codo-deck">
+      <div data-component="codo-stack" data-deck-open={deckOpen() ? "" : undefined}>
+      <div data-component="codo-deck-toggle-row">
+        <button
+          type="button"
+          data-slot="deck-toggle"
+          data-marker={deckOpen() ? undefined : (deckMarker() ? "" : undefined)}
+          aria-expanded={deckOpen()}
+          aria-label={deckOpen() ? "Hide the goal, changes and tools cards" : "Show the goal, changes and tools cards"}
+          title={deckOpen() ? "Hide cards" : (deckMarker() ?? "Show cards")}
+          onClick={toggleDeck}
+        >
+          <span data-slot="deck-toggle-label">{deckOpen() ? "cards" : (deckMarker() ?? "cards")}</span>
+          <Icon name="chevron-down" class="size-3.5" data-flip={deckOpen() ? undefined : ""} />
+        </button>
+      </div>
+      <div data-component="codo-deck" data-collapsed={deckOpen() ? undefined : ""}>
         <section data-card="goal" data-met={met() ? "" : undefined}>
           <header>
             <span data-slot="title"><span data-slot="glyph" data-card="goal">◎</span>Goal</span>

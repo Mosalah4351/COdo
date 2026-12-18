@@ -1,7 +1,27 @@
-/* One radius for the shell. The rail segments use it, and the rows that sit beside them use the same value, so the
-   sidebar and the strip read as one family instead of one rounded thing next to one square thing. */
+/* One radius for the shell, taken from the deck cards, which are the largest surface and the one the rest was
+   matched to. Panels, strips and rows use it; controls that would read too soft at that size use the small value. */
 :root {
-  --codo-shell-radius: 12px;
+  --codo-shell-radius: 16px;
+  --codo-shell-radius-sm: 8px;
+}
+
+/* Panels: the dialog surface and the popover panels follow the shell value rather than their own 12px. */
+[data-component="dialog"] [data-slot="dialog-content"],
+[data-slot="dialog-panel"],
+[data-component="popover"] [data-slot="popover-content"] {
+  border-radius: var(--codo-shell-radius);
+}
+
+/* Controls that sit inside those panels keep a tighter corner so they do not look like pills. */
+[data-component="dialog"] button,
+[data-component="popover"] button,
+[data-slot="composer-workflow"] {
+  border-radius: var(--codo-shell-radius-sm);
+}
+
+/* The prompt box is the same family as the deck cards above it. */
+[data-component="composer"] {
+  border-radius: var(--codo-shell-radius);
 }
 
 /* COdo workbench pane: compact sessions list docked beside the active session. */

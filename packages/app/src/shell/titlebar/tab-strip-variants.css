@@ -12,7 +12,7 @@
 [data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] {
   counter-increment: codo-tab;
   /* rounded segments, the same 12px the deck cards and the composer use, so the strip belongs to the same family */
-  border-radius: var(--codo-shell-radius, 12px);
+  border-radius: var(--codo-shell-radius, 16px);
   padding-inline: 10px 8px;
   background: transparent;
 }
@@ -44,7 +44,7 @@
 [data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"][data-active] {
   background: var(--v2-background-bg-layer-02);
   box-shadow: inset 0 -2px 0 0 var(--v2-state-fg-success);
-  border-radius: var(--codo-shell-radius, 12px);
+  border-radius: var(--codo-shell-radius, 16px);
 }
 
 /* the lettered project badge is what made the row read as theirs; the numeral replaces it */
