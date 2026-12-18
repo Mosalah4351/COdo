@@ -2,6 +2,7 @@ import { neverAskMode } from "../../util/permission-modes"
 import { Plugin } from "@opencode/plugin/tui"
 import { useLegacyTheme } from "../../context/theme-compat"
 import { DialogChanges } from "./dialog-changes"
+import { DialogJudge } from "./dialog-judge"
 import { useUpdateNotification } from "../../context/update-notification"
 import { createEffect, createMemo, createResource, createSignal, For, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
@@ -194,14 +195,6 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     if (j.status === "released") return theme.text.feedback.warning.base
     return muted()
   })
-  // The judge's verdict text, one collapsed line per round as in the old COdo ("▶ ⟳ Judge [round 1]: not met"); click to read the reason.
-  const [openRounds, setOpenRounds] = createSignal<ReadonlySet<number>>(new Set())
-  const toggleRound = (attempt: number) =>
-    setOpenRounds((cur) => {
-      const next = new Set(cur)
-      if (!next.delete(attempt)) next.add(attempt)
-      return next
-    })
   const rounds = createMemo(() => {
     const list = judge()?.rounds ?? []
     return list.slice(-6).map((r) => {
@@ -225,25 +218,6 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
 
   return (
     <box flexDirection="column" flexShrink={0} gap={1}>
-      <Show when={rounds().length > 0}>
-        <box flexDirection="column" flexShrink={0} paddingLeft={3}>
-          <For each={rounds()}>
-            {(v) => (
-              <box flexDirection="column" flexShrink={0} onMouseUp={() => toggleRound(v.attempt)}>
-                <text wrapMode="none">
-                  <span style={{ fg: muted() }}>{openRounds().has(v.attempt) ? "▼" : "▶"} </span>
-                  <span style={{ fg: v.fg }}>{v.icon} {v.label}</span>
-                </text>
-                <Show when={openRounds().has(v.attempt)}>
-                  <box paddingLeft={2}>
-                    <text fg={muted()} wrapMode="word">{v.reason}</text>
-                  </box>
-                </Show>
-              </box>
-            )}
-          </For>
-        </box>
-      </Show>
       <Show when={panelsVisible()}>
         <box flexDirection="row" gap={1} height={6} flexShrink={0}>
           <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
@@ -264,7 +238,17 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                 {(j) => (
                   <>
                     <text fg={muted()} wrapMode="none">{Locale.truncate(j().condition, goal() ? 14 : 26)}</text>
-                    <text fg={judgeColor()} wrapMode="none">{(j().status === "met" ? "✔ " : j().status === "impossible" ? "💀 " : "… ") + judgeLabel(j())}</text>
+                    <text
+                      fg={judgeColor()}
+                      wrapMode="none"
+                      onMouseUp={() =>
+                        props.context.ui.dialog.show(() => (
+                          <DialogJudge condition={j().condition} rounds={rounds()} />
+                        ))
+                      }
+                    >
+                      {(j().status === "met" ? "✔ " : j().status === "impossible" ? "💀 " : "… ") + judgeLabel(j())} ▸
+                    </text>
                   </>
                 )}
               </Show>
