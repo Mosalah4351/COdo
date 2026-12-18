@@ -145,7 +145,7 @@ export function SettingsAboutUpdate(props: { active: boolean }) {
   }
 
   return (
-    <div class="flex flex-col gap-1" data-slot="settings-about-update">
+    <div class="flex w-full flex-col items-center gap-1 text-center" data-slot="settings-about-update">
       <Show when={state() && state()!.latest && state()!.latest !== state()!.current} fallback={
         <span class="text-14-regular text-text-weak">
           {state.loading ? "Checking for updates…" : (state()?.reason ?? "COdo is up to date.")}
@@ -154,7 +154,7 @@ export function SettingsAboutUpdate(props: { active: boolean }) {
         <span class="text-14-regular text-text-base">
           COdo {state()!.latest} is available. You are on {state()!.current}.
         </span>
-        <div class="flex gap-2 pt-1">
+        <div class="flex w-full justify-center gap-2 pt-1">
           <Button variant="contrast" size="large" disabled={!state()!.installable} onClick={open}>
             Update to {state()!.latest}
           </Button>
