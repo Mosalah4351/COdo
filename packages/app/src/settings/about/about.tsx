@@ -5,6 +5,7 @@ import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
 import { usePlatform } from "@/runtime/platform/platform"
 import { ExternalLink } from "@/runtime/platform/external-link"
+import { CodoWordmark } from "@/servers/connect/codo-wordmark"
 import { showToast } from "@/shell/notifications/toast"
 import legal from "./legal.svg"
 import anomalyBrush from "./anomaly-brush.svg"
@@ -123,7 +124,7 @@ export function SettingsAbout(props: { active: boolean }) {
   return (
     <div class="settings-about-content">
       <div class="settings-about-intro">
-        <p class="settings-about-name">COdo</p>
+        <CodoWordmark class="settings-about-wordmark" />
         <div class="settings-about-version-line">
           <Tooltip
             value={language.t(copy().copied ? "common.copied" : "ui.message.copy")}
@@ -146,7 +147,23 @@ export function SettingsAbout(props: { active: boolean }) {
           </Tooltip>
         </div>
         <p>{language.t("settings.about.license")}</p>
-        <SettingsAboutUpdate active={props.active} />
+        <div class="settings-about-update">
+          <SettingsAboutUpdate active={props.active} />
+        </div>
+      </div>
+
+      <div class="settings-about-owner">
+        <p class="settings-about-created">{language.t("settings.about.createdBy", { name: "Mohamed Salah" })}</p>
+        <div class="settings-about-links">
+          <ExternalLink href="https://www.npmjs.com/package/codo-ai" class="settings-about-chip no-underline">
+            <span class="settings-about-chip-label">npm</span>
+            <bdi dir="ltr">codo-ai</bdi>
+          </ExternalLink>
+          <ExternalLink href="https://github.com/Mosalah4351/COdo" class="settings-about-chip no-underline">
+            <span class="settings-about-chip-label">GitHub</span>
+            <bdi dir="ltr">Mosalah4351/COdo</bdi>
+          </ExternalLink>
+        </div>
       </div>
 
       <div class="settings-about-credits">
