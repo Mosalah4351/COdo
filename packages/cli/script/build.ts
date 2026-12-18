@@ -257,6 +257,10 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
         repository: { type: "git", url: "git+https://github.com/Mosalah4351/COdo.git" },
         os: [item.os],
         cpu: [item.arch],
+        // npm cannot tell the glibc and musl builds apart without this, and picks whichever it resolves first: a
+        // glibc machine then gets the musl package, whose binary the launcher does not look for. Declaring the libc
+        // makes the choice deterministic.
+        ...(item.os === "linux" ? { libc: [item.abi ?? "glibc"] } : {}),
       },
       null,
       2,
