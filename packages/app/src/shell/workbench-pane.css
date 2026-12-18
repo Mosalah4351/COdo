@@ -1,3 +1,9 @@
+/* One radius for the shell. The rail segments use it, and the rows that sit beside them use the same value, so the
+   sidebar and the strip read as one family instead of one rounded thing next to one square thing. */
+:root {
+  --codo-shell-radius: 12px;
+}
+
 /* COdo workbench pane: compact sessions list docked beside the active session. */
 [data-component="workbench-pane"] {
   position: relative;
@@ -45,6 +51,7 @@
   align-items: baseline;
   gap: 8px;
   width: 100%;
+  border-radius: var(--codo-shell-radius);
   padding: 6px 8px;
   border: none;
   border-radius: 6px;

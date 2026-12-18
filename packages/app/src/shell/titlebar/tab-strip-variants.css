@@ -12,7 +12,7 @@
 [data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] {
   counter-increment: codo-tab;
   /* rounded segments, the same 12px the deck cards and the composer use, so the strip belongs to the same family */
-  border-radius: 12px;
+  border-radius: var(--codo-shell-radius, 12px);
   padding-inline: 10px 8px;
   background: transparent;
 }
@@ -44,7 +44,7 @@
 [data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"][data-active] {
   background: var(--v2-background-bg-layer-02);
   box-shadow: inset 0 -2px 0 0 var(--v2-state-fg-success);
-  border-radius: 12px;
+  border-radius: var(--codo-shell-radius, 12px);
 }
 
 /* the lettered project badge is what made the row read as theirs; the numeral replaces it */
@@ -131,4 +131,10 @@ body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="tab-close"] button
 body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="titlebar-tabs"] [aria-label*="sidebar" i],
 body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="titlebar-tabs"] [aria-label*="Sidebar" i] {
   display: none !important;
+}
+
+/* The close glyph draws with the catalog's stroke, but the icon svg computes stroke: none, which inherits into the
+   symbol and overrides the path's own stroke attribute. Give it a stroke again so the x shows. */
+body:has([data-slot="titlebar-tabs"][data-strip]) [data-slot="tab-close"] svg {
+  stroke: currentColor !important;
 }
