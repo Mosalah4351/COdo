@@ -125,11 +125,17 @@ export function DialogUpdate(props: {
             </Match>
             <Match when={current.type === "installed"}>
               <text fg={theme.text.muted} wrapMode="word">
-                Update successful! Restart closes COdo, then run codo to use the new version.
+                {current.type === "installed"
+                  ? `Installed COdo ${current.version}. Restart closes COdo, then run codo to use the new version.`
+                  : ""}
               </text>
             </Match>
             <Match when={current.type === "current"}>
-              <text fg={theme.text.muted}>COdo is already up to date.</text>
+              <text fg={theme.text.muted} wrapMode="word">
+                {current.type === "current"
+                  ? `COdo is on the latest version${current.version ? ` (v${current.version})` : ""}. Nothing was installed.`
+                  : ""}
+              </text>
             </Match>
             <Match when={current.type === "unavailable"}>
               <text fg={theme.text.muted} wrapMode="word">
@@ -137,8 +143,12 @@ export function DialogUpdate(props: {
               </text>
             </Match>
             <Match when={current.type === "failed" || current.type === "check-failed"}>
-              <text fg={theme.text.feedback.error.base}>
-                {current.type === "failed" || current.type === "check-failed" ? current.message : ""}
+              <text fg={theme.text.feedback.error.base} wrapMode="word">
+                {current.type === "check-failed"
+                  ? `Could not check for updates: ${current.message}`
+                  : current.type === "failed"
+                    ? `Update failed: ${current.message}`
+                    : ""}
               </text>
             </Match>
           </Switch>
@@ -151,7 +161,7 @@ export function DialogUpdate(props: {
           </text>
           <Show
             when={props.notes?.().length}
-            fallback={<text fg={theme.text.muted}>The release notes for this version were not published.</text>}
+            fallback={<text fg={theme.text.muted}>No release notes are published for this version yet.</text>}
           >
             <For each={props.notes?.() ?? []}>
               {(note) => (

@@ -254,7 +254,7 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                 {changes.open ? "▼" : "▶"}
               </text>
               <text fg={secondary()} wrapMode="none">
-                ▸ CHANGES
+                CHANGES
               </text>
             </box>
             <Show when={changes.open}>

@@ -169,7 +169,9 @@ export function createCodoUpdateSource(current: string): UpdateSource {
         return { type: "unavailable", message: cause instanceof Error ? cause.message : String(cause) }
       }
       if (!latest) return { type: "unavailable", message: "Could not reach the COdo release feed." }
-      if (compareVersions(latest, current) <= 0) return { type: "installed", version: current }
+      // Nothing newer: this is "already current", not an install. Reporting "installed" here made /update say
+      // "Update successful" when it had installed nothing.
+      if (compareVersions(latest, current) <= 0) return { type: "current", version: current }
       return { type: "available", version: latest }
     },
     apply: (version) => install(version),

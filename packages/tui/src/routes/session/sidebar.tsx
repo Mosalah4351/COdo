@@ -49,16 +49,11 @@ export function Sidebar(props: { sessionID: string }) {
             <text fg={legacy.primary} wrapMode="none" flexShrink={0}>
               {view.open ? "▼" : "▶"}
             </text>
-            {/* The section name keeps its width; the title is what wraps, on the line below. */}
+            {/* One caret only: the toggle glyph above is the caret, so the name carries none of its own. */}
             <text fg={legacy.primary} wrapMode="none" flexShrink={0}>
-              ▸ SESSION
+              SESSION
             </text>
           </box>
-          <Show when={!view.open}>
-            <text fg={theme.text.base} wrapMode="word">
-              {withTimestampedFallback(session())}
-            </text>
-          </Show>
           <Show when={view.open}>
           <title_shimmer
             fg={theme.text.base}

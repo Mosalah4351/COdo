@@ -62,28 +62,27 @@ async function packDistribution(input: {
   if (!wrapperOnly && version !== Script.version) throw new Error(`Expected ${Script.version}, got ${version} for ${input.name}`)
   const wrapperVersion = wrapperOnly ? Script.version : version
 
+  // Start from an empty package directory: a leftover placeholder from an earlier build would ship beside the
+  // launcher and be picked up by whichever one npm links first.
+  await $`rm -rf ${input.root}/${input.name}/bin ${input.root}/${input.name}/postinstall.mjs`
   await $`mkdir -p ${input.root}/${input.name}/bin`
-  await $`cp ./script/postinstall.mjs ${input.root}/${input.name}/postinstall.mjs`
-  await Bun.file(`${input.root}/${input.name}/bin/${input.command}.exe`).write(
-    [
-      `echo "Error: ${input.name}'s postinstall script was not run." >&2`,
-      'echo "" >&2',
-      'echo "This occurs when installation scripts are disabled." >&2',
-      'echo "Run the package postinstall script or reinstall with scripts enabled." >&2',
-      "exit 1",
-      "",
-    ].join("\n"),
-  )
+  // The bin is a launcher, not a placeholder: it resolves the installed platform package and runs its binary, so
+  // the command works with install scripts disabled. The old shape wrote a shell stub here and relied on
+  // postinstall to overwrite it, which on Windows left PowerShell trying to run a shell script as a program.
+  await $`cp ./script/launcher.mjs ${input.root}/${input.name}/bin/${input.command}.js`
+  await $`chmod 755 ${input.root}/${input.name}/bin/${input.command}.js`
   await Bun.file(`${input.root}/${input.name}/package.json`).write(
     JSON.stringify(
       {
         name: input.name,
         bin: {
-          [input.command]: `./bin/${input.command}.exe`,
-          ...(input.legacyCommand ? { [input.legacyCommand]: `./bin/${input.command}.exe` } : {}),
+          [input.command]: `./bin/${input.command}.js`,
+          ...(input.legacyCommand ? { [input.legacyCommand]: `./bin/${input.command}.js` } : {}),
         },
         ...(input.command !== input.binary ? { opencodeSourceBinary: input.binary } : {}),
-        scripts: { postinstall: "node ./postinstall.mjs" },
+        // No postinstall: the launcher resolves the platform package itself, so an install that skips scripts is
+        // a working install rather than a broken one.
+
         version: wrapperVersion,
         // npm shows this line in search results and on the package page. Without it npm falls back to the first
         // line of the README, which for ours is an HTML tag, so the listing read '<div align="center">'.

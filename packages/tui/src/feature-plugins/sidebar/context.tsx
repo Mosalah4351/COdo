@@ -32,17 +32,18 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
           <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
             {view.open ? "▼" : "▶"}
           </text>
-          {/* The section name keeps its width; the summary sits on the line below when closed. */}
+          {/* One caret only: the toggle glyph above is the caret. The closed state summarises on this line. */}
           <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-            <span style={{ fg: legacy.primary }}>▸ CONTEXT</span>
+            <span style={{ fg: legacy.primary }}>CONTEXT</span>
+            <Show when={!view.open && state()}>
+              <span style={{ fg: theme.text.muted }}>
+                {" "}
+                ({(state()?.tokens ?? 0).toLocaleString()} tokens
+                <Show when={state()?.percent !== undefined}> · {state()?.percent}%</Show>)
+              </span>
+            </Show>
           </text>
         </box>
-        <Show when={!view.open && state()}>
-          <text fg={theme.text.muted} wrapMode="none">
-            {(state()?.tokens ?? 0).toLocaleString()} tokens
-            <Show when={state()?.percent !== undefined}> · {state()?.percent}%</Show>
-          </text>
-        </Show>
         <Show when={view.open}>
         <Show when={state()}>
           {(value) => (

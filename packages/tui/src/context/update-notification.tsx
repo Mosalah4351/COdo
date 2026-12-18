@@ -13,6 +13,9 @@ type ClientNotice = { readonly type: "available" | "installed"; readonly version
 type Notice = ClientNotice & ({ readonly source: "client" } | { readonly source: "server"; readonly remote: boolean })
 export type UpdateState =
   | ClientNotice
+  // The check found nothing newer. It carries the running version so the dialog can name it, and it is a state
+  // of its own so "nothing to install" never renders as "Update successful".
+  | { readonly type: "current"; readonly version?: string }
   | { readonly type: "installing"; readonly version: string }
   | { readonly type: "failed"; readonly message: string }
 
@@ -25,7 +28,12 @@ export type UpdateSource = {
   readonly check: (
     signal: AbortSignal,
     onInstall: (version: string) => void,
-  ) => Promise<ClientNotice | { readonly type: "unavailable"; readonly message: string } | undefined>
+  ) => Promise<
+    | ClientNotice
+    | { readonly type: "current"; readonly version?: string }
+    | { readonly type: "unavailable"; readonly message: string }
+    | undefined
+  >
   readonly apply: (version: string) => Promise<void>
   /** What's New for a version, from whichever release feed the build carries. */
   readonly notes?: (version: string, signal: AbortSignal) => Promise<readonly ReleaseNote[]>

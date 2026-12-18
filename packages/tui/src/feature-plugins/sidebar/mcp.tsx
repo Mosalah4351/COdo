@@ -39,7 +39,7 @@ export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }
             <text fg={theme.text.base}>{view.open ? "▼" : "▶"}</text>
           </Show>
           <text fg={theme.text.base}>
-            <span style={{ fg: legacy.primary }}>▸ MCP</span>
+            <span style={{ fg: legacy.primary }}>MCP</span>
             <Show when={!view.open}>
               <span style={{ fg: theme.text.muted }}>
                 {" "}
