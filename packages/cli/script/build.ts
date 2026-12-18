@@ -262,6 +262,10 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
       2,
     ),
   )
+  // The app reads release notes for the running version out of a CHANGELOG.md beside the binary, falling back to
+  // the GitHub release. Ship ours so What's New describes COdo and does not depend on a network round trip.
+  const changelog = path.resolve(dir, "../../CHANGELOG.md")
+  if (existsSync(changelog)) await $`cp ${changelog} ${path.join(outdir, name, "CHANGELOG.md")}`
   await verifyArtifact(path.join(outdir, name))
 }
 
