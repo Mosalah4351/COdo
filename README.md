@@ -37,6 +37,15 @@ cd your-project && codo
 
 Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node 18+ or Bun.
 
+## The same agent, in the browser and on the desktop
+
+```bash
+codo web                         # opens the COdo web UI on your machine
+codo web --port 4096             # or a port you pick
+```
+
+The web UI is the same engine and the same sessions as the terminal: a session list down the left, the conversation in the middle, and the GOAL, CHANGES and TOOLS cards in the dock under the prompt. Add a project directory and it scopes the session list to that project. If an older COdo server is already running on that address, the new one replaces it and says so. A desktop build of the same UI is in `packages/desktop`.
+
 ## Why COdo
 
 Most AI coding tools are a chat box. COdo is a working loop: plan, build, secure, ship.
