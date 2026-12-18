@@ -6,13 +6,18 @@ import fs from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
 import { Agent } from "../agent.js"
+import { AGENT_TEXTS } from "../../codo-agents/index"
 import { SEC_AGENTS } from "./codo/sec.js"
 import { SCRAPE_AGENTS } from "./codo/scrape-topic.js"
 import { GSD_AGENTS } from "./codo/gsd.js"
 import { Permission } from "./codo/permission-shim.js"
 
+// A compiled binary has no codo-agents folder beside it, so its prompt texts come from the bundled map that
+// index.ts builds out of static imports. The filesystem read stays as a fallback for the source tree, where a
+// prompt can be added before the map is regenerated; without the bundled map first, a published install failed
+// this plugin with ENOENT on /codo-agents/compose.txt and the plugins panel showed codo.agents as failed.
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../codo-agents")
-const prompt = (name: string) => fs.readFileSync(path.join(dir, name), "utf8")
+const prompt = (name: string) => AGENT_TEXTS[name.replace(/\.txt$/, "")] ?? fs.readFileSync(path.join(dir, name), "utf8")
 
 // COdo's own agents: four primary orchestrators plus the security and scrape personas they dispatch.
 const primaries = [
