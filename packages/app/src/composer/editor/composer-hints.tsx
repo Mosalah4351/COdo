@@ -17,7 +17,7 @@ export function ComposerHints() {
 
     return [
       { key: "tab", label: "complete" },
-      ...(palette ? [{ key: palette, label: "commands" }] : []),
+      ...(palette ? [{ key: palette.toLowerCase(), label: "commands" }] : []),
       { key: newline, label: "newline" },
     ]
   })

@@ -20,7 +20,9 @@ const PALETTE_ID = "command.palette"
 /** Search commands: Search everything (the palette) limited to commands. */
 export const COMMAND_SEARCH_ID = "commands.search"
 
-export const DEFAULT_PALETTE_KEYBIND = "mod+k,mod+shift+p"
+// Ctrl+P is the palette's key here: it has opened the workflow and options drawer since Nov 29, and the menu chip is
+// its click route. Ctrl+K stays as the alternate, the key the rest of the shell prints for the same palette.
+export const DEFAULT_PALETTE_KEYBIND = "mod+p,mod+k,mod+shift+p"
 
 const SUGGESTED_PREFIX = "suggested."
 
