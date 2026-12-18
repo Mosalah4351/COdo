@@ -58,6 +58,15 @@ import {
   type TabHintsEvent,
 } from "./tab-hints-machine"
 import type { SessionInfo } from "@opencode/client/promise"
+import "./tab-strip-variants.css"
+// While the two candidate strip designs are being chosen, the page picks one with ?strip=rail|ledger.
+// With no parameter the current strip renders, so nothing changes for anyone who does not ask for a variant.
+const stripVariant = () => {
+  if (typeof window === "undefined") return undefined
+  const value = new URLSearchParams(window.location.search).get("strip")
+  return value === "rail" || value === "ledger" ? value : undefined
+}
+
 
 const IS_MAC = typeof navigator !== "undefined" && /(Mac|iPod|iPhone|iPad)/.test(navigator.platform)
 
@@ -1125,6 +1134,7 @@ export function TitlebarTabStrip(props: {
 
   return (
     <div
+      data-strip={stripVariant()}
       data-slot={vertical() ? "vertical-tabs" : "titlebar-tabs"}
       data-orientation={vertical() ? "vertical" : "horizontal"}
       data-shortcut-hints={hints() ? "" : undefined}

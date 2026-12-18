@@ -1,0 +1,133 @@
+/* Two candidate designs for the session strip, behind ?strip=rail|ledger while he picks one.
+   Both keep open, switch, close and new working; they change how a session is represented, not what it does. */
+
+/* Direction 1, RAIL: the strip is a rail of flush segments. No pill, no letter badge. Each segment carries a
+   cut-corner index numeral, segments are divided by a hairline, and the active one is marked by a green rule
+   along its bottom edge, so the eye reads a position in a sequence rather than a floating chip. */
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tabs-scroll"] {
+  gap: 0;
+  counter-reset: codo-tab;
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] {
+  counter-increment: codo-tab;
+  border-radius: 0;
+  padding-inline: 10px 8px;
+  background: transparent;
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"]::before {
+  content: counter(codo-tab, decimal-leading-zero);
+  flex: none;
+  font-family: var(--v2-font-family-code);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--v2-text-text-faint);
+  /* the cut corner: a clipped square, not a circle */
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+  padding: 2px 3px;
+  background: var(--v2-background-bg-layer-02);
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"][data-active]::before {
+  color: var(--v2-text-text-inverse);
+  background: var(--v2-state-fg-success);
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] + [data-slot="titlebar-tab-item"] {
+  box-shadow: inset 1px 0 0 var(--v2-border-border-muted);
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"][data-active] {
+  background: var(--v2-background-bg-layer-02);
+  box-shadow: inset 0 -2px 0 0 var(--v2-state-fg-success);
+}
+
+/* the lettered project badge is what made the row read as theirs; the numeral replaces it */
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="project-avatar-slot"] {
+  display: none;
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="tab-close"] button,
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="tab-close"] button {
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+}
+
+[data-slot="titlebar-tabs"][data-strip="rail"] [data-slot="titlebar-tab-item"] [data-slot="tab-title"] {
+  font-weight: 500;
+}
+
+/* Direction 2, LEDGER: each session is a compact record, not a tab. Mono type, a thin border, the project tag
+   in small caps, and the active record inverted (light on dark) so it reads as the selected line of a list. */
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tabs-scroll"] {
+  gap: 4px;
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"] {
+  border-radius: 3px;
+  border: 1px solid var(--v2-border-border-base);
+  background: transparent;
+  padding-inline: 8px;
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"] [data-slot="tab-title"] {
+  font-family: var(--v2-font-family-code);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="project-avatar-slot"] {
+  display: none;
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"][data-active] {
+  background: var(--v2-text-text-base);
+  border-color: transparent;
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"][data-active] [data-slot="tab-title"] {
+  color: var(--v2-background-bg-base);
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"][data-active] [data-slot="tab-close"] {
+  color: var(--v2-background-bg-base);
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"]:not([data-active]) [data-slot="tab-close"] {
+  opacity: 0;
+}
+
+[data-slot="titlebar-tabs"][data-strip="ledger"] [data-slot="titlebar-tab-item"]:hover [data-slot="tab-close"] {
+  opacity: 1;
+}
+
+/* The close control renders as an empty box in both candidates because the stock icon it asks for is not in the set
+   we ship. Both designs draw their own: a mono x in the tab's own colour, green on hover. */
+[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  width: 16px;
+  min-width: 16px;
+}
+
+[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button svg {
+  display: none !important;
+}
+
+[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button::before {
+  content: "x";
+  display: block;
+  font-family: var(--v2-font-family-code);
+  font-size: 12px;
+  line-height: 1;
+  color: inherit;
+}
+
+[data-slot="titlebar-tabs"][data-strip] [data-slot="tab-close"] button:hover::before {
+  color: var(--v2-state-fg-success);
+}
