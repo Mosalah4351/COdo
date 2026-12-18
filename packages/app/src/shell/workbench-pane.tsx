@@ -93,8 +93,8 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
         {/* The COdo mark heads the list, then the directory it belongs to, then the sessions and their count:
             the order the 3.0 shell used, so the panel reads top to bottom as one thing. */}
         <div data-slot="codo-sidebar-brand">
-          <CodoMark size={16} />
-          <CodoWordmark height={13} />
+          <CodoMark size={28} />
+          <CodoWordmark height={26} />
         </div>
         <Show when={directoryLabel()}>
           <div data-slot="codo-sidebar-directory">

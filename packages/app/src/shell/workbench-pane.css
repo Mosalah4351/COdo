@@ -159,9 +159,20 @@
 [data-slot="codo-sidebar-brand"] {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 8px 4px;
+  gap: 10px;
+  padding: 10px 8px 6px;
   flex-shrink: 0;
+}
+
+/* The mark carries its own dark plate, so it needs a hairline of breathing room rather than a background. */
+[data-slot="codo-sidebar-brand"] > svg:first-child {
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+[data-slot="codo-sidebar-brand"] > svg:last-child {
+  max-width: calc(100% - 38px);
+  height: auto;
 }
 
 [data-slot="codo-sidebar-directory"] {
