@@ -88,7 +88,12 @@ const installers: readonly Installer[] = [
 
 function run(command: readonly string[], timeout: number) {
   return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-    const child = spawn(command[0], command.slice(1), { stdio: ["ignore", "pipe", "pipe"] })
+    // The .cmd shims on Windows need a shell; without it the probe never starts and an npm global install reads as
+    // "not installed with npm".
+    const child = spawn(command[0], command.slice(1), {
+      stdio: ["ignore", "pipe", "pipe"],
+      shell: process.platform === "win32",
+    })
     let stdout = ""
     let stderr = ""
     const timer = setTimeout(() => child.kill(), timeout)
@@ -108,7 +113,9 @@ function run(command: readonly string[], timeout: number) {
 async function installer() {
   for (const candidate of installers) {
     const result = await run(candidate.probe, 20_000)
-    if (result.code === 0 && result.stdout.includes(PACKAGE)) return candidate
+    // The exit code is not the signal: `npm ls -g` exits non-zero when the global tree holds anything extraneous while
+    // still listing this package. What matters is that the manager ran and named it.
+    if (!result.stderr.startsWith("ENOENT") && `${result.stdout}\n${result.stderr}`.includes(PACKAGE)) return candidate
   }
   return undefined
 }

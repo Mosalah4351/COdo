@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs"
-import { spawn } from "node:child_process"
+import { detectInstaller, run } from "./installer-detect"
 import { dirname, join } from "node:path"
 import type { UpdateSource } from "../context/update-notification"
 
@@ -110,40 +110,8 @@ async function publishedNotes(version: string, signal: AbortSignal): Promise<Rel
     .map((line) => ({ title: line.replace(/^\*\*([^*]+)\*\*:?\s*/, "$1: ").trim(), body: "" }))
 }
 
-type Installer = { readonly name: string; readonly probe: readonly string[]; readonly install: (version: string) => readonly string[] }
-
-const installers: readonly Installer[] = [
-  { name: "npm", probe: ["npm", "ls", "-g", "--depth=0", PACKAGE], install: (version) => ["npm", "install", "-g", `${PACKAGE}@${version}`] },
-  { name: "pnpm", probe: ["pnpm", "list", "-g", "--depth=0", PACKAGE], install: (version) => ["pnpm", "add", "-g", `${PACKAGE}@${version}`] },
-  { name: "bun", probe: ["bun", "pm", "ls", "-g"], install: (version) => ["bun", "add", "-g", `${PACKAGE}@${version}`] },
-]
-
-function run(command: readonly string[], timeout: number) {
-  return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-    const child = spawn(command[0], command.slice(1), { stdio: ["ignore", "pipe", "pipe"] })
-    let stdout = ""
-    let stderr = ""
-    const timer = setTimeout(() => child.kill(), timeout)
-    child.stdout.on("data", (chunk) => (stdout += String(chunk)))
-    child.stderr.on("data", (chunk) => (stderr += String(chunk)))
-    child.on("error", (error) => {
-      clearTimeout(timer)
-      resolve({ code: 1, stdout, stderr: stderr || error.message })
-    })
-    child.on("close", (code) => {
-      clearTimeout(timer)
-      resolve({ code: code ?? 1, stdout, stderr })
-    })
-  })
-}
-
-/** The package manager that owns this copy of COdo, so the update lands where the user will run it from. */
 export async function installer() {
-  for (const candidate of installers) {
-    const result = await run(candidate.probe, 20_000)
-    if (result.code === 0 && result.stdout.includes(PACKAGE)) return candidate
-  }
-  return undefined
+  return detectInstaller(PACKAGE)
 }
 
 export async function install(version: string) {
