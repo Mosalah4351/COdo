@@ -7,6 +7,7 @@ import { projectSessionDirectories, projectSessionsQuery } from "@/home/sessions
 import { useLanguage } from "@/runtime/i18n/language"
 import { useServer } from "@/runtime/server/current"
 import { useSettings } from "@/settings/model"
+import { CodoMark, CodoWordmark } from "@/components/codo-mark"
 import "./workbench-pane.css"
 
 type WorkbenchProject = Parameters<typeof projectSessionDirectories>[0]
@@ -61,6 +62,14 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
   const navigate = useNavigate()
 
   const directories = createMemo(() => (props.project ? projectSessionDirectories(props.project) : undefined))
+  // The directory the list belongs to, shortened to the last two segments: enough to identify it, short enough for
+  // the panel's width.
+  const directoryLabel = createMemo(() => {
+    const directory = props.project?.worktree
+    if (!directory) return undefined
+    const parts = directory.split(/[\\/]/).filter(Boolean)
+    return parts.length <= 2 ? parts.join("/") : `…/${parts.slice(-2).join("/")}`
+  })
   const query = useQuery(() => projectSessionsQuery(server.conn, server.ctx, directories()))
 
   const sessions = createMemo(() => {
@@ -81,6 +90,20 @@ export function WorkbenchPane(props: { project?: WorkbenchProject; activeId?: st
   return (
     <Show when={settings.appearance.workbenchPane()}>
       <div data-component="workbench-pane" style={{ width: `${settings.appearance.workbenchPaneWidth()}px` }}>
+        {/* The COdo mark heads the list, then the directory it belongs to, then the sessions and their count:
+            the order the 3.0 shell used, so the panel reads top to bottom as one thing. */}
+        <div data-slot="codo-sidebar-brand">
+          <CodoMark size={16} />
+          <CodoWordmark height={13} />
+        </div>
+        <Show when={directoryLabel()}>
+          <div data-slot="codo-sidebar-directory">
+            <span data-slot="codo-sidebar-directory-label">Directory</span>
+            <span data-slot="codo-sidebar-directory-path" title={directoryLabel()}>
+              {directoryLabel()}
+            </span>
+          </div>
+        </Show>
         <div data-slot="workbench-pane-header">
           <span data-slot="workbench-pane-title">{language.t("workbench.pane.title")}</span>
           <span data-slot="workbench-pane-count">{sessions().length}</span>

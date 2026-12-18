@@ -154,3 +154,37 @@
     display: none;
   }
 }
+
+/* The COdo mark heads the panel, with the directory it lists underneath. */
+[data-slot="codo-sidebar-brand"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 4px;
+  flex-shrink: 0;
+}
+
+[data-slot="codo-sidebar-directory"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 6px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+[data-slot="codo-sidebar-directory-label"] {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--v2-text-text-faint);
+}
+
+[data-slot="codo-sidebar-directory-path"] {
+  color: var(--v2-text-text-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
