@@ -39,7 +39,6 @@ import {
 import { BaseBranchPicker } from "./workspace/selector"
 import { CodoHero } from "./codo-hero"
 import { CodoTips } from "./codo-tips"
-import { CodoRecentSessions } from "./codo-recent"
 
 export const WorkspaceOnboardingSchema = Persistence.struct({
   used: Schema.Boolean,
@@ -107,7 +106,6 @@ export function NewSessionView(props: {
             </div>
           </div>
         </div>
-        <CodoRecentSessions />
         <CodoTips />
         <NewSessionTips selection={props.composer.model.selection} onDone={props.composer.restoreFocus} />
       </div>
