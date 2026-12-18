@@ -2,8 +2,6 @@ import { createMemo, For, Show } from "solid-js"
 import { useNavigate } from "@solidjs/router"
 import { Icon } from "@opencode/ui/icon"
 import { useData, useServer } from "@/runtime/server/current"
-import { sessionHref } from "@/shell/routes/session"
-import { sessionTabTitle } from "@/shell/titlebar/tab-title"
 import { useLanguage } from "@/runtime/i18n/language"
 import "./codo-recent.css"
 
@@ -11,6 +9,13 @@ import "./codo-recent.css"
 // instead of a trip through Home. Read from the client cache, so it costs no request.
 // Rows open the session; nothing here is decorative.
 const RECENT_LIMIT = 3
+
+// Built here rather than imported from the routes module: that module imports the new-session view, so importing it
+// back from here is the cycle that took the page down with "Cannot access ... before initialization".
+const sessionHref = (server: string, sessionID: string) =>
+  `/server/${btoa(server).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")}/session/${sessionID}`
+
+const sessionTabTitle = (title: string | undefined, fallback: string) => (title?.trim() ? title : fallback)
 
 export function CodoRecentSessions() {
   const server = useServer()
