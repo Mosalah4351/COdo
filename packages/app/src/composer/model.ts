@@ -37,6 +37,7 @@ import { composerSubmitView } from "./machine"
 import { isComposerPopoverOpen } from "./suggestions/machine"
 import { useAttachmentDestination } from "./attachments/destination"
 import { parseClientSlashCommand } from "./client-slash-command"
+import { DialogWorkflow, workflowOptions, type WorkflowChoice, type WorkflowScope } from "./workflow-dialog"
 
 export type ComposerModel = ComposerEditorModel & {
   readonly model: ComposerControls["model"]
@@ -589,6 +590,97 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   })
 
   Object.defineProperty(controller, "model", { get: () => adapter.controls().model })
+  Object.defineProperty(controller, "workflow", { value: workflow })
+  Object.defineProperty(controller, "openWorkflowPicker", { value: openWorkflowPicker })
+
+
+  // The TUI's "Select development workflow". The picker only chooses; the install runs on the server through the
+  // /workflow-set command, so a new-session screen and an open session take the same path.
+  const [workflow, setWorkflowState] = createSignal<{ name: string; scope?: "local" | "global" } | undefined>()
+
+  const readWorkflow = async (sessionID: string) => {
+    const session = await serverSDK.api.session.get({ sessionID })
+    data.session.remember(session)
+    const picked = (session.metadata as { workflow?: { id?: string; scope?: string } } | undefined)?.workflow
+    const name = picked?.id ? workflowOptions.find((option) => option.id === picked.id)?.name : undefined
+    setWorkflowState(
+      name ? { name, scope: picked?.scope === "global" ? "global" : picked?.scope === "local" ? "local" : undefined } : undefined,
+    )
+  }
+
+  const setWorkflow = (choice: WorkflowChoice, scope?: WorkflowScope) => {
+    const text = `/workflow-set ${choice}${choice === "gsd" ? ` ${scope ?? "local"}` : ""}`
+    const name = workflowOptions.find((option) => option.id === choice)?.name ?? choice
+    const skills = choice === "gsd" ? (scope === "global" ? "~/.agents/skills" : ".agents/skills") : undefined
+
+    // Inside a session the command goes straight to the server: nothing the composer holds can be sent by mistake.
+    if (adapter.kind === "active-session") {
+      const sessionID = adapter.session().id
+      void adapter.api
+        .command({ sessionID, name: "workflow-set", text: text.slice("/workflow-set".length).trim() })
+        .then(
+          () => {
+            setWorkflowState({ name, scope: choice === "gsd" ? (scope ?? "local") : undefined })
+            void readWorkflow(sessionID)
+            showToast({
+              variant: "success",
+              title: `Workflow set: ${name}`,
+              description: skills ? `Skills installed in ${skills}` : "COdo follows it for this and later sessions",
+            })
+          },
+          (cause: unknown) =>
+            showToast({ variant: "error", title: "Workflow not set", description: formatServerError(cause) }),
+        )
+      return
+    }
+
+    // A new-session screen has no session yet, so the command starts one: put it in the composer and send it once the
+    // picker has closed and the write has landed.
+    const value = [{ type: "text" as const, content: text, start: 0, end: text.length }]
+    prompt.set(value, text.length)
+    setTimeout(() => {
+      prompt.set(value, text.length)
+      void submission.submit(new Event("submit"))
+    }, 350)
+  }
+
+  const openWorkflowPicker = () =>
+    dialog.show(() =>
+      createComponent(DialogWorkflow, {
+        onSelect: (choice, scope) => {
+          dialog.close()
+          setWorkflow(choice, scope)
+        },
+      }),
+    )
+
+  // A session that already carries a workflow shows it on open, so a reload does not lose the chip.
+  createEffect(
+    on(
+      () => (adapter.kind === "active-session" ? adapter.session().id : undefined),
+      (sessionID) => {
+        if (sessionID) void readWorkflow(sessionID)
+      },
+    ),
+  )
+
+  command.register("composer-workflow", () => [
+    {
+      id: "workflow.select",
+      title: "Select development workflow",
+      description: "GSD, Spec Kit, GStack or Vibe Mode",
+      category: "Workflow",
+      slash: "workflow",
+      slashArguments: true,
+      onSelect: (_source, input) => {
+        const [word, scope] = (input ?? "").trim().toLowerCase().split(/\s+/)
+        const chosen = workflowOptions.find((option) => option.id === word)
+
+        if (chosen) return setWorkflow(chosen.id, scope === "global" ? "global" : "local")
+        openWorkflowPicker()
+      },
+    },
+  ])
 
   command.register("composer-editor", () => [
     {
