@@ -15,6 +15,7 @@ import {
 } from "solid-js"
 import { CodoPromptToggles } from "@/session/codo-prompt-toggles"
 import { CodoPromptStatus } from "@/session/codo-status"
+import { ComposerHints } from "./composer-hints"
 import { createStore } from "solid-js/store"
 import { Portal } from "solid-js/web"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
@@ -599,6 +600,12 @@ export function ComposerEditor(props: ComposerEditorProps) {
             </div>
           </Show>
         </div>
+        {/* What this box answers to, inside its own border rather than on a strip below it. */}
+        <Show when={mode() === "normal" && !touch()}>
+          <div data-slot="composer-hints-row" class="flex h-7 shrink-0 items-center border-t border-v2-border-border-base px-2.5">
+            <ComposerHints />
+          </div>
+        </Show>
       </form>
       <Show when={touch()}>
         <Show when={dock()} fallback={<ComposerEditorTouchBar controller={props.controller} />}>
