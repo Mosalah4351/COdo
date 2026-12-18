@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/codo-agent-logo.png" width="96" alt="COdo logo"/>
+<img src="https://raw.githubusercontent.com/Mosalah4351/COdo/main/assets/codo-agent-logo.png" width="96" alt="COdo logo"/>
 
 # COdo
 

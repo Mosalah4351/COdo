@@ -85,6 +85,10 @@ async function packDistribution(input: {
         ...(input.command !== input.binary ? { opencodeSourceBinary: input.binary } : {}),
         scripts: { postinstall: "node ./postinstall.mjs" },
         version: wrapperVersion,
+        // npm shows this line in search results and on the package page. Without it npm falls back to the first
+        // line of the README, which for ours is an HTML tag, so the listing read '<div align="center">'.
+        description: pkg.description,
+        keywords: pkg.keywords,
         license: pkg.license,
         repository: { type: "git", url: "git+https://github.com/Mosalah4351/COdo.git" },
         os: ["darwin", "linux", "win32"],
