@@ -1,4 +1,5 @@
 import { Rpc } from "@opencode/core/rpc"
+import { Plugin } from "@opencode/core/plugin/service"
 import { RpcError, RpcInternalError } from "@opencode/protocol/errors"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
@@ -7,6 +8,10 @@ import { Api } from "../api"
 export const RpcHandler = HttpApiBuilder.group(Api, "server.rpc", (handlers) =>
   handlers.handle("rpc.call", ({ params, payload }) =>
     Effect.gen(function* () {
+      // A cold location activates its plugins asynchronously, and a plugin's RPC is registered by its activation. An
+      // early call would otherwise answer "RPC is unavailable" for a plugin that is about to exist.
+      const plugins = yield* Plugin.Service
+      yield* plugins.awaitActivation
       const rpc = yield* Rpc.Service
       const output = yield* rpc.call(params.rpcID, params.method, payload.input)
       return output === undefined ? {} : { output }

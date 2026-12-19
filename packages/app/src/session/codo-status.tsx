@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, on, Show, type Accessor } from "solid-js"
-import { useParams } from "@solidjs/router"
 import { useDialog } from "@opencode/ui/context/dialog"
+import { usePluginAttachment } from "@/runtime/plugin/attachment"
 import { useData } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
 import { useLocal } from "@/providers/models/selection"
@@ -111,10 +111,10 @@ export function CodoPromptStatus(props: { directory?: Accessor<string | undefine
   )
 }
 
-/** The routed session, when this line is inside one; a draft or a lab render has none. */
-function useRoutedSession() {
+/** The session this line belongs to, from the mounted-session attachment; a draft or a lab render has none. */
+function useAttachedSession() {
   try {
-    return useParams<{ id?: string }>()?.id
+    return usePluginAttachment().current()?.id
   } catch {
     return undefined
   }
@@ -126,7 +126,7 @@ function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>
   const status = useCodoStatus(() => props.directory?.() ?? location().directory)
   // The same line the terminal dock carries: what the session runs on, then its goal and judge. The MCP and language
   // server counts live in the deck's tools card, where the terminal keeps them too.
-  const codo = useCodoState(() => useRoutedSession(), () => props.directory?.() ?? location().directory)
+  const codo = useCodoState(() => useAttachedSession(), () => props.directory?.() ?? location().directory)
   const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
 
   return (
