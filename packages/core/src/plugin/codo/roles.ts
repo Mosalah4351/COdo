@@ -76,9 +76,9 @@ export const Plugin = define({
     // the callback still never fires, so something else decides whether a plugin's agent transform is applied, and
     // it was not found inside this run's budget. Per the standing instruction, per-role models park here with this
     // note instead of becoming an engine project, and the commands below store the choice without binding it.
-    yield* Effect.fork(
+    yield* Effect.forkScoped(
       read.pipe(
-        Effect.catchAllCause(() => Effect.succeed({} as Roles)),
+        Effect.catchCause(() => Effect.succeed({} as Roles)),
         Effect.flatMap((loaded) =>
           Effect.gen(function* () {
             apply(loaded)
