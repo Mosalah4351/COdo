@@ -5,10 +5,7 @@ import { Field } from "@opencode/ui/field"
 import { TextInput } from "@opencode/ui/text-input"
 import { createSignal, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
-import { authTokenFromCredentials } from "@/runtime/server/api"
 import { useServerSDK } from "@/runtime/server/client"
-import { useServer } from "@/runtime/server/current"
-import { ServerConnection } from "@/runtime/server/registry"
 import { formatServerError } from "@/runtime/server/errors"
 import { showToast } from "@/shell/notifications/toast"
 
@@ -40,7 +37,6 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
   const dialog = useDialog()
   const language = useLanguage()
   const sdk = useServerSDK()
-  const server = useServer()
   const [name, setName] = createSignal("")
   const [baseURL, setBaseURL] = createSignal("")
   const [models, setModels] = createSignal("")
@@ -69,27 +65,13 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
       if (apiKey) await sdk.api.credential.create({ integrationID: id, value: { type: "key", key: apiKey } })
 
       // The generated client's payload schema drops fields it does not know yet, so the patch goes over the wire as
-      // plain JSON to the same route. That route authenticates with the server's password, not with a browser cookie,
-      // so the request carries the same Authorization header every other call makes. Swap back to
-      // sdk.api.experimental.config.update once that schema carries `providers`.
-      const headers: Record<string, string> = { "content-type": "application/json" }
-      const conn =
-        (server as unknown as { server?: never }).server ??
-        (server as unknown as { ctx?: { sdk?: { server?: never } } }).ctx?.sdk?.server ??
-        (server as unknown as { ctx?: { server?: never } }).ctx?.server
-      const http = conn ? ServerConnection.http(conn) : undefined
-      if (http?.password) headers.Authorization = `Basic ${authTokenFromCredentials({ password: http.password })}`
-      // The route takes the whole config, not a fragment, so the entry is merged into what is there now.
-      const current = await fetch("/api/config", { headers })
-      const body = current.ok ? await current.json() : undefined
-      const config = body?.data ?? body ?? {}
+      // plain JSON to the same route, with the session cookie for auth. Swap back to sdk.api.experimental.config.update
+      // once that schema carries `providers`.
       const saved = await fetch("/api/experimental/config", {
         method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          ...config,
-          providers: { ...(config.providers ?? {}), [id]: { name: name().trim(), baseURL: baseURL().trim(), models: ids } },
-        }),
+        headers: { "content-type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ providers: { [id]: { name: name().trim(), baseURL: baseURL().trim(), models: ids } } }),
       })
 
       if (!saved.ok) throw new Error(`Saving the provider failed (${saved.status})`)
