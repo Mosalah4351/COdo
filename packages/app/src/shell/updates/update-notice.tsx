@@ -43,7 +43,14 @@ async function request<T>(conn: ServerConnection.Any, path: string, init?: Reque
 
 /** Tells the window once, on load, when the server it is connected to knows about a newer COdo. */
 export function CodoUpdateNotice() {
-  const server = useServer()
+  // The shell also renders outside a server scope (the connect screen), where there is nothing to ask.
+  let server: ReturnType<typeof useServer> | undefined
+  try {
+    server = useServer()
+  } catch {
+    return null
+  }
+  if (!server) return null
 
   const install = async (state: UpdateState) => {
     try {
@@ -70,9 +77,8 @@ export function CodoUpdateNotice() {
     void (async () => {
       let state: UpdateState
       try {
-        state = await request<UpdateState>(server.conn, "api/codo/update")
-      } catch {
-        // A server that cannot answer says nothing rather than claiming the install is current.
+        state = await request<UpdateState>(server!.conn, "api/codo/update")
+      } catch (error) {
         return
       }
       if (!state.latest || state.latest === state.current) return
