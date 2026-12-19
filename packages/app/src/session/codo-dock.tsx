@@ -316,6 +316,13 @@ export function CodoDock(props: {
           <button type="button" data-slot="row" onClick={status.openMcp}>
             <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
             <span>{status.mcpServers().length} MCP</span>
+            {/* The terminal names the servers that failed or need a sign-in, in red; a server that is down costs him
+                time, so the count is here rather than only inside the dialog. */}
+            <Show when={status.mcpFailed() > 0}>
+              <span data-slot="mcp-failed" title="MCP servers that failed or need a sign-in">
+                {status.mcpFailed()} failed
+              </span>
+            </Show>
             <Icon name="chevron-right" class="ms-auto size-3.5 text-v2-icon-icon-muted" />
           </button>
           <div data-slot="row" title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}>

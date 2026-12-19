@@ -1,10 +1,13 @@
 import { createEffect, createMemo, createSignal, on, Show, type Accessor } from "solid-js"
+import { useParams } from "@solidjs/router"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { useData } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
 import { useLocal } from "@/providers/models/selection"
 import { configuredLanguageServers } from "@/settings/workspaces/project-lsp"
 import { useWorkspaceLocation } from "@/workspaces/location"
+import { useLanguage } from "@/runtime/i18n/language"
+import { goalLabel, judgeLabel, useCodoState } from "@/session/codo-dock"
 import "./codo-status.css"
 
 type LanguageServers = { disabled: boolean; servers: { name: string }[] }
@@ -56,6 +59,9 @@ export function useCodoStatus(directory: Accessor<string | undefined>) {
     return current?.name ?? current?.id ?? "no model"
   }
   const mcpWarn = () => mcpServers().some((s) => s.status.status !== "connected" && s.status.status !== "disabled")
+  // The terminal's tools panel counts the servers that are broken or waiting on a sign-in, in red.
+  const mcpFailed = () =>
+    mcpServers().filter((s) => s.status.status === "failed" || s.status.status === "needs_auth").length
   const openMcp = () => {
     const directoryValue = directory()
 
@@ -66,7 +72,7 @@ export function useCodoStatus(directory: Accessor<string | undefined>) {
     )
   }
 
-  return { agentName, modelName, mcpServers, mcpWarn, lsp, openMcp }
+  return { agentName, modelName, mcpServers, mcpWarn, mcpFailed, lsp, openMcp }
 }
 
 // The prompt's title bar can be re-created outside the session's providers while a draft becomes a session, so the
@@ -105,9 +111,23 @@ export function CodoPromptStatus(props: { directory?: Accessor<string | undefine
   )
 }
 
+/** The routed session, when this line is inside one; a draft or a lab render has none. */
+function useRoutedSession() {
+  try {
+    return useParams<{ id?: string }>()?.id
+  } catch {
+    return undefined
+  }
+}
+
 function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>; compact?: boolean }) {
   const location = useWorkspaceLocation()
+  const language = useLanguage()
   const status = useCodoStatus(() => props.directory?.() ?? location().directory)
+  // The same line the terminal dock carries: what the session runs on, then its goal and judge. The MCP and language
+  // server counts live in the deck's tools card, where the terminal keeps them too.
+  const codo = useCodoState(() => useRoutedSession(), () => props.directory?.() ?? location().directory)
+  const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
 
   return (
     <span data-component="codo-status-line">
@@ -116,18 +136,25 @@ function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>
       <span data-slot="model" title={status.modelName()}>
         {status.modelName()}
       </span>
-      <button type="button" data-slot="stat" onClick={status.openMcp} title="MCP servers">
-        <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
-        {props.compact ? "MCP" : `${status.mcpServers().length} MCP`}
-      </button>
-      <Show when={!props.compact}>
-        <span
-          data-slot="stat"
-          data-slot-lsp=""
-          title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}
-        >
-          {status.lsp().servers.length} LSP
-        </span>
+      <Show when={codo.goal()}>
+        {(goal) => (
+          <>
+            <span data-slot="sep">·</span>
+            <span data-slot="goal" data-state={goal().status} title={goal().objective}>
+              GOAL {goalLabel(t, goal())}
+            </span>
+          </>
+        )}
+      </Show>
+      <Show when={codo.judge()}>
+        {(judge) => (
+          <>
+            <span data-slot="sep">·</span>
+            <span data-slot="judge" data-state={judge().status}>
+              {judgeLabel(t, judge())}
+            </span>
+          </>
+        )}
       </Show>
     </span>
   )

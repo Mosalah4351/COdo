@@ -360,3 +360,9 @@
     transition: none;
   }
 }
+
+/* A broken MCP server is the state that costs him time, so it reads in red beside the count. */
+[data-component="codo-deck"] [data-slot="mcp-failed"] {
+  color: var(--v2-state-fg-danger, #ff4d4d);
+  font-size: 11px;
+}
