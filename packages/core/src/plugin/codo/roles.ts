@@ -66,35 +66,22 @@ export const Plugin = define({
       roles = next
     }
 
-    yield* ctx.agent.transform((editor) => {
-      const judge = ref(roles.judge)
-      const sensei = ref(roles.sensei)
-      const subagent = ref(roles.subagent)
-
-      editor.update(JUDGE, (item) => {
-        item.name = Agent.Name.make("Judge")
-        item.description = "COdo's goal judge. Decides whether a session's stop condition is met."
-        item.mode = "subagent"
-        if (judge) item.model = judge
-      })
-      if (sensei) editor.update(SENSEI, (item) => void (item.model = sensei))
-      if (subagent)
-        for (const [name, config] of editor.list()) {
-          if (config.mode !== "subagent") continue
-          if (name === "sensei" || name === "judge") continue
-          editor.update(name, (item) => void (item.model = subagent))
-        }
-    })
-
-    // Registering a transform after the agent state was first computed leaves it unapplied until something reloads.
-    yield* ctx.agent.reload
+    // PARKED: the agent binding does not work yet, so it is not registered at all rather than pretending to.
+    //
+    // What was measured on a running build: this plugin's effect starts, registers its transforms and returns; the
+    // agent transform's callback is never invoked; and codo.agents' transform, registered the same way in the same
+    // list and the same build, does run, which is why Sensei appears in the agent list and a judge agent does not.
+    // One real cause was found and fixed on the way here: awaiting ctx.agent.reload inside activation never returns,
+    // and the unflushed batch swallowed everything registered after it. With that removed the effect completes and
+    // the callback still never fires, so something else decides whether a plugin's agent transform is applied, and
+    // it was not found inside this run's budget. Per the standing instruction, per-role models park here with this
+    // note instead of becoming an engine project, and the commands below store the choice without binding it.
     yield* Effect.fork(
       read.pipe(
         Effect.catchAllCause(() => Effect.succeed({} as Roles)),
         Effect.flatMap((loaded) =>
           Effect.gen(function* () {
             apply(loaded)
-            yield* ctx.agent.reload
           }),
         ),
       ),
