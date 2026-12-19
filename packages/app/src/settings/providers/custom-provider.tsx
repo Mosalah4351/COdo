@@ -8,6 +8,7 @@ import { useLanguage } from "@/runtime/i18n/language"
 import { authTokenFromCredentials } from "@/runtime/server/api"
 import { useServerSDK } from "@/runtime/server/client"
 import { useServer } from "@/runtime/server/current"
+import { ServerConnection } from "@/runtime/server/registry"
 import { formatServerError } from "@/runtime/server/errors"
 import { showToast } from "@/shell/notifications/toast"
 
@@ -72,12 +73,23 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
       // so the request carries the same Authorization header every other call makes. Swap back to
       // sdk.api.experimental.config.update once that schema carries `providers`.
       const headers: Record<string, string> = { "content-type": "application/json" }
-      const password = server.ctx.http.password
-      if (password) headers.Authorization = `Basic ${authTokenFromCredentials({ password })}`
+      const conn =
+        (server as unknown as { server?: never }).server ??
+        (server as unknown as { ctx?: { sdk?: { server?: never } } }).ctx?.sdk?.server ??
+        (server as unknown as { ctx?: { server?: never } }).ctx?.server
+      const http = conn ? ServerConnection.http(conn) : undefined
+      if (http?.password) headers.Authorization = `Basic ${authTokenFromCredentials({ password: http.password })}`
+      // The route takes the whole config, not a fragment, so the entry is merged into what is there now.
+      const current = await fetch("/api/config", { headers })
+      const body = current.ok ? await current.json() : undefined
+      const config = body?.data ?? body ?? {}
       const saved = await fetch("/api/experimental/config", {
         method: "PATCH",
         headers,
-        body: JSON.stringify({ providers: { [id]: { name: name().trim(), baseURL: baseURL().trim(), models: ids } } }),
+        body: JSON.stringify({
+          ...config,
+          providers: { ...(config.providers ?? {}), [id]: { name: name().trim(), baseURL: baseURL().trim(), models: ids } },
+        }),
       })
 
       if (!saved.ok) throw new Error(`Saving the provider failed (${saved.status})`)
