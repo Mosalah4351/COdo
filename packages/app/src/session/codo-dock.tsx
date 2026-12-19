@@ -61,8 +61,10 @@ export function useCodoState(sessionID: Accessor<string | undefined>, directory:
       setJudge(event.data.state ?? undefined)
     }),
   )
+  // The directory is what the read is addressed to, so a session that arrives before its location does reloads once
+  // the location is known: without it the read lands on the server's default location and finds nothing.
   createEffect(
-    on(sessionID, (id) => {
+    on([sessionID, directory], ([id]) => {
       setGoal(undefined)
       setJudge(undefined)
       if (id) load(id)

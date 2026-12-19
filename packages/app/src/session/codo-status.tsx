@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, on, Show, type Accessor } from "solid-js"
+import { useParams } from "@solidjs/router"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { usePluginAttachment } from "@/runtime/plugin/attachment"
 import { useData } from "@/runtime/server/current"
@@ -114,7 +115,11 @@ export function CodoPromptStatus(props: { directory?: Accessor<string | undefine
 /** The session this line belongs to, from the mounted-session attachment; a draft or a lab render has none. */
 function useAttachedSession() {
   try {
-    return usePluginAttachment().current()?.id
+    const attached = usePluginAttachment().current()?.id
+    if (attached) return attached
+  } catch {}
+  try {
+    return useParams<{ id?: string }>()?.id
   } catch {
     return undefined
   }
@@ -126,7 +131,19 @@ function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>
   const status = useCodoStatus(() => props.directory?.() ?? location().directory)
   // The same line the terminal dock carries: what the session runs on, then its goal and judge. The MCP and language
   // server counts live in the deck's tools card, where the terminal keeps them too.
-  const codo = useCodoState(() => useAttachedSession(), () => props.directory?.() ?? location().directory)
+  const data = useData()
+  const sessionDirectory = () => {
+    const id = useAttachedSession()
+    if (!id) return undefined
+    return (data.session.get(id) as { location?: { directory?: string } } | undefined)?.location?.directory
+  }
+  // Read once at setup: this line mounts inside the session's route, so the id is already known, and an accessor that
+  // re-reads the router can hand the effect the same value it saw when nothing was there yet.
+  const sessionID = useAttachedSession()
+  const codo = useCodoState(
+    () => sessionID,
+    () => props.directory?.() ?? sessionDirectory() ?? location().directory,
+  )
   const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
 
   return (
