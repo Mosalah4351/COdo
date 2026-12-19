@@ -118,6 +118,9 @@
 [data-component="codo-deck"] [data-add] { color: #39ff14; font-weight: 600; }
 [data-component="codo-deck"] [data-del] { color: #ff2a4b; font-weight: 600; }
 
+[data-component="codo-deck"] [data-card="changes"] {
+  container-type: inline-size;
+}
 [data-component="codo-deck"] [data-slot="files"] {
   margin: 0;
   padding: 0;
@@ -131,6 +134,17 @@
   align-items: baseline;
   gap: 8px;
   min-width: 0;
+}
+/* The card is narrow when the review panel is open, and a name that loses its extension says nothing. There the row
+   stacks: the name takes the whole width and the counts sit under it, right aligned. */
+@container (max-width: 210px) {
+  [data-component="codo-deck"] [data-slot="files"] [data-slot="file"] {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  [data-component="codo-deck"] [data-slot="files"] [data-slot="file-name"] {
+    flex: 1 0 100%;
+  }
 }
 /* The row is the control: a click opens that file in the review panel. */
 [data-component="codo-deck"] [data-slot="files"] [data-slot="file"] {

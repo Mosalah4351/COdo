@@ -207,18 +207,15 @@ export function CodoDock(props: {
     return undefined
   }
 
-  // The card is narrow, so a long path loses its directories, never the name that identifies the file. The title
-  // still carries the whole path.
+  // The card is narrow, so a name loses characters, never its extension: the path gives way first, then the middle
+  // of the name, keeping its last characters (extension included) so a row still says which file it is.
   const fileLabel = (file: string) => {
-    const width = 30
+    const width = 13
     if (file.length <= width) return file
-    const parts = file.split("/")
-    const base = parts.pop() ?? file
-    const lastDir = parts.pop()
-    const tail = lastDir ? `${lastDir}/${base}` : base
-    if (tail.length <= width) return `…/${tail}`
-    if (base.length <= width) return `…/${base}`
-    return `…${base.slice(base.length - width + 1)}`
+    const base = file.split("/").pop() ?? file
+    if (base.length <= width) return base
+    const tail = base.slice(-Math.max(4, Math.floor(width / 2) - 1))
+    return `${base.slice(0, width - 1 - tail.length)}…${tail}`
   }
 
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
