@@ -621,8 +621,11 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
 
     // Inside a session the command goes straight to the server: nothing the composer holds can be sent by mistake.
     if (adapter.kind === "active-session") {
-      const sessionID = adapter.session().id
-      void adapter.api
+      // The session's own API, not the adapter's: the adapter carries no command channel, so reading it here threw
+      // on the click and the picker closed having written nothing.
+      const active = adapter.session()
+      const sessionID = active.id
+      void active.api
         .command({ sessionID, name: "workflow-set", text: text.slice("/workflow-set".length).trim() })
         .then(
           () => {
