@@ -491,7 +491,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           },
         }),
         Spec.make("import", {
-          description: "Import session data from a JSON file or URL",
+          description: "Import session data from a JSON file or URL (to bring a whole old install's history across, use `sessions import`)",
           params: {
             file: Argument.String("file").pipe(Argument.withDescription("JSON file or URL to import")),
             directory: Flag.String("directory").pipe(
@@ -507,7 +507,8 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       globalFlags: ServerFlags,
       commands: [
         Spec.make("import", {
-          description: "Import sessions from a COdo or OpenCode database this install does not use",
+          description:
+            "Import sessions from a COdo or OpenCode database this install does not use (for a single exported session file, use `session import`)",
           params: {
             path: Flag.String("path").pipe(
               Flag.withDescription("Database to import from (default: the old shared OpenCode directory)"),

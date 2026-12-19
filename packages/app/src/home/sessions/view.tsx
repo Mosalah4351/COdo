@@ -713,6 +713,10 @@ function HomeSessionRow(
   },
 ) {
   const title = createMemo(() => sessionLabel(props.record.session))
+  const importedFrom = () => {
+    const value = props.record.session.metadata?.importedFrom
+    return typeof value === "string" ? value : undefined
+  }
   const location = createMemo(() => props.location(props.record))
   const showProjectName = () => props.showProjectName && props.record.projectName
   const sessionID = () => props.record.session.id
@@ -870,6 +874,18 @@ function HomeSessionRow(
             classList={{ flex: props.desktop, contents: !props.desktop }}
           >
             <HomeSessionTitle title={title()} showProjectName={!!showProjectName()} />
+            {/* A session brought in by `codo sessions import` says so, so its owner can tell it apart from one made here. */}
+            <Show when={importedFrom()}>
+              {(source) => (
+                <span
+                  data-slot="home-session-imported"
+                  title={`Imported from ${source()}`}
+                  class="shrink-0 rounded-[4px] border border-v2-border-border-base px-1 text-[10px] leading-4 text-v2-text-text-muted"
+                >
+                  imported
+                </span>
+              )}
+            </Show>
             <Show when={showProjectName()}>
               <HomeSessionProjectName name={props.record.projectName} />
             </Show>
