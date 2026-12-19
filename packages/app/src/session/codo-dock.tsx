@@ -11,6 +11,7 @@ import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useCodoStatus } from "@/session/codo-status"
 import { usePluginHost } from "@/runtime/plugin/host"
+import { usePluginAttachment } from "@/runtime/plugin/attachment"
 
 // COdo dock: the goal and smart-judge state of a session, ported from the TUI dock
 // (packages/tui/src/feature-plugins/codo/dock.tsx). Fetches through each plugin's RPC and
@@ -133,12 +134,15 @@ export function CodoDock(props: {
   )
 
   const host = usePluginHost()
+  const attachment = usePluginAttachment()
 
-  // A changed file opens in the review panel through the same link handler the file palette and the timeline's
-  // file links use: the panel keeps its one selection model, and a file the change created or deleted opens on
-  // that file, whose diff the panel already renders for an added or removed path.
+  // A changed file opens in the review panel on that file's diff, through the review plugin's own link handler: it
+  // opens the panel and focuses the file in the panel's existing selection, so the deck adds no second selection
+  // model. The link carries the review origin and the mounted session ref, which is what that handler routes on.
   const openFile = (path: string) => {
-    host.links.open({ href: path, exact: true, session: props.sessionID() })
+    const session = attachment.current()
+
+    if (session) host.links.open({ href: path, origin: "review", session })
   }
 
   const openHistory = () => {
