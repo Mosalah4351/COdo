@@ -10,6 +10,7 @@ import { CodoConfetti } from "@/components/codo-confetti"
 import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useCodoStatus } from "@/session/codo-status"
+import { usePluginHost } from "@/runtime/plugin/host"
 
 // COdo dock: the goal and smart-judge state of a session, ported from the TUI dock
 // (packages/tui/src/feature-plugins/codo/dock.tsx). Fetches through each plugin's RPC and
@@ -131,6 +132,15 @@ export function CodoDock(props: {
     ),
   )
 
+  const host = usePluginHost()
+
+  // A changed file opens in the review panel through the same link handler the file palette and the timeline's
+  // file links use: the panel keeps its one selection model, and a file the change created or deleted opens on
+  // that file, whose diff the panel already renders for an added or removed path.
+  const openFile = (path: string) => {
+    host.links.open({ href: path, exact: true, session: props.sessionID() })
+  }
+
   const openHistory = () => {
     const sessionID = props.sessionID()
     if (!sessionID) return
@@ -240,10 +250,12 @@ export function CodoDock(props: {
               <For each={changes().slice(0, 3)}>
                 {(f) => (
                   <li title={f.file}>
-                    <span data-slot="file-name">{f.file}</span>
-                    <span data-slot="file-stat">
-                      <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
-                    </span>
+                    <button type="button" data-slot="file" onClick={() => openFile(f.file)} title={f.file}>
+                      <span data-slot="file-name">{f.file}</span>
+                      <span data-slot="file-stat">
+                        <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
+                      </span>
+                    </button>
                   </li>
                 )}
               </For>

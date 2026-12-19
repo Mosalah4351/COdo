@@ -132,6 +132,29 @@
   gap: 8px;
   min-width: 0;
 }
+/* The row is the control: a click opens that file in the review panel. */
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file"] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file"]:hover,
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file"]:focus-visible {
+  background: var(--v2-background-bg-layer-02, rgba(255, 255, 255, 0.06));
+  outline: none;
+}
 [data-component="codo-deck"] [data-slot="files"] [data-slot="file-name"] {
   min-width: 0;
   overflow: hidden;
