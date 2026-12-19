@@ -102,7 +102,10 @@ export function judgeStatusClass(judge: SmartJudge.State) {
 }
 
 
-type ChangedFile = { file: string; additions: number; deletions: number }
+// One row of the review panel's change set: the same diff rows the panel lists, so the card and the panel beside it
+// never disagree. A folder row is the panel's folded untracked directory, which ends in "/" and carries no counts.
+type ChangedFile = { file: string; additions: number; deletions: number; status?: string }
+type ReviewDiffRow = ChangedFile & { patch?: string; more?: boolean }
 
 // The COdo deck: three cards above the composer, the web counterpart of the TUI dock. GOAL shows the goal and the
 // judge, CHANGES the files the session touched in the working tree, TOOLS the MCP servers and the permission switch.
@@ -153,14 +156,23 @@ export function CodoDock(props: {
     })
   }
 
-  // Working-tree changes: refreshed when the goal or judge moves and on a slow timer while the deck is visible.
+  // The change set the review panel shows, read the way that panel reads it (the working-tree diff, untracked
+  // folders folded into one row each), refreshed when the goal or judge moves and on a slow timer while the deck is
+  // visible. Counting `vcs.status` instead put a different number on screen than the panel beside it.
   const refresh = () => {
     const directory = props.directory()
     if (!directory) return
-    void sdk.api.vcs.status({ location: { directory } }).then(
-      (r) => setChanges(r.data as ChangedFile[]),
-      () => undefined,
-    )
+    void sdk.api.vcs
+      .diff({ location: { directory }, mode: "working", untracked: "folders" })
+      .then(
+        (r) =>
+          setChanges(
+            ((r.data ?? []) as ReviewDiffRow[])
+              .filter((row) => typeof row.file === "string" && !row.more)
+              .map(({ file, additions, deletions, status }) => ({ file, additions, deletions, status })),
+          ),
+        () => undefined,
+      )
   }
   createEffect(on([props.directory, goal, judge], refresh))
   const timer = setInterval(() => !document.hidden && refresh(), 6000)
@@ -193,6 +205,20 @@ export function CodoDock(props: {
     if (met()) return "Goal met"
     if (changes().length > 0) return `${changes().length} changed file${changes().length === 1 ? "" : "s"}`
     return undefined
+  }
+
+  // The card is narrow, so a long path loses its directories, never the name that identifies the file. The title
+  // still carries the whole path.
+  const fileLabel = (file: string) => {
+    const width = 30
+    if (file.length <= width) return file
+    const parts = file.split("/")
+    const base = parts.pop() ?? file
+    const lastDir = parts.pop()
+    const tail = lastDir ? `${lastDir}/${base}` : base
+    if (tail.length <= width) return `…/${tail}`
+    if (base.length <= width) return `…/${base}`
+    return `…${base.slice(base.length - width + 1)}`
   }
 
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
@@ -249,17 +275,31 @@ export function CodoDock(props: {
               </span>
             </Show>
           </header>
-          <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes yet</p>}>
+          <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes in the working tree</p>}>
             <ul data-slot="files">
               <For each={changes().slice(0, 3)}>
                 {(f) => (
                   <li title={f.file}>
-                    <button type="button" data-slot="file" onClick={() => openFile(f.file)} title={f.file}>
-                      <span data-slot="file-name">{f.file}</span>
-                      <span data-slot="file-stat">
-                        <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
-                      </span>
-                    </button>
+                    {/* A folded untracked folder is listed so the card counts what the panel counts, but the panel's
+                        tree is where folders are opened: a click here would have nowhere to land. */}
+                    <Show
+                      when={!f.file.endsWith("/")}
+                      fallback={
+                        <span data-slot="file" data-folder-row>
+                          <span data-slot="file-name">{fileLabel(f.file)}</span>
+                          <span data-slot="file-stat">
+                            <b data-folder>folder</b>
+                          </span>
+                        </span>
+                      }
+                    >
+                      <button type="button" data-slot="file" onClick={() => openFile(f.file)} title={f.file}>
+                        <span data-slot="file-name">{fileLabel(f.file)}</span>
+                        <span data-slot="file-stat">
+                          <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
+                        </span>
+                      </button>
+                    </Show>
                   </li>
                 )}
               </For>
