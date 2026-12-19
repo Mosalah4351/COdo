@@ -283,7 +283,8 @@ export function CodoDock(props: {
                       when={!f.file.endsWith("/")}
                       fallback={
                         <span data-slot="file" data-folder-row>
-                          <span data-slot="file-name">{fileLabel(f.file)}</span>
+                          <span data-slot="file-name">{f.file}</span>
+                          <span data-slot="file-name-narrow">{fileLabel(f.file)}</span>
                           <span data-slot="file-stat">
                             <b data-folder>folder</b>
                           </span>
@@ -291,7 +292,8 @@ export function CodoDock(props: {
                       }
                     >
                       <button type="button" data-slot="file" onClick={() => openFile(f.file)} title={f.file}>
-                        <span data-slot="file-name">{fileLabel(f.file)}</span>
+                        <span data-slot="file-name">{f.file}</span>
+                        <span data-slot="file-name-narrow">{fileLabel(f.file)}</span>
                         <span data-slot="file-stat">
                           <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
                         </span>
