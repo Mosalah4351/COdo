@@ -671,6 +671,9 @@ export const dict = {
   "notification.taskbar.badge.other": "{{count}} sessions need you",
 
   "home.title": "Home",
+  "codo.status.goal.active": "active",
+  "codo.status.goal.met": "met",
+  "codo.status.goal.paused": "paused",
   "codo.dock.goal.active": "goal",
   "codo.dock.goal.met": "goal met",
   "codo.dock.goal.paused": "goal paused",

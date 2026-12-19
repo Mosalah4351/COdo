@@ -75,9 +75,9 @@ export function useCodoState(sessionID: Accessor<string | undefined>, directory:
 }
 
 export function goalLabel(t: (key: string) => string | undefined, goal: Goal.State) {
-  if (goal.status === "complete") return t("codo.dock.goal.met")
-  if (goal.status === "paused") return t("codo.dock.goal.paused")
-  return t("codo.dock.goal.active")
+  if (goal.status === "complete") return t("codo.status.goal.met")
+  if (goal.status === "paused") return t("codo.status.goal.paused")
+  return t("codo.status.goal.active")
 }
 
 export function judgeLabel(t: (key: string) => string | undefined, judge: SmartJudge.State) {
