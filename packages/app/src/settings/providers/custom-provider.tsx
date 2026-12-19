@@ -5,7 +5,9 @@ import { Field } from "@opencode/ui/field"
 import { TextInput } from "@opencode/ui/text-input"
 import { createSignal, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
+import { authTokenFromCredentials } from "@/runtime/server/api"
 import { useServerSDK } from "@/runtime/server/client"
+import { useServer } from "@/runtime/server/current"
 import { formatServerError } from "@/runtime/server/errors"
 import { showToast } from "@/shell/notifications/toast"
 
@@ -37,6 +39,7 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
   const dialog = useDialog()
   const language = useLanguage()
   const sdk = useServerSDK()
+  const server = useServer()
   const [name, setName] = createSignal("")
   const [baseURL, setBaseURL] = createSignal("")
   const [models, setModels] = createSignal("")
@@ -65,12 +68,15 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
       if (apiKey) await sdk.api.credential.create({ integrationID: id, value: { type: "key", key: apiKey } })
 
       // The generated client's payload schema drops fields it does not know yet, so the patch goes over the wire as
-      // plain JSON to the same route, with the session cookie for auth. Swap back to sdk.api.experimental.config.update
-      // once that schema carries `providers`.
+      // plain JSON to the same route. That route authenticates with the server's password, not with a browser cookie,
+      // so the request carries the same Authorization header every other call makes. Swap back to
+      // sdk.api.experimental.config.update once that schema carries `providers`.
+      const headers: Record<string, string> = { "content-type": "application/json" }
+      const password = server.ctx.http.password
+      if (password) headers.Authorization = `Basic ${authTokenFromCredentials({ password })}`
       const saved = await fetch("/api/experimental/config", {
         method: "PATCH",
-        headers: { "content-type": "application/json" },
-        credentials: "include",
+        headers,
         body: JSON.stringify({ providers: { [id]: { name: name().trim(), baseURL: baseURL().trim(), models: ids } } }),
       })
 
