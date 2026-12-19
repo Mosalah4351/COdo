@@ -244,6 +244,30 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S, FormI ext
       ),
     )
     .add(
+      HttpApiEndpoint.post("session.importLegacy", "/api/experimental/session/import-legacy", {
+        payload: Schema.Struct({
+          path: Schema.String.annotateKey({
+            description: "Path to another install's database, which is read and never written.",
+          }),
+        }),
+        success: Schema.Struct({
+          data: Schema.Struct({
+            imported: Schema.Number,
+            present: Schema.Number,
+            unreadable: Schema.Array(Schema.Struct({ id: Schema.String, reason: Schema.String })),
+          }),
+        }),
+        error: [UnknownError],
+      }).annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.session.importLegacy",
+          summary: "Import sessions from another install",
+          description:
+            "Imports the sessions in another install's database, both the previous and the current engine shapes. The source is copied to a temporary directory and only read, the one-time upgrade marker is left alone, and sessions already present are counted rather than duplicated.",
+        }),
+      ),
+    )
+    .add(
       HttpApiEndpoint.get("session.export", "/api/experimental/session/:sessionID/export", {
         params: { sessionID: Session.ID },
         query: Schema.Struct({

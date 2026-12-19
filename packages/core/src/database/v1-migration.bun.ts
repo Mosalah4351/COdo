@@ -1348,12 +1348,17 @@ function importV1Session(db: Database.Interface["db"], source: SQLiteDatabase, i
     const row = source.query<Record<string, unknown>, [string]>("SELECT * FROM session WHERE id = ?").get(id)
     if (!row) return false
     const columns = V1_SESSION_COLUMNS.filter((column) => column in row)
+    // A session belongs to a project row. The other install's projects are not here, and this database may already
+    // have its own row for the same directory, so the session joins that row when there is one and otherwise brings
+    // its project across with it. Either way a group of imported sessions stays together.
+    const directory = typeof row.directory === "string" ? row.directory : "/"
+    const projectID = yield* resolveProject(db, typeof row.project_id === "string" ? row.project_id : undefined, directory)
+    const values = columns.map((column) =>
+      sql`${column === "project_id" ? projectID : (row[column] ?? null)}`,
+    )
     yield* db.run(sql`
       INSERT OR IGNORE INTO session_v2 (${sql.raw(columns.join(", "))})
-      VALUES (${sql.join(
-        columns.map((column) => sql`${row[column] ?? null}`),
-        sql`, `,
-      )})
+      VALUES (${sql.join(values, sql`, `)})
     `)
     const next = yield* db
       .select()
@@ -1403,6 +1408,23 @@ function importV1Session(db: Database.Interface["db"], source: SQLiteDatabase, i
     ).pipe(Effect.orDie)
     return true
   }).pipe(Effect.orDie)
+}
+
+
+/** The project row an imported session joins: the one this database already has for that directory, else its own. */
+function resolveProject(db: Database.Interface["db"], id: string | undefined, directory: string) {
+  return Effect.gen(function* () {
+    const existing = yield* db.get<{ id: string }>(sql`SELECT id FROM project WHERE worktree = ${directory} LIMIT 1`)
+    if (existing) return existing.id
+    const next = id ?? Project.ID.global
+    const now = Date.now()
+    yield* db.run(sql`
+      INSERT OR IGNORE INTO project (id, worktree, time_created, time_updated, time_active, sandboxes)
+      VALUES (${next}, ${directory}, ${now}, ${now}, ${now}, '[]')
+    `)
+    const taken = yield* db.get<{ id: string }>(sql`SELECT id FROM project WHERE worktree = ${directory} LIMIT 1`)
+    return taken?.id ?? next
+  })
 }
 
 /** Marks the sessions this command brought in, so the list can say where they came from. */

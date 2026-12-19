@@ -3,6 +3,7 @@ import { Session } from "@opencode/core/session"
 import { SessionStats } from "@opencode/core/session/stats"
 import { SessionTitle } from "@opencode/core/session/title"
 import { SessionTransfer } from "@opencode/core/session/transfer"
+import { V1Migration } from "@opencode/core/database/v1-migration"
 import { InstructionEntry } from "@opencode/core/session/instruction-entry"
 import { Form } from "@opencode/core/form"
 import { DateTime, Effect, Stream } from "effect"
@@ -25,6 +26,7 @@ import {
   ServiceUnavailableError,
   SessionBusyError,
   SkillNotFoundError,
+  UnknownError,
 } from "@opencode/protocol/errors"
 import { AbsolutePath } from "@opencode/core/schema"
 import { locationErrors } from "../location"
@@ -142,6 +144,25 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
                     }),
                 ),
               ),
+          }
+        }),
+      )
+      .handle(
+        "session.importLegacy",
+        Effect.fn(function* (ctx) {
+          const result = yield* V1Migration.importExternal(ctx.payload.path)
+          if (result.status === "missing")
+            return yield* new UnknownError({ message: `No database at ${ctx.payload.path}` })
+          if (result.status === "unreadable")
+            return yield* new UnknownError({
+              message: `${ctx.payload.path} is not a database COdo can read`,
+            })
+          return {
+            data: {
+              imported: result.imported,
+              present: result.present,
+              unreadable: result.unreadable.map((item) => ({ id: item.id, reason: item.reason })),
+            },
           }
         }),
       )

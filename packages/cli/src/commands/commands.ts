@@ -502,6 +502,21 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
         }),
       ],
     }),
+    Spec.make("sessions", {
+      description: "Bring in the sessions another install left behind",
+      globalFlags: ServerFlags,
+      commands: [
+        Spec.make("import", {
+          description: "Import sessions from a COdo or OpenCode database this install does not use",
+          params: {
+            path: Flag.String("path").pipe(
+              Flag.withDescription("Database to import from (default: the old shared OpenCode directory)"),
+              Flag.optional,
+            ),
+          },
+        }),
+      ],
+    }),
     Spec.make("service", {
       description: "Manage the background server",
       commands: [
