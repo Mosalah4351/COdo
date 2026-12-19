@@ -1,4 +1,5 @@
-import { onMount } from "solid-js"
+import { createSignal, onCleanup, onMount, Show } from "solid-js"
+import { Button } from "@opencode/ui/button"
 import { showToast } from "@opencode/ui/toast"
 import { authTokenFromCredentials } from "@/runtime/server/api"
 import { useServer } from "@/runtime/server/current"
@@ -52,6 +53,8 @@ export function CodoUpdateNotice() {
   }
   if (!server) return null
 
+  const [notice, setNotice] = createSignal<UpdateState>()
+
   const install = async (state: UpdateState) => {
     try {
       const result = await request<UpdateResult>(server.conn, "api/codo/update", {
@@ -82,18 +85,39 @@ export function CodoUpdateNotice() {
         return
       }
       if (!state.latest || state.latest === state.current) return
-      showToast({
-        title: `COdo v${state.current} → v${state.latest} available`,
-        description: state.installable
-          ? "This window can install it on the computer running the server."
-          : (state.reason ?? "Run codo update in a terminal to install it."),
-        duration: 12_000,
-        actions: state.installable
-          ? [{ label: "Update", variant: "primary" as const, onClick: () => void install(state) }]
-          : undefined,
-      })
+      setNotice(state)
     })()
   })
 
-  return null
+  // An update is not a passing confirmation: it belongs in its own corner, clear of the prompt box, rather than in the
+  // toast stack at the bottom right where it covered the composer and the send button until it was dismissed.
+  return (
+    <Show when={notice()}>
+      {(state) => (
+        <div class="toast-v2 fixed end-4 top-12 z-[1000] w-[320px] max-w-[calc(100vw-32px)]" data-slot="codo-update-notice">
+          <div data-slot="toast-v2-content">
+            <div data-slot="toast-v2-title">{`COdo v${state().current} → v${state().latest} available`}</div>
+            <div data-slot="toast-v2-description">
+              {state().installable
+                ? "This window can install it on the computer running the server."
+                : (state().reason ?? "Run codo update in a terminal to install it.")}
+            </div>
+            <Show when={state().installable}>
+              <div data-slot="toast-v2-actions">
+                <Button size="small" variant="primary" onClick={() => void install(state())}>
+                  Update
+                </Button>
+              </div>
+            </Show>
+          </div>
+          <button type="button" data-slot="toast-v2-close-button" aria-label="Dismiss" onClick={() => setNotice(undefined)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.25 11.75L11.75 4.25" stroke="currentColor" />
+              <path d="M11.75 11.75L4.25 4.25" stroke="currentColor" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </Show>
+  )
 }
