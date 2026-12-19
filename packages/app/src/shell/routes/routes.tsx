@@ -1,5 +1,5 @@
-import { Route, useParams } from "@solidjs/router"
-import { createMemo, lazy, Show, Suspense, type ParentProps } from "solid-js"
+import { Route, useNavigate, useParams } from "@solidjs/router"
+import { createMemo, lazy, onMount, Show, Suspense, type ParentProps } from "solid-js"
 import { AutomationSourceProvider } from "@/automations/source"
 import { Home } from "@/home/route"
 import { ServerProvider } from "@/runtime/server/current"
@@ -84,9 +84,19 @@ export function AppRoutes() {
         )}
       />
       <Route path="/new-session" component={DraftRoute} />
+      {/* A path this build does not know is a stale bookmark or a typo, so it goes home instead of an error page. */}
+      <Route path="*" component={UnknownRoute} />
       {Lab && <Route path="/components" component={Lab} />}
     </Route>
   )
+}
+
+function UnknownRoute() {
+  const navigate = useNavigate()
+
+  onMount(() => navigate("/", { replace: true }))
+
+  return undefined
 }
 
 function TargetServerRoute(props: ParentProps) {

@@ -108,7 +108,9 @@ export const currentRoute = (pathname: string, search: string): LayoutRoute => {
     }
   }
 
-  throw new Error("Unrecognised route!")
+  // A path this build does not know resolves to the home screen; the router's catch-all then sends the address bar
+  // there too. Rendering home in place of an unknown path leaves a blank page, which is worse than an error.
+  return { type: "home" }
 }
 
 export const useCurrentRoute = () => {
