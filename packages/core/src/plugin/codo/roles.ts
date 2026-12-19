@@ -58,18 +58,12 @@ export const Plugin = define({
     const read = ctx.storage.get(KEY).pipe(Effect.map((value) => decode(Option.getOrUndefined(value))))
     const write = (roles: Roles) => ctx.storage.set(KEY, encode(roles))
 
-    const roles = yield* read
-    yield* Effect.logInfo("codo.roles loaded", { roles: Object.keys(roles).length })
-
-    // A role with a model binds it to the agent that runs that role. An unset role leaves the agent on its own
-    // default, which is the session's model.
-    const ref = (value: string | undefined) => {
-      if (!value) return undefined
-      try {
-        return Model.Ref.parse(value)
-      } catch {
-        return undefined
-      }
+    // Storage is not readable this early in activation: reading it here suspended the whole plugin, so the
+    // bindings registered nothing at all. The transforms are registered first with no roles, and the stored roles
+    // arrive in the background and re-apply them.
+    let roles: Roles = {}
+    const apply = (next: Roles) => {
+      roles = next
     }
 
     yield* ctx.agent.transform((editor) => {
@@ -92,6 +86,19 @@ export const Plugin = define({
         }
     })
 
+    // Registering a transform after the agent state was first computed leaves it unapplied until something reloads.
+    yield* ctx.agent.reload
+    yield* Effect.fork(
+      read.pipe(
+        Effect.catchAllCause(() => Effect.succeed({} as Roles)),
+        Effect.flatMap((loaded) =>
+          Effect.gen(function* () {
+            apply(loaded)
+            yield* ctx.agent.reload
+          }),
+        ),
+      ),
+    )
     yield* ctx.command.transform((editor) => {
       for (const role of ROLES) {
         editor.add({
