@@ -12,7 +12,7 @@ import { EventSequenceTable } from "../event/sql.js"
 import { eq, sql } from "drizzle-orm"
 import { Global } from "@opencode/util/global"
 import { FSUtil } from "@opencode/util/fs-util"
-import { copyFileSync, existsSync, mkdtempSync, rmSync } from "node:fs"
+import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import path from "node:path"
 import { tmpdir } from "node:os"
 import type { Database as SQLiteDatabase } from "bun:sqlite"
@@ -1268,15 +1268,24 @@ function readShape(source: SQLiteDatabase): "v2" | "v1" | "none" {
  * Copies a database another install wrote into a temporary directory and opens the copy read-only. The original
  * directory is only ever read, and the copy is what the rest of this file reads, so nothing can write back to it.
  */
-function openCopy(sourcePath: string) {
+/**
+ * Reads the source into a private file through SQLite itself, so the copy is one consistent image. Copying the three
+ * files by hand would race a source that is still open: a commit landing between the main-file copy and the log copy
+ * gives a log that does not belong to the file beside it. A serialized read includes commits that are still only in the
+ * write-ahead log, which is why an import of a live install sees everything it committed.
+ */
+function openCopy(sourcePath: string, sqlite: typeof import("bun:sqlite")) {
   return Effect.acquireRelease(
     Effect.sync(() => {
       const directory = mkdtempSync(path.join(tmpdir(), "codo-import-"))
       const target = path.join(directory, path.basename(sourcePath))
-      copyFileSync(sourcePath, target)
-      // A write-ahead log holds commits the main file does not, so the copy takes it too. A missing log is normal.
-      for (const suffix of ["-wal", "-shm"]) {
-        if (existsSync(`${sourcePath}${suffix}`)) copyFileSync(`${sourcePath}${suffix}`, `${target}${suffix}`)
+      const handle = new sqlite.Database(sourcePath, { readonly: true, strict: true })
+      try {
+        // VACUUM INTO writes the snapshot SQLite itself would see, so it streams to the file instead of holding a
+        // whole install's database in memory the way serializing it would.
+        handle.run(`VACUUM INTO '${target.replaceAll("'", "''")}'`)
+      } finally {
+        handle.close()
       }
       return { directory, target }
     }),
@@ -1296,8 +1305,8 @@ export function importExternal(
   return lock.withPermit(
     Effect.gen(function* () {
       if (!existsSync(sourcePath)) return { status: "missing", imported: 0, present: 0, unreadable: [] } as const
-      const copy = yield* openCopy(sourcePath)
       const sqlite = yield* Effect.promise(() => import("bun:sqlite"))
+      const copy = yield* openCopy(sourcePath, sqlite)
       const source = yield* Effect.acquireRelease(
         Effect.sync(() => new sqlite.Database(copy.target, { readonly: true, strict: true })),
         (handle) => Effect.sync(() => handle.close()),

@@ -9,7 +9,7 @@ import { Effect, Scope } from "effect"
 import type { SqlClient } from "effect/sql/SqlClient"
 import { sql } from "drizzle-orm"
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { tmpdir } from "./fixture/tmpdir"
 
@@ -41,10 +41,7 @@ const database = <A, E>(
 const digest = (filename: string) => createHash("sha256").update(readFileSync(filename)).digest("hex")
 
 // A database written by the previous engine: session, message and part tables.
-function writeV1(filename: string) {
-  const sqlite = require("bun:sqlite") as typeof import("bun:sqlite")
-  const source = new sqlite.Database(filename)
-  source.run(`
+const V1_SCHEMA = `
     CREATE TABLE session (
       id text PRIMARY KEY, project_id text NOT NULL, workspace_id text, parent_id text, slug text NOT NULL,
       directory text NOT NULL, path text, title text NOT NULL, version text NOT NULL, share_url text,
@@ -65,7 +62,12 @@ function writeV1(filename: string) {
     INSERT INTO session (id, project_id, slug, directory, title, version, time_created, time_updated) VALUES
       ('ses_old_one', 'prj_old', 'old-one', '/tmp/old', 'Old one', '1', 10, 20),
       ('ses_old_two', 'prj_old', 'old-two', '/tmp/old', 'Old two', '1', 11, 21);
-  `)
+  `
+
+function writeV1(filename: string) {
+  const sqlite = require("bun:sqlite") as typeof import("bun:sqlite")
+  const source = new sqlite.Database(filename)
+  source.run(V1_SCHEMA)
   source.close()
 }
 
@@ -148,6 +150,65 @@ describe("explicit import from another install", () => {
         expect(second).toMatchObject({ status: "ok", imported: 0, present: 1 })
       }),
     )
+  })
+
+  // An install that is still open keeps recent commits in its write-ahead log. The import must see them, take each
+  // one exactly once, and leave the live database exactly as it found it.
+  test("takes a commit still in the write-ahead log, exactly once, without touching the source", async () => {
+    await using tmp = await tmpdir()
+    const filename = path.join(tmp.path, "live-opencode.db")
+    const sqlite = require("bun:sqlite") as typeof import("bun:sqlite")
+    const live = new sqlite.Database(filename)
+    live.run("PRAGMA journal_mode = WAL")
+    live.run(V1_SCHEMA)
+    // Everything written so far goes into the main file, so the rows below are the only thing the log holds.
+    live.run("PRAGMA wal_checkpoint(TRUNCATE)")
+    live.run(
+      `INSERT INTO message VALUES ('msg_in_log', 'ses_old_one', 12, 12,
+        '{"role":"user","time":{"created":12},"agent":"build","model":{"providerID":"opencode","modelID":"big-pickle"}}')`,
+    )
+    live.run(
+      `INSERT INTO part VALUES ('prt_in_log', 'msg_in_log', 'ses_old_one', 12, 12,
+        '{"type":"text","text":"still in the log","time":{"start":12}}')`,
+    )
+    const log = `${filename}-wal`
+    expect(existsSync(log)).toBe(true)
+    expect(statSync(log).size).toBeGreaterThan(0)
+    const before = { main: digest(filename), log: digest(log) }
+
+    try {
+      await database(
+        Effect.gen(function* () {
+          const { db } = yield* Database.Service
+          const first = yield* V1Migration.importExternal(filename)
+          expect(first).toMatchObject({ status: "ok", imported: 2, present: 0, unreadable: [] })
+
+          const imported = yield* db.all<{ data: string }>(
+            sql`SELECT data FROM session_message WHERE session_id = 'ses_old_one'`,
+          )
+          expect(imported.some((row) => row.data.includes("still in the log"))).toBe(true)
+
+          // The live install is untouched: same main file, same log, byte for byte.
+          expect(digest(filename)).toBe(before.main)
+          expect(digest(log)).toBe(before.log)
+
+          const second = yield* V1Migration.importExternal(filename)
+          expect(second).toMatchObject({ status: "ok", imported: 0, present: 2, unreadable: [] })
+          const again = yield* db.all<{ data: string }>(
+            sql`SELECT data FROM session_message WHERE session_id = 'ses_old_one'`,
+          )
+          expect(again.filter((row) => row.data.includes("still in the log"))).toHaveLength(1)
+        }),
+      )
+    } finally {
+      live.close()
+    }
+
+    // And the source still holds what it held: both sessions and the message that was in its log.
+    const after = new sqlite.Database(filename, { readonly: true })
+    expect(after.query("SELECT COUNT(*) AS n FROM session").get()).toEqual({ n: 2 })
+    expect(after.query("SELECT COUNT(*) AS n FROM message").get()).toEqual({ n: 1 })
+    after.close()
   })
 
   test("says so when there is no database at the path", async () => {
