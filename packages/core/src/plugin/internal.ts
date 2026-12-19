@@ -115,6 +115,7 @@ import { HomeMemoryPlugin } from "./home-memory.js"
 import { PlanPlugin } from "./plan.js"
 import { GoalPlugin } from "./goal.js"
 import { WorkflowCommand } from "./codo/workflow-command.js"
+import { RolesPlugin } from "./codo/roles.js"
 import { SmartJudgePlugin } from "./codo/smart-judge.js"
 import { ModelsDevPlugin } from "./models-dev.js"
 import { McpCodeModeDefaultsPlugin } from "./mcp-codemode-defaults.js"
@@ -222,6 +223,7 @@ const pre = [
   PlanPlugin.Plugin,
   CommandPlugin.Plugin,
   GoalPlugin.Plugin,
+  RolesPlugin.Plugin,
   WorkflowCommand.Plugin,
   WorkflowCommand.SeedPlugin,
   SmartJudgePlugin.Plugin,
