@@ -1,4 +1,5 @@
-import { CodoMark, CodoWordmark } from "@/components/codo-mark"
+import { CodoMark } from "@/components/codo-mark"
+import { CodoLiquidLogo } from "@/servers/connect/codo-liquid-logo"
 import { useLanguage } from "@/runtime/i18n/language"
 import "./codo-hero.css"
 
@@ -10,7 +11,7 @@ export function CodoHero() {
     <div data-component="codo-hero">
       <div class="codo-hero-lockup">
         <CodoMark size={98} class="codo-hero-mark" />
-        <CodoWordmark height={105} class="codo-hero-wordmark" />
+        <CodoLiquidLogo class="codo-hero-liquid" />
       </div>
       <p class="codo-hero-tagline">{language.t("home.hero.tagline")}</p>
     </div>

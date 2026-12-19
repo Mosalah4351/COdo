@@ -20,6 +20,13 @@
   margin-left: -1px;
 }
 
+/* The liquid logo draws the wordmark itself: the same 380x100 artwork at the hero's height, so the lockup does not
+   move when the shader takes over on hover. */
+[data-component="codo-hero"] .codo-hero-liquid {
+  width: 399px;
+  height: 105px;
+}
+
 [data-component="codo-hero"] .codo-hero-mark,
 [data-component="codo-hero"] .codo-hero-wordmark {
   transition: filter 200ms ease;
