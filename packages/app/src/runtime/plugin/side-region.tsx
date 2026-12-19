@@ -120,7 +120,7 @@ export function SideRegion(props: {
         <Show when={contentMounted()}>
           <div
             data-slot="session-review-content"
-            class="h-full flex shrink-0 contain-strict"
+            class="h-full flex shrink-0 max-w-full contain-strict"
             style={{ width: `var(--panel-hold-width, ${props.contentWidth()})` }}
           >
             <div
