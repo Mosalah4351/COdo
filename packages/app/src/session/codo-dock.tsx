@@ -237,7 +237,16 @@ export function CodoDock(props: {
           </header>
           <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes yet</p>}>
             <ul data-slot="files">
-              <For each={changes().slice(0, 3)}>{(f) => <li title={f.file}>{f.file}</li>}</For>
+              <For each={changes().slice(0, 3)}>
+                {(f) => (
+                  <li title={f.file}>
+                    <span data-slot="file-name">{f.file}</span>
+                    <span data-slot="file-stat">
+                      <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
+                    </span>
+                  </li>
+                )}
+              </For>
             </ul>
             <Show when={changes().length > 3}>
               <p data-slot="muted">+{changes().length - 3} more</p>
