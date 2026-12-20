@@ -4,12 +4,22 @@ import { crates, crateTexts } from "./crates"
 import { fonts } from "./fonts"
 import nerdFontsLicenses from "./nerd-fonts-licenses.txt?raw"
 import nerdFontsNotice from "./nerd-fonts-notice.txt?raw"
+import opencodeLicense from "./opencode-license.txt?raw"
 
 /**
  * Third-party software that ships inside the app, with the attribution its license asks redistributions to carry.
  * Notices and license texts are reproduced verbatim from each project, so they are not translated.
  */
 export const notices = [
+  {
+    name: "OpenCode",
+    // COdo was derived from OpenCode, and the MIT licence asks redistributions to carry this notice.
+    detail: "COdo is derived from the OpenCode project. Its licence follows.",
+    url: "https://github.com/sst/opencode",
+    license: "MIT",
+    notice: "Copyright (c) 2025 opencode",
+    text: opencodeLicense.trim(),
+  },
   {
     name: "OpenMono",
     detail: undefined,
