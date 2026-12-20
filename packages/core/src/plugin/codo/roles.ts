@@ -49,6 +49,15 @@ function decode(raw: string | undefined): Roles {
 
 const encode = (roles: Roles) => JSON.stringify(roles)
 
+/** Storage may hand back the stored JSON, an Option of it, or nothing at all. */
+function unwrap(value: unknown): string | undefined {
+  if (typeof value === "string") return value
+  if (value && typeof value === "object" && "_tag" in (value as Record<string, unknown>))
+    return Option.getOrUndefined(value as Option.Option<string>)
+
+  return undefined
+}
+
 /** "provider/model" as the schema reads it, or undefined when it is not a usable reference. */
 function ref(value: string): Model.Ref | undefined {
   try {
@@ -71,7 +80,9 @@ const SENSEI = Agent.ID.make("sensei")
 export const Plugin = define({
   id: "codo.roles",
   effect: Effect.fn(function* (ctx) {
-    const read = ctx.storage.get(KEY).pipe(Effect.map((value) => decode(Option.getOrUndefined(value))))
+    // The host's storage returns the stored JSON directly, not an Option: unwrapping it with Option.getOrUndefined
+    // threw on every command that touched storage, which is every command this plugin registers.
+    const read = ctx.storage.get(KEY).pipe(Effect.map((value) => decode(unwrap(value))))
     const write = (roles: Roles) => ctx.storage.set(KEY, encode(roles))
 
     // Storage is not readable this early in activation: reading it here suspended the whole plugin, so the
