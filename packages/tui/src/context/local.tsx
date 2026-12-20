@@ -8,6 +8,7 @@ import { useTuiPaths } from "./runtime"
 import { useArgs } from "./args"
 import { RGBA } from "@opentui/core"
 import { readJson, writeJsonAtomic } from "../util/persistence"
+import { providerDisplayName } from "../util/tool-display"
 import {
   createModelPreferenceRepository,
   cycleModelSpeed,
@@ -464,7 +465,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
           const provider = providers()?.find((item) => item.id === value.providerID)
           const info = findModel(value)
           return {
-            provider: provider?.name ?? value.providerID,
+            provider: providerDisplayName(value.providerID, provider?.name),
             // The speed shows beside the name, so the name is the model's own.
             model: findModel(standardModel(value))?.name ?? `${value.modelID} (unavailable)`,
             reasoning: (info?.variants?.length ?? 0) !== 0,
