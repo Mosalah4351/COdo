@@ -37,16 +37,6 @@ export function executeCallSummary(call: ExecuteCall) {
   return `${call.tool}${args ? ` ${args}` : ""}`
 }
 
-/**
- * The built-in provider that serves the free models is COdo's own, so the UI shows COdo for it. The product
- * names of other companies' services (OpenCode Zen, Console, Go) are left exactly as they are.
- */
-export function providerDisplayName(providerID: string, name: string | undefined) {
-  if (providerID === "opencode") return "COdo"
-
-  return name ?? providerID
-}
-
 export function webSearchProviderName(provider: unknown) {
   if (typeof provider !== "string" || !provider) return ""
   if (provider === "opencode") return "COdo"
