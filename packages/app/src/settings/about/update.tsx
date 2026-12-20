@@ -119,9 +119,13 @@ export function SettingsAboutUpdate(props: { active: boolean }) {
     return connection ? ServerConnection.http(connection) : undefined
   })
 
+  // `initialValue` puts the resource in the ready state from the first render. Without it every read of the
+  // resource suspends, and this surface has no Suspense boundary, so opening About painted nothing until the
+  // version check settled (about ten seconds on a cold server).
   const [state] = createResource(
     () => (props.active && http() ? { http: http()!, nonce: nonce() } : undefined),
     (target) => loadUpdateState(target.http),
+    { initialValue: undefined },
   )
 
   const install = async (approval: string) => {
