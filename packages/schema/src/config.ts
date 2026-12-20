@@ -120,8 +120,13 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   experimental: ConfigExperimental.Info.pipe(optional),
 }) {}
 
+/**
+ * What a caller may change in the highest-precedence global document. Every field is optional and only the fields a
+ * caller sends are edited, so a patch never clears a key it did not mention.
+ */
 export const Patch = Schema.Struct({
-  shell: Schema.NullOr(Schema.String),
+  shell: Schema.optional(Schema.NullOr(Schema.String)),
+  providers: Schema.optional(Schema.Record(Schema.String, ConfigProvider.Info)),
 }).annotate({ identifier: "Config.Patch" })
 export interface Patch extends Schema.Schema.Type<typeof Patch> {}
 

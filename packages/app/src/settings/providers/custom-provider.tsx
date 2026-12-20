@@ -3,9 +3,12 @@ import { useDialog } from "@opencode/ui/context/dialog"
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Field } from "@opencode/ui/field"
 import { TextInput } from "@opencode/ui/text-input"
-import { createSignal, Show } from "solid-js"
+import { createSignal, For, Show } from "solid-js"
 import { useLanguage } from "@/runtime/i18n/language"
+import { authTokenFromCredentials } from "@/runtime/server/api"
+import { useServer } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
+import { ServerConnection } from "@/runtime/server/registry"
 import { formatServerError } from "@/runtime/server/errors"
 import { showToast } from "@/shell/notifications/toast"
 
@@ -37,18 +40,30 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
   const dialog = useDialog()
   const language = useLanguage()
   const sdk = useServerSDK()
+  const server = useServer()
   const [name, setName] = createSignal("")
   const [baseURL, setBaseURL] = createSignal("")
-  const [models, setModels] = createSignal("")
+  const [models, setModels] = createSignal<string[]>([])
+  const [draft, setDraft] = createSignal("")
   const [key, setKey] = createSignal("")
   const [busy, setBusy] = createSignal(false)
   const [error, setError] = createSignal<string>()
+
+  // Each model is added on its own and can be taken off on its own, so nothing depends on how a typed line is split.
+  const addModel = () => {
+    const model = draft().trim()
+    if (!model) return
+    if (!models().includes(model)) setModels([...models(), model])
+    setDraft("")
+  }
+
+  const removeModel = (model: string) => setModels(models().filter((item) => item !== model))
 
   const save = async () => {
     if (busy()) return
 
     const id = customProviderID(name())
-    const ids = customProviderModels(models())
+    const ids = models()
 
     if (!id) return setError(language.t("settings.providers.custom.error.name"))
     if (!/^https?:\/\/\S+$/i.test(baseURL().trim()))
@@ -64,14 +79,25 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
       // The key is stored before the provider entry exists, so the provider loads with its credential already in place.
       if (apiKey) await sdk.api.credential.create({ integrationID: id, value: { type: "key", key: apiKey } })
 
-      // The generated client's payload schema drops fields it does not know yet, so the patch goes over the wire as
-      // plain JSON to the same route, with the session cookie for auth. Swap back to sdk.api.experimental.config.update
-      // once that schema carries `providers`.
+      // The route edits the global config document as text, so it only adds this provider entry and leaves every other
+      // key, comment and ordering in the file alone. It authenticates with the server's password rather than a browser
+      // cookie, so the request carries the same Authorization header every other call makes.
+      const headers: Record<string, string> = { "content-type": "application/json" }
+      const http = ServerConnection.http(server.conn)
+      if (http?.password) headers.Authorization = `Basic ${authTokenFromCredentials({ password: http.password })}`
       const saved = await fetch("/api/experimental/config", {
         method: "PATCH",
-        headers: { "content-type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ providers: { [id]: { name: name().trim(), baseURL: baseURL().trim(), models: ids } } }),
+        headers,
+        body: JSON.stringify({
+          providers: {
+            [id]: {
+              name: name().trim(),
+              package: "@opencode/ai/providers/openai-compatible",
+              settings: { baseURL: baseURL().trim() },
+              models: Object.fromEntries(ids.map((model) => [model, { name: model }])),
+            },
+          },
+        }),
       })
 
       if (!saved.ok) throw new Error(`Saving the provider failed (${saved.status})`)
@@ -100,7 +126,7 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
         />
       </DialogHeader>
       <DialogBody>
-        <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-6 py-1">
           <Field>
             <Field.Label>{language.t("settings.providers.custom.field.name")}</Field.Label>
             <TextInput
@@ -126,14 +152,53 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
           <Field>
             <Field.Label>{language.t("settings.providers.custom.field.models")}</Field.Label>
             <Field.Prefix>{language.t("settings.providers.custom.field.modelsHint")}</Field.Prefix>
-            <TextInput
-              class="!w-full"
-              value={models()}
-              autocomplete="off"
-              spellcheck={false}
-              placeholder="gpt-4o-mini, llama-3.3-70b"
-              onInput={(event) => setModels(event.currentTarget.value)}
-            />
+            <div class="flex items-center gap-2">
+              <TextInput
+                class="!w-full"
+                value={draft()}
+                autocomplete="off"
+                spellcheck={false}
+                placeholder="gpt-4o-mini"
+                onInput={(event) => setDraft(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter") return
+                  event.preventDefault()
+                  addModel()
+                }}
+              />
+              <Button variant="ghost" disabled={!draft().trim()} onClick={addModel}>
+                {language.t("settings.providers.custom.field.modelsAdd")}
+              </Button>
+            </div>
+            <Show
+              when={models().length > 0}
+              fallback={
+                <p class="text-12-regular text-[var(--v2-text-text-faint)]">
+                  {language.t("settings.providers.custom.field.modelsEmpty")}
+                </p>
+              }
+            >
+              <ul class="mt-1 flex flex-col gap-1.5">
+                <For each={models()}>
+                  {(model) => (
+                    <li class="flex items-center justify-between rounded-md border border-[var(--v2-border-border-base)] px-2.5 py-1.5">
+                      <span class="text-12-regular">{model}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${model}`}
+                        class="text-[var(--v2-text-text-faint)] hover:text-[var(--v2-text-text-base)]"
+                        onClick={() => removeModel(model)}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M4.25 11.75L11.75 4.25" stroke="currentColor" />
+                          <path d="M11.75 11.75L4.25 4.25" stroke="currentColor" />
+                        </svg>
+                      </button>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </Show>
           </Field>
           <Field>
             <Field.Label>{language.t("settings.providers.custom.field.key")}</Field.Label>
