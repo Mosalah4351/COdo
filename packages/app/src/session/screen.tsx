@@ -124,10 +124,14 @@ function SessionScreenContent(props: {
       }),
   })
 
+  // The column the sessions pane takes from the pane row, its gap included. It is set below, where the pane's own
+  // visibility is known, and the width logic subtracts it so the chat is not measured as if the row were its alone.
+  const [workbenchColumn, setWorkbenchColumn] = createSignal(0)
   const screen = createSessionScreenLayout(session, {
     wide: region.wide,
     panel: region.pane("side").selected,
     widths: useLayout().panelWidth,
+    workbench: workbenchColumn,
   })
 
   const mobileView = attachment.mobile.current
@@ -161,6 +165,9 @@ function SessionScreenContent(props: {
   // panel and comes back when it closes.
   const workbenchFloats = createMediaQuery("(max-width: 900px)")
   const workbenchVisible = createMemo(() => !(workbenchFloats() && sideVisible()))
+  createEffect(() =>
+    setWorkbenchColumn(workbenchVisible() ? settings.appearance.workbenchPaneWidth() + 8 : 0),
+  )
 
 
   const location = {

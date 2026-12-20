@@ -20,21 +20,42 @@ const REVIEW_PANE_WIDTH_FIT = 480
 
 const REVIEW_PANE_WIDTH_FIT_SPLIT = 800
 
-export function sessionPanelWidthMax(input: { available: number; split: boolean; resized: boolean }) {
-  if (input.resized) return Math.max(SESSION_PANEL_WIDTH_MIN, input.available - SIDE_PANE_WIDTH_MIN)
-  const pane = input.split ? REVIEW_PANE_WIDTH_FIT_SPLIT : REVIEW_PANE_WIDTH_FIT
+// The review pane below this width stops being readable: its file list keeps a column of its own and the diff that is
+// left wraps into single-character fragments. Measured on the review panel with a diff on screen: readable at 450,
+// fragmented at 440. The chat panel gives way down to its own minimum before the pane goes below it.
+export const REVIEW_PANE_WIDTH_FLOOR = 450
 
-  return Math.max(SESSION_PANEL_WIDTH_FIT, input.available - pane)
+function reviewPaneReserve(input: { split: boolean; resized: boolean }) {
+  if (input.resized) return SIDE_PANE_WIDTH_MIN
+
+  return input.split ? REVIEW_PANE_WIDTH_FIT_SPLIT : REVIEW_PANE_WIDTH_FIT
+}
+
+export function sessionPanelWidthMax(input: { available: number; split: boolean; resized: boolean }) {
+  const pane = reviewPaneReserve(input)
+  // The chat keeps its preferred minimum, but never at the cost of the review pane's floor: on a row that cannot hold
+  // both it yields to its own hard minimum first.
+  const preferred = Math.max(SESSION_PANEL_WIDTH_FIT, input.available - pane)
+  const floor = input.available - REVIEW_PANE_WIDTH_FLOOR - 8
+
+  return Math.max(SESSION_PANEL_WIDTH_MIN, Math.min(preferred, floor))
 }
 
 // The same limit in CSS, against the pane row's width less its 8px gap, so the chat panel follows the row on the frame
-// it resizes, e.g. while the left sidebar moves, rather than after a ResizeObserver callback.
-export function sessionPanelWidthCss(input: { width: number; split: boolean; resized: boolean }) {
+// it resizes, e.g. while the left sidebar moves, rather than after a ResizeObserver callback. `workbench` is the column
+// the sessions pane takes, which the row's own width includes and the chat must not count as its own.
+export function sessionPanelWidthCss(input: {
+  width: number
+  split: boolean
+  resized: boolean
+  workbench?: string
+}) {
   const minimum = input.resized ? SESSION_PANEL_WIDTH_MIN : SESSION_PANEL_WIDTH_FIT
-  const pane = input.resized ? SIDE_PANE_WIDTH_MIN : input.split ? REVIEW_PANE_WIDTH_FIT_SPLIT : REVIEW_PANE_WIDTH_FIT
+  const pane = reviewPaneReserve(input)
+  const taken = input.workbench ? `${input.workbench} + ` : ""
 
   // The outer floor raises a width stored below the minimum, e.g. dragged before it rose.
-  return `max(${SESSION_PANEL_WIDTH_MIN}px, min(${input.width}px, max(${minimum}px, 100% - ${pane + 8}px)))`
+  return `max(${SESSION_PANEL_WIDTH_MIN}px, min(min(${input.width}px, 100% - (${taken}${REVIEW_PANE_WIDTH_FLOOR + 16}px)), max(${minimum}px, 100% - (${taken}${pane + 8}px))))`
 }
 
 // A panel with a side width of its own: the chat panel takes the rest of the row, keeping at least its minimum.
