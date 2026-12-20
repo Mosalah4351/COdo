@@ -635,7 +635,7 @@ export const SettingsProviders: Component<{
           <h3 class="settings-section-title">{language.t("settings.providers.section.custom")}</h3>
           <SettingsList>
             <div class="settings-row">
-              <div class="settings-row-text">
+              <div class="settings-provider-copy">
                 <span class="settings-provider-name">{language.t("settings.providers.custom.name")}</span>
                 <span class="settings-provider-description">{language.t("settings.providers.custom.description")}</span>
               </div>

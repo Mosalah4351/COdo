@@ -1,4 +1,4 @@
-import { Show, startTransition, Suspense, type ParentProps } from "solid-js"
+import { onCleanup, onMount, Show, startTransition, Suspense, type ParentProps } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
@@ -46,6 +46,35 @@ export default function Layout(props: ParentProps) {
   const mobile = createMediaQuery("(max-width: 767px)")
 
   createTipToasts()
+
+  // Dialogs centre over the content column rather than the whole window, so a dialog never hangs over the session list
+  // or the settings nav. Whichever left column is on screen says where the content starts; a floating one (below 900px)
+  // covers the content instead, so it insets nothing.
+  onMount(() => {
+    let frame = 0
+    const sync = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const column =
+          document.querySelector<HTMLElement>('[data-component="workbench-pane"]') ??
+          document.querySelector<HTMLElement>(".settings-sidebar")
+        const floating = column ? getComputedStyle(column).position === "absolute" : false
+        const right = column && !floating ? column.getBoundingClientRect().right : 0
+        document.documentElement.style.setProperty("--codo-content-inset", `${Math.max(0, Math.round(right))}px`)
+      })
+    }
+    sync()
+    window.addEventListener("resize", sync)
+    // Screens swap the shell's own children, so watching those is enough and costs nothing per streamed token.
+    const observer = new MutationObserver(sync)
+    observer.observe(document.body, { childList: true })
+    onCleanup(() => {
+      window.removeEventListener("resize", sync)
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      document.documentElement.style.removeProperty("--codo-content-inset")
+    })
+  })
 
   useDeepLinks()
 

@@ -126,7 +126,7 @@ export function DialogCustomProvider(props: { directory?: string; onAdded?: () =
         />
       </DialogHeader>
       <DialogBody>
-        <div class="flex flex-col gap-6 py-1">
+        <div class="flex flex-col gap-6 pb-2">
           <Field>
             <Field.Label>{language.t("settings.providers.custom.field.name")}</Field.Label>
             <TextInput
