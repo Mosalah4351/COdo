@@ -142,6 +142,7 @@ export function createSessionScreenLayout(
         view().session.resize(width)
       },
     },
+    row: { width: createMemo(() => rowSize.width) },
     side: {
       contentWidth: sideContentWidth,
       width: sideWidth,

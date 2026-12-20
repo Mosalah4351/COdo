@@ -22,7 +22,7 @@ import { MessageTimeline } from "@/session/timeline/message-timeline"
 import { ComposerDropzone } from "@/composer/dropzone"
 import { useSettings } from "@/settings/model"
 import type { SessionModel } from "@/session/model"
-import { SESSION_PANEL_WIDTH_MIN } from "@/session/session-panel-width"
+import { REVIEW_PANE_WIDTH_FLOOR, SESSION_PANEL_WIDTH_MIN } from "@/session/session-panel-width"
 import { useLayout } from "@/shell/state/layout"
 import { SessionPanelFrame } from "@/session/session-frame"
 import { createWebLinks, PluginLinks } from "@/runtime/plugin/render"
@@ -160,11 +160,18 @@ function SessionScreenContent(props: {
   const sideVisible = createMemo(() => isDesktop() && screen.side.open())
 
   // Below this width the workbench pane floats over the transcript (workbench-pane.css) instead of taking a column.
-  // The chat keeps the whole row there, so the float only covers its margin. With the review panel open the chat is
-  // half the row and starts at the row's left edge, so the float would bury most of it: the drawer yields to the
-  // panel and comes back when it closes.
+  // With the review panel open the pane keeps its column only when the row can hold the pane, the chat at its minimum
+  // and the review pane at its floor; short of that it yields to the panel and comes back when the panel closes, or
+  // when the window grows past the sum. The sum is measured from the constants rather than picked.
   const workbenchFloats = createMediaQuery("(max-width: 900px)")
-  const workbenchVisible = createMemo(() => !(workbenchFloats() && sideVisible()))
+  const workbenchColumnMin = () =>
+    settings.appearance.workbenchPaneWidth() + 8 + SESSION_PANEL_WIDTH_MIN + 8 + REVIEW_PANE_WIDTH_FLOOR
+  const workbenchVisible = createMemo(() => {
+    if (!sideVisible()) return true
+    const width = screen.row.width()
+    if (width !== undefined && width < workbenchColumnMin()) return false
+    return !workbenchFloats()
+  })
   createEffect(() =>
     setWorkbenchColumn(workbenchVisible() ? settings.appearance.workbenchPaneWidth() + 8 : 0),
   )
