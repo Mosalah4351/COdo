@@ -150,9 +150,8 @@
   [data-component="codo-deck"] [data-slot="files"] [data-slot="file-name-narrow"] {
     display: block;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
 /* The row is the control: a click opens that file in the review panel. */

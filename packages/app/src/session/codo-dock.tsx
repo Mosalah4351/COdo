@@ -211,14 +211,9 @@ export function CodoDock(props: {
 
   // The card is narrow, so a name loses characters, never its extension: the path gives way first, then the middle
   // of the name, keeping its last characters (extension included) so a row still says which file it is.
-  const fileLabel = (file: string) => {
-    const width = 13
-    if (file.length <= width) return file
-    const base = file.split("/").pop() ?? file
-    if (base.length <= width) return base
-    const tail = base.slice(-Math.max(4, Math.floor(width / 2) - 1))
-    return `${base.slice(0, width - 1 - tail.length)}…${tail}`
-  }
+  // The narrow row keeps the file's own name and lets the card wrap it: a middle ellipsis in the middle of a
+  // filename is the one thing that makes a changed-file list unreadable.
+  const fileLabel = (file: string) => file.split("/").pop() ?? file
 
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
   const removed = () => changes().reduce((n, f) => n + f.deletions, 0)
