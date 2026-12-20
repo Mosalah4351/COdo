@@ -57,6 +57,7 @@
   max-width: 728px;
 }
 
+
 .settings-screen .settings-tab-header {
   padding: 48px 0 0;
 }
@@ -482,6 +483,8 @@
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  /* The notices run long; keep the frame inside the viewport and scroll the list inside it. */
+  max-height: calc(100vh - 260px);
 }
 
 .settings-notices {
