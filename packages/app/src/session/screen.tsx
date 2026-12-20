@@ -14,6 +14,7 @@ import {
   type Accessor,
 } from "solid-js"
 import { createStore } from "solid-js/store"
+import { createMediaQuery } from "@solid-primitives/media"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import type { BackgroundTask, MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { MessageTimeline } from "@/session/timeline/message-timeline"
@@ -152,6 +153,13 @@ function SessionScreenContent(props: {
   })
 
   const sideVisible = createMemo(() => isDesktop() && screen.side.open())
+
+  // Below this width the workbench pane floats over the transcript (workbench-pane.css) instead of taking a column.
+  // The chat keeps the whole row there, so the float only covers its margin. With the review panel open the chat is
+  // half the row and starts at the row's left edge, so the float would bury most of it: the drawer yields to the
+  // panel and comes back when it closes.
+  const workbenchFloats = createMediaQuery("(max-width: 900px)")
+  const workbenchVisible = createMemo(() => !(workbenchFloats() && sideVisible()))
 
   const location = {
     directory: () => session.data.info()?.location.directory,
@@ -484,7 +492,9 @@ function SessionScreenContent(props: {
     <>
       <div class="flex-1 min-h-0 flex flex-col gap-2 px-[var(--shell-inline-inset,8px)] pb-[var(--shell-bottom-inset,8px)] pt-[var(--shell-top-inset,8px)]">
         <div ref={screen.panel.ref} data-pane-row class="relative flex-1 min-h-0 flex flex-col md:flex-row gap-2">
-          <WorkbenchPane project={session.project()} activeId={session.identity.params.id} />
+          <Show when={workbenchVisible()}>
+            <WorkbenchPane project={session.project()} activeId={session.identity.params.id} />
+          </Show>
           <div
             ref={chat}
             class="relative z-10 min-w-0 shrink-0 flex flex-col min-h-0 h-full flex-1 md:flex-none"
