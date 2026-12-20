@@ -4,6 +4,7 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { Effect, Option } from "effect"
 import { Model } from "@opencode/schema/model"
 import { Agent } from "../../agent.js"
+import { setJudgeRole } from "./roles-state.js"
 
 /**
  * Per-role models, the four settings he used in 2.23.16: set-judge, set-sensei, set-subagent and set-hygienecheck.
@@ -48,6 +49,21 @@ function decode(raw: string | undefined): Roles {
 
 const encode = (roles: Roles) => JSON.stringify(roles)
 
+/** "provider/model" as the schema reads it, or undefined when it is not a usable reference. */
+function ref(value: string): Model.Ref | undefined {
+  try {
+    return Model.Ref.parse(value)
+  } catch {
+    return undefined
+  }
+}
+
+/** Publishes the stored judge choice for the judge itself, which runs outside this plugin's storage. */
+function publish(roles: Roles) {
+  const value = roles.judge
+  setJudgeRole(value ? ref(value) : undefined)
+}
+
 /** The agent ids a role binds: the judge has its own agent, sensei is one agent, subagents are every subagent-mode one. */
 const JUDGE = Agent.ID.make("judge")
 const SENSEI = Agent.ID.make("sensei")
@@ -64,6 +80,7 @@ export const Plugin = define({
     let roles: Roles = {}
     const apply = (next: Roles) => {
       roles = next
+      publish(next)
     }
 
     // PARKED: the agent binding does not work yet, so it is not registered at all rather than pretending to.
@@ -93,10 +110,14 @@ export const Plugin = define({
           description: `choose ${DESCRIPTIONS[role]}: provider/model`,
           execute: (input) =>
             Effect.gen(function* () {
-              const value = input.prompt.text.trim().split(/\s+/)[0]
+              // A command invoked over the API may arrive without a prompt body; reading .text on it threw and
+              // turned every one of these commands into a 500.
+              const value = (input.prompt?.text ?? "").trim().split(/\s+/)[0]
               if (!value || !ref(value)) return yield* Effect.fail(new Error(USAGE[role]))
               const current = yield* read
-              yield* write({ ...current, [role]: value })
+              const next = { ...current, [role]: value }
+              yield* write(next)
+              publish(next)
               yield* Effect.logInfo(`role set: ${role}`, { model: value })
             }),
         })
