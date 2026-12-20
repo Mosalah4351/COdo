@@ -285,8 +285,17 @@
    it on the right. It takes the space left next to the workbench pane instead. */
 [data-slot="session-chat-panel"] {
   max-width: 100%;
-  flex: 1 1 0%;
+  /* The chat panel's width is computed by session-panel-width.ts and written inline, and the divider drag writes the
+     same number. Growing it from a zero basis threw that width away: the row was always an even split, so the drag
+     did nothing and the transcript kept less than the layout gave it. */
+  flex: 0 1 auto;
   min-width: 0;
+}
+
+/* The update notice is fixed to the window's corner, which puts it on an open review panel's header. The session
+   screen publishes the panel's width here, so the notice keeps clear of it and lands over the chat instead. */
+[data-slot="codo-update-notice"] {
+  inset-inline-end: calc(var(--codo-side-panel-inset, 0px) + 16px);
 }
 
 /* Folding the deck: the cards animate shut on height and opacity together, and the space they used goes back to the

@@ -15,6 +15,7 @@ import {
 } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
+import { createResizeObserver } from "@solid-primitives/resize-observer"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import type { BackgroundTask, MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { MessageTimeline } from "@/session/timeline/message-timeline"
@@ -161,6 +162,7 @@ function SessionScreenContent(props: {
   const workbenchFloats = createMediaQuery("(max-width: 900px)")
   const workbenchVisible = createMemo(() => !(workbenchFloats() && sideVisible()))
 
+
   const location = {
     directory: () => session.data.info()?.location.directory,
     project: createMemo(() => {
@@ -174,6 +176,15 @@ function SessionScreenContent(props: {
   const chatOpenWidth = createMemo<string>((previous) => (sideVisible() ? screen.panel.width() : previous), "100%")
   let chat: HTMLDivElement | undefined
   let sidePresence: HTMLDivElement | undefined
+
+  // The update notice is fixed to the window's corner, where it would sit on an open panel's header. Its own width is
+  // the number to clear, and it is the rendered one: the panel's stored width is measured against the row before the
+  // workbench pane takes its column. The shell sits outside this screen, so the variable goes on the root.
+  const [sideElement, setSideElement] = createSignal<HTMLDivElement>()
+  createResizeObserver(sideElement, ({ width }) =>
+    document.documentElement.style.setProperty("--codo-side-panel-inset", `${Math.round(width)}px`),
+  )
+  onCleanup(() => document.documentElement.style.removeProperty("--codo-side-panel-inset"))
 
   // Once opened, the side region stays mounted and is skipped by content-visibility when a close settles, so neither
   // direction mounts its contents mid-flight, and a reopen reuses their style and layout.
@@ -534,7 +545,10 @@ function SessionScreenContent(props: {
 
           <Show when={sideMotion.mounted()}>
             <div
-              ref={sidePresence}
+              ref={(element) => {
+                sidePresence = element
+                setSideElement(element)
+              }}
               data-slot="session-side-panel-presence"
               class={`z-0 min-w-0 h-full overflow-visible ${
                 !sideMotion.present()
