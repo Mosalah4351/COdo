@@ -2,8 +2,6 @@ import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, createSignal, Match, Show, Switch } from "solid-js"
 import { contextUsage, formatContextUsage } from "../../util/session"
 import { useTerminalDimensions } from "@opentui/solid"
-import { TextAttributes } from "@opentui/core"
-import { useInteractivity } from "../../context/interactivity"
 import { stringWidth } from "../../util/string-width"
 import { createGoal, GoalStatus } from "./goal"
 import { busyCounts, busyTab } from "../../routes/session/composer/tabs"
@@ -46,21 +44,17 @@ export function PromptFooter(props: {
   })
   const live = createMemo(() => [scripts(), subagents(), shells()].filter((item): item is string => Boolean(item)))
   const goal = createGoal(props.context, () => props.sessionID)
-  // Prompt hints read as disabled while the session does not own input, e.g. while a side panel is focused.
-  const interactive = useInteractivity()
   const shortcut = (id: string) => props.context.keymap.shortcuts(id)[0]
   const layout = createMemo(() => {
-    const command = shortcut("command.palette.show")
-    if (status().length === 0) return { usage: false, shortcuts: dimensions().width >= 44 }
-    return promptFooterLayout({
-      width: Math.max(0, dimensions().width - 8),
-      usage: status(),
-      shortcuts: command ? [`${command} commands`] : [],
-    })
+    const usage = status()
+    if (usage.length === 0) return { usage: false, shortcuts: false }
+    return promptFooterLayout({ width: Math.max(0, dimensions().width - 8), usage, shortcuts: [] })
   })
 
   return (
     <Switch>
+      {/* The key hints (shift+tab agents, ctrl+p commands) are printed once, by the prompt's own
+          permission row, which is visible in every state. The footer carries usage, live counts and the goal. */}
       <Match when={props.mode === "normal"}>
         <Switch>
           <Match when={goal() || live().length > 0 || status().length > 0}>
@@ -99,28 +93,7 @@ export function PromptFooter(props: {
               </Show>
             </box>
           </Match>
-          <Match when={props.showDetails && layout().shortcuts}>
-            <text
-              fg={interactive() ? props.context.theme.text.base : props.context.theme.text.action.primary.disabled}
-              attributes={interactive() ? 0 : TextAttributes.DIM}
-              flexShrink={0}
-            >
-              {shortcut("agent.cycle")}{" "}
-              <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>agents</span>
-            </text>
-          </Match>
         </Switch>
-        <Show when={props.showDetails && layout().shortcuts}>
-          <text
-            fg={interactive() ? props.context.theme.text.base : props.context.theme.text.action.primary.disabled}
-            attributes={interactive() ? 0 : TextAttributes.DIM}
-            wrapMode="none"
-            flexShrink={0}
-          >
-            {shortcut("command.palette.show")}{" "}
-            <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>commands</span>
-          </text>
-        </Show>
       </Match>
       <Match when={props.mode === "shell"}>
         <text fg={props.context.theme.text.base} flexShrink={0}>
