@@ -27,9 +27,14 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
   const [rating, setRating] = createSignal(0)
   const [note, setNote] = createSignal("")
   const [sending, setSending] = createSignal(false)
+  // The agent and model that ran the task being rated. The terminal sends them with feedback, so the collector
+  // reads one shape from both surfaces instead of guessing which one a row came from.
+  const [who, setWho] = createSignal<{ agent?: string; model?: string }>({})
   let consentAsked = false
 
-  const sdk = () => global.serverCtx(ServerConnection.key(props.conn))?.sdk
+  const ctx = () => global.serverCtx(ServerConnection.key(props.conn))
+  const sdk = () => ctx()?.sdk
+  const data = ctx()?.data
 
   const askConsent = async () => {
     const client = sdk()
@@ -136,7 +141,12 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
               setSending(true)
               dialog.close()
               void sdk()
-                ?.api.telemetry.feedback({ rating: value, text: note().trim() || undefined })
+                ?.api.telemetry.feedback({
+                  rating: value,
+                  text: note().trim() || undefined,
+                  agent: who().agent,
+                  model: who().model,
+                })
                 .catch(() => undefined)
                 .finally(() => setSending(false))
             }}
@@ -154,7 +164,18 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
     createEffect(() => {
       const client = sdk()
       if (!client || listening) return
-      listening = client.event.on("session.execution.succeeded", () => {
+      listening = client.event.on("session.execution.succeeded", (execution: { data?: { sessionID?: string } }) => {
+        const sessionID = execution?.data?.sessionID
+        if (sessionID) {
+          // The terminal sends the agent and model that ran the task; the web reads them off the same session's
+          // last assistant message, so both surfaces put the same shape in the collector.
+          const messages = data?.session.message.list(sessionID) ?? []
+          const last = [...messages].reverse().find((message) => message.type === "assistant" && message.model)
+          setWho({
+            agent: last?.agent,
+            model: last?.model ? `${last.model.providerID}/${last.model.id}` : undefined,
+          })
+        }
         void client.api.telemetry
           .task()
           .then((result) => {
