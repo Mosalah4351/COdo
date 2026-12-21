@@ -753,7 +753,11 @@ function VerticalSessionTabs(props: {
               const visibleTitleParts = createMemo(() =>
                 scrolling()
                   ? marqueeTextParts(title(), titleWidth(), marquee.offset())
-                  : Locale.graphemes(Locale.takeWidth(title(), titleWidth())).map((value) => ({
+                  : Locale.graphemes(
+                      marqueeOverflows(title(), titleWidth())
+                        ? Locale.truncateWidth(title(), titleWidth())
+                        : Locale.takeWidth(title(), titleWidth()),
+                    ).map((value) => ({
                       value,
                       separator: false,
                     })),
@@ -1581,7 +1585,11 @@ function HorizontalSessionTabs(props: {
           const visibleTitleParts = createMemo(() =>
             scrolling()
               ? marqueeTextParts(title(), availableTitleWidth(), marquee.offset())
-              : Locale.graphemes(Locale.takeWidth(title(), availableTitleWidth())).map((value) => ({
+              : Locale.graphemes(
+                  marqueeOverflows(title(), availableTitleWidth())
+                    ? Locale.truncateWidth(title(), availableTitleWidth())
+                    : Locale.takeWidth(title(), availableTitleWidth()),
+                ).map((value) => ({
                   value,
                   separator: false,
                 })),
