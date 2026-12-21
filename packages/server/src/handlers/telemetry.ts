@@ -1,6 +1,6 @@
 import { Global } from "@opencode/util/global"
 import { Telemetry, settingFromFile } from "@opencode/util/telemetry"
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "../api"
 import { ServerInfo } from "../server-info"
@@ -8,46 +8,61 @@ import { ServerInfo } from "../server-info"
 /**
  * The web UI's anonymous usage surface. It builds the same Telemetry the terminal builds, over the same state
  * directory, so a machine has one install ID and one answer however people reach COdo.
+ *
+ * The app's name, version and channel are read per request rather than while the group is built: a server that boots
+ * without a ServerInfo layer must still serve its other routes.
  */
 export const TelemetryHandler = HttpApiBuilder.group(Api, "server.telemetry", (handlers) =>
   Effect.gen(function* () {
-    const info = yield* ServerInfo.Service
-
-    const telemetry = () =>
-      new Telemetry({
+    const telemetry = Effect.gen(function* () {
+      const info = yield* Effect.serviceOption(ServerInfo.Service)
+      const app = Option.isSome(info) ? info.value.app : {}
+      return new Telemetry({
         state: Global.Path.state,
         setting: () => settingFromFile(Global.Path.config),
-        version: info.app.version ?? "0.0.0",
-        channel: info.app.channel ?? "local",
+        version: app.version ?? "0.0.0",
+        channel: app.channel ?? "local",
       })
-
-    const status = Effect.fn("server.telemetry.status")(function* () {
-      const current = telemetry().status()
-      return { enabled: current.enabled, decided: current.decided, configured: current.configured }
     })
 
+    const status = telemetry.pipe(
+      Effect.map((current) => {
+        const value = current.status()
+        return { enabled: value.enabled, decided: value.decided, configured: value.configured }
+      }),
+    )
+
     return handlers
-      .handle("telemetry.status", () => status())
+      .handle("telemetry.status", () => status)
       .handle("telemetry.consent", (request) =>
-        Effect.sync(() => {
-          telemetry().setConsent(request.payload.enabled)
-        }).pipe(Effect.zipRight(status())),
-      )
-      .handle("telemetry.task", () =>
-        Effect.sync(() => {
-          const result = telemetry().recordTask()
-          return { ask: result.ask }
+        Effect.gen(function* () {
+          const current = yield* telemetry
+          current.setConsent(request.payload.enabled)
+          return yield* status
         }),
       )
-      .handle("telemetry.feedback", (request) =>
-        Effect.promise(() =>
-          telemetry().feedback({
-            rating: request.payload.rating,
-            text: request.payload.text,
-            agent: request.payload.agent,
-            model: request.payload.model,
+      .handle("telemetry.task", () =>
+        telemetry.pipe(
+          Effect.map((current) => {
+            const result = current.recordTask()
+            return { ask: result.ask }
           }),
-        ).pipe(Effect.map((sent) => ({ sent }))),
+        ),
+      )
+      .handle("telemetry.feedback", (request) =>
+        telemetry.pipe(
+          Effect.flatMap((current) =>
+            Effect.promise(() =>
+              current.feedback({
+                rating: request.payload.rating,
+                text: request.payload.text,
+                agent: request.payload.agent,
+                model: request.payload.model,
+              }),
+            ),
+          ),
+          Effect.map((sent) => ({ sent })),
+        ),
       )
   }),
 )

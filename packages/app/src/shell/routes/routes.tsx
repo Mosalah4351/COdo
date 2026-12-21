@@ -121,9 +121,8 @@ function TargetServerRoute(props: ParentProps) {
             </div>
           }
         >
-          {/* Inside the server scope: both notices ask the server this window is connected to. */}
+          {/* Inside the server scope: the notice asks the server this window is connected to. */}
           <CodoUpdateNotice />
-          <TelemetryNotice />
           {props.children}
         </ServerProvider>
       )}
@@ -155,7 +154,10 @@ function AppLayout(props: ParentProps) {
         <SettingsSurfaceProvider>
           <PluginAttachment>
             <AutomationSourceProvider>
-              <Shell>{props.children}</Shell>
+              <Shell>
+                <For each={servers.list}>{(conn) => <TelemetryNotice conn={conn} />}</For>
+                {props.children}
+              </Shell>
             </AutomationSourceProvider>
           </PluginAttachment>
         </SettingsSurfaceProvider>

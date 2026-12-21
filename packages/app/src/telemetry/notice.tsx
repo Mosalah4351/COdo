@@ -2,12 +2,16 @@ import { useDialog } from "@opencode/ui/context/dialog"
 import { Button } from "@opencode/ui/button"
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Textarea } from "@opencode/ui/textarea"
-import { createSignal, For, onCleanup, onMount } from "solid-js"
-import { useServerSDK } from "@/runtime/server/client"
+import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js"
+import { ServerConnection } from "@/runtime/server/registry"
+import { useGlobal } from "@/runtime/server/runtime"
 
 /**
  * The web UI's half of anonymous usage and feedback. It asks the same question the terminal asks, reads the same
  * answer, and rides the same install ID and collector: the browser holds none of them, the server does the sending.
+ *
+ * It lives in the app layout rather than inside a session, so the question is asked on the home screen too. It takes
+ * the connection it belongs to and resolves that connection's client, which exists as soon as the server is live.
  */
 const ratings = [
   { value: 1, label: "Not good" },
@@ -17,17 +21,20 @@ const ratings = [
   { value: 5, label: "Excellent" },
 ]
 
-export function TelemetryNotice() {
-  const sdk = useServerSDK()
+export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
+  const global = useGlobal()
   const dialog = useDialog()
   const [rating, setRating] = createSignal(0)
   const [note, setNote] = createSignal("")
   const [sending, setSending] = createSignal(false)
   let consentAsked = false
 
+  const sdk = () => global.serverCtx(ServerConnection.key(props.conn))?.sdk
+
   const askConsent = async () => {
-    if (consentAsked) return
-    const status = await sdk.telemetry.status().catch(() => undefined)
+    const client = sdk()
+    if (!client || consentAsked) return
+    const status = await client.api.telemetry.status().catch(() => undefined)
     // Nothing to ask when there is no collector, when the answer already exists, or while another dialog is up.
     if (!status?.configured || status.decided || dialog.active) return
     consentAsked = true
@@ -49,7 +56,9 @@ export function TelemetryNotice() {
             variant="ghost"
             onClick={() => {
               dialog.close()
-              void sdk.telemetry.consent({ enabled: false }).catch(() => undefined)
+              void sdk()
+                ?.api.telemetry.consent({ enabled: false })
+                .catch(() => undefined)
             }}
           >
             No thanks
@@ -58,7 +67,9 @@ export function TelemetryNotice() {
             variant="submit"
             onClick={() => {
               dialog.close()
-              void sdk.telemetry.consent({ enabled: true }).catch(() => undefined)
+              void sdk()
+                ?.api.telemetry.consent({ enabled: true })
+                .catch(() => undefined)
             }}
           >
             Send anonymous stats
@@ -75,7 +86,10 @@ export function TelemetryNotice() {
     dialog.show(() => (
       <Dialog size="normal" fit>
         <DialogHeader>
-          <DialogTitleGroup title="How is COdo doing?" description="One rating and, if you want, one line on what to improve." />
+          <DialogTitleGroup
+            title="How is COdo doing?"
+            description="One rating and, if you want, one line on what to improve."
+          />
         </DialogHeader>
         <DialogBody>
           <div class="flex flex-wrap gap-1">
@@ -103,7 +117,9 @@ export function TelemetryNotice() {
             variant="ghost"
             onClick={() => {
               dialog.close()
-              void sdk.telemetry.consent({ enabled: false }).catch(() => undefined)
+              void sdk()
+                ?.api.telemetry.consent({ enabled: false })
+                .catch(() => undefined)
             }}
           >
             Turn stats off
@@ -116,8 +132,8 @@ export function TelemetryNotice() {
               if (value === 0) return
               setSending(true)
               dialog.close()
-              void sdk.telemetry
-                .feedback({ rating: value, text: note().trim() || undefined })
+              void sdk()
+                ?.api.telemetry.feedback({ rating: value, text: note().trim() || undefined })
                 .catch(() => undefined)
                 .finally(() => setSending(false))
             }}
@@ -129,16 +145,25 @@ export function TelemetryNotice() {
     ))
   }
 
+  let listening: (() => void) | undefined
   onMount(() => {
-    const stop = sdk.event.on("session.execution.succeeded", () => {
-      void sdk.telemetry
-        .task()
-        .then((result) => {
-          if (result.ask) showFeedback()
-        })
-        .catch(() => undefined)
+    // The client appears when the connection is live; subscribe once it does.
+    createEffect(() => {
+      const client = sdk()
+      if (!client || listening) return
+      listening = client.event.on("session.execution.succeeded", () => {
+        void client.api.telemetry
+          .task()
+          .then((result) => {
+            if (result.ask) showFeedback()
+          })
+          .catch(() => undefined)
+      })
+      onCleanup(() => {
+        listening?.()
+        listening = undefined
+      })
     })
-    onCleanup(stop)
     // After the first paint, so the question never delays the app.
     const timer = setTimeout(() => void askConsent(), 1500)
     onCleanup(() => clearTimeout(timer))

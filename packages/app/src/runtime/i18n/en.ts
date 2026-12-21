@@ -1010,6 +1010,11 @@ export const dict = {
   "settings.experimental.sidebarOrganize.list": "One list",
   "settings.experimental.sidebarOrganize.customize": "Customize",
   "settings.experimental.sidebarOrganize.consolidated": "Consolidated",
+  "settings.telemetry.title": "Anonymous stats",
+  "settings.telemetry.description":
+    "One anonymous ping a day, plus the feedback you send: the version, your OS, the agent and model names, your rating and your note. Never prompts, code, file paths or repository names.",
+  "settings.telemetry.unanswered":
+    "COdo has not been asked yet on this machine. Turning this on sends one anonymous ping a day plus any feedback you send.",
   "settings.general.row.navigation.title": "Navigation",
   "settings.general.row.navigation.description":
     "Keep the sessions you're working on as tabs, or see every session in one list.",
