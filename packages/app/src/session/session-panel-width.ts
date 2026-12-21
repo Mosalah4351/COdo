@@ -12,6 +12,11 @@ export const SIDE_PANE_WIDTH_MIN = 320
 
 const SESSION_PANEL_WIDTH_FIT = 450
 
+// The deck's three cards read as cards at this chat width: below it the card row drops to ~130px each and file names
+// hyphen-wrap across three lines. The chat keeps this width before the review pane keeps its floor, and the sessions
+// pane gives up its column before the chat goes under it.
+export const SESSION_CHAT_WIDTH_READABLE = 540
+
 export function fitsSidePane(rowWidth: number) {
   return rowWidth >= SESSION_PANEL_WIDTH_FIT + SIDE_PANE_WIDTH_MIN + 8
 }
@@ -35,7 +40,7 @@ export function sessionPanelWidthMax(input: { available: number; split: boolean;
   const pane = reviewPaneReserve(input)
   // The chat keeps its preferred minimum, but never at the cost of the review pane's floor: on a row that cannot hold
   // both it yields to its own hard minimum first.
-  const preferred = Math.max(SESSION_PANEL_WIDTH_FIT, input.available - pane)
+  const preferred = Math.max(SESSION_CHAT_WIDTH_READABLE, input.available - pane)
   const floor = input.available - REVIEW_PANE_WIDTH_FLOOR - 8
 
   return Math.max(SESSION_PANEL_WIDTH_MIN, Math.min(preferred, floor))
@@ -50,7 +55,7 @@ export function sessionPanelWidthCss(input: {
   resized: boolean
   workbench?: string
 }) {
-  const minimum = input.resized ? SESSION_PANEL_WIDTH_MIN : SESSION_PANEL_WIDTH_FIT
+  const minimum = input.resized ? SESSION_PANEL_WIDTH_MIN : SESSION_CHAT_WIDTH_READABLE
   const pane = reviewPaneReserve(input)
   const taken = input.workbench ? `${input.workbench} + ` : ""
 

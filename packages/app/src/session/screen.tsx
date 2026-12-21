@@ -22,7 +22,11 @@ import { MessageTimeline } from "@/session/timeline/message-timeline"
 import { ComposerDropzone } from "@/composer/dropzone"
 import { useSettings } from "@/settings/model"
 import type { SessionModel } from "@/session/model"
-import { REVIEW_PANE_WIDTH_FLOOR, SESSION_PANEL_WIDTH_MIN } from "@/session/session-panel-width"
+import {
+  REVIEW_PANE_WIDTH_FLOOR,
+  SESSION_CHAT_WIDTH_READABLE,
+  SESSION_PANEL_WIDTH_MIN,
+} from "@/session/session-panel-width"
 import { useLayout } from "@/shell/state/layout"
 import { SessionPanelFrame } from "@/session/session-frame"
 import { createWebLinks, PluginLinks } from "@/runtime/plugin/render"
@@ -165,7 +169,7 @@ function SessionScreenContent(props: {
   // when the window grows past the sum. The sum is measured from the constants rather than picked.
   const workbenchFloats = createMediaQuery("(max-width: 900px)")
   const workbenchColumnMin = () =>
-    settings.appearance.workbenchPaneWidth() + 8 + SESSION_PANEL_WIDTH_MIN + 8 + REVIEW_PANE_WIDTH_FLOOR
+    settings.appearance.workbenchPaneWidth() + 8 + SESSION_CHAT_WIDTH_READABLE + 8 + REVIEW_PANE_WIDTH_FLOOR
   const workbenchVisible = createMemo(() => {
     if (!sideVisible()) return true
     const width = screen.row.width()
