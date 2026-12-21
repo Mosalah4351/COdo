@@ -58,7 +58,7 @@ export function DialogFeedback(props: {
       <Match when={step() === "text"}>
         <DialogPrompt
           title="What should COdo do better?"
-          placeholder="One line is plenty; leave it empty to send the rating alone"
+          placeholder="One line is plenty. Do not paste code, keys or anything private"
           onConfirm={(value) => props.onSubmit(rating(), value)}
           onCancel={() => props.onSubmit(rating(), "")}
         />

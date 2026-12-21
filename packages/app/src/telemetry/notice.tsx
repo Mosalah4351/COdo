@@ -111,6 +111,9 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
             value={note()}
             onInput={(event) => setNote(event.currentTarget.value)}
           />
+          <p class="text-12-regular text-text-muted">
+            Please do not paste code, API keys or anything private. This note is sent as-is.
+          </p>
         </DialogBody>
         <DialogFooter>
           <Button
