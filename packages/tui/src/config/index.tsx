@@ -137,6 +137,14 @@ export const Info = Schema.Struct({
       }),
     }),
   ).annotate({ description: "Terminal integration settings" }),
+  telemetry: Schema.optional(
+    Schema.Struct({
+      enabled: Schema.optional(Schema.Boolean).annotate({
+        description:
+          "Send one anonymous ping a day (version, OS, agent and model names) and the feedback you choose to send",
+      }),
+    }),
+  ).annotate({ description: "Anonymous usage statistics and in-app feedback" }),
   prompt: Schema.optional(
     Schema.Struct({
       editor: Schema.optional(Schema.Boolean).annotate({

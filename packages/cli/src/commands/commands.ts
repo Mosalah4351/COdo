@@ -333,6 +333,20 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       description: "List all available models",
       globalFlags: ServerFlags,
     }),
+    Spec.make("telemetry", {
+      description: "Show or change anonymous usage statistics",
+      commands: [
+        Spec.make("status", {
+          description: "Show whether COdo sends anonymous usage, and when it last did",
+        }),
+        Spec.make("on", {
+          description: "Send one anonymous ping a day, plus the feedback you choose to send",
+        }),
+        Spec.make("off", {
+          description: "Stop sending anything from this machine",
+        }),
+      ],
+    }),
     Spec.make("stats", {
       description: "Show shareable usage statistics",
       globalFlags: ServerFlags,
