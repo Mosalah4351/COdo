@@ -2,6 +2,7 @@ import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Icon } from "@opencode/ui/icon"
 import { Show } from "solid-js"
+import { useNavigate } from "@solidjs/router"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useServer } from "@/runtime/server/current"
 import { selectServerVersion } from "@/runtime/server/health-machine"
@@ -80,6 +81,31 @@ export function ServerSignedOutPanel(props: { conn: ServerConnection.Any }) {
             {language.t("session.error.signedOut.signIn")}
           </Button>
         </Show>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Shown instead of a session whose URL names a server this window does not have: a bookmark from before the port
+ * moved, a link from someone else, or a typo. It says so plainly and offers the way home instead of the error page.
+ */
+export function ServerUnknownPanel() {
+  const navigate = useNavigate()
+
+  return (
+    <div class="flex-1 min-h-0 overflow-hidden">
+      <div class="h-full px-6 pb-42 -mt-4 flex flex-col items-center justify-center text-center gap-4">
+        <Icon name="outline-hexagonal-warning" size="large" class="text-v2-state-fg-danger" />
+        <div class="flex flex-col items-center gap-2">
+          <div class="text-16-medium text-text max-w-md">That server is not connected.</div>
+          <div class="text-13-regular text-text-weak max-w-md">
+            This link points at a server this window does not have. It may have moved to a different address.
+          </div>
+        </div>
+        <Button variant="neutral" size="normal" onClick={() => navigate("/", { replace: true })}>
+          Back to sessions
+        </Button>
       </div>
     </div>
   )

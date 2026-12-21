@@ -8,13 +8,13 @@ import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { isServerUnauthorized } from "@/runtime/server/health-machine"
 import { SessionPanelFrame, SessionRouteFrame } from "@/session/session-frame"
-import { ServerSignedOutPanel } from "@/session/server-unavailable-panel"
+import { ServerSignedOutPanel, ServerUnknownPanel } from "@/session/server-unavailable-panel"
 import { sessionKeyOpen } from "@/shell/state/helpers"
 import { LayoutProvider } from "@/shell/state/layout"
 import { SettingsSurfaceProvider } from "@/settings/surface"
 import Shell from "@/shell/shell"
 import { useTabs } from "@/shell/tabs/tabs"
-import { requireServerKey } from "./session"
+import { tryServerKey } from "./session"
 import { PluginAttachment } from "@/runtime/plugin/root"
 
 export const File = lazy(() => import("@opencode/session-ui/file").then((module) => ({ default: module.File })))
@@ -103,12 +103,18 @@ function TargetServerRoute(props: ParentProps) {
   const params = useParams<{ serverKey: string }>()
   const global = useGlobal()
 
-  const connection = createMemo(() =>
-    global.servers.list().find((item) => ServerConnection.key(item) === requireServerKey(params.serverKey)),
-  )
+  // A link to a server this window does not have (a stale bookmark, a port that moved, a typo) must not throw its way
+  // into the error page: the key simply resolves to nothing and the panel below says so.
+  const connection = createMemo(() => {
+    const key = tryServerKey(params.serverKey)
+
+    if (!key) return undefined
+
+    return global.servers.list().find((item) => ServerConnection.key(item) === key)
+  })
 
   return (
-    <Show when={connection()} keyed>
+    <Show when={connection()} keyed fallback={<ServerUnknownPanel />}>
       {(connection) => (
         <ServerProvider
           conn={connection}

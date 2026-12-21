@@ -14,7 +14,7 @@ import { createScrollPersistence, type SessionScroll } from "./scroll"
 import type { ClosedSideTab } from "@/runtime/plugin/closed-tabs"
 import { SessionStateKey } from "@/runtime/server/scope"
 import { createSessionKeyReader, ensureSessionKey, pruneSessionKeys } from "./helpers"
-import { requireServerKey } from "@/shell/routes/session"
+import { requireServerKey, tryServerKey } from "@/shell/routes/session"
 import {
   appendSessionTab,
   closeSessionTab,
@@ -101,10 +101,16 @@ export const currentRoute = (pathname: string, search: string): LayoutRoute => {
   }
 
   if (parts[0] === "server" && parts[2] === "session" && parts[3]) {
+    const server = tryServerKey(parts[1])
+
+    // A server segment that is not a key this app writes is a stale or hand-edited address, not a session: treat it the
+    // way an unknown path is treated rather than throwing out of the shell.
+    if (!server) return { type: "home" }
+
     return {
       type: "session",
       sessionId: parts[3],
-      server: requireServerKey(parts[1]),
+      server,
     }
   }
 

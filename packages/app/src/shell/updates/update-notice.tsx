@@ -94,7 +94,11 @@ export function CodoUpdateNotice() {
   return (
     <Show when={notice()}>
       {(state) => (
-        <div class="toast-v2 fixed top-24 z-[1000] w-[320px] max-w-[calc(100vw-32px)]" data-slot="codo-update-notice">
+        <div
+        class="toast-v2 fixed bottom-6 left-6 z-[1000] max-w-[calc(100vw-32px)]"
+        style={{ width: "232px" }}
+        data-slot="codo-update-notice"
+      >
           <div data-slot="toast-v2-content">
             <div data-slot="toast-v2-title">{`COdo v${state().current} → v${state().latest} available`}</div>
             <div data-slot="toast-v2-description">
