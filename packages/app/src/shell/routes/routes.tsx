@@ -4,6 +4,7 @@ import { AutomationSourceProvider } from "@/automations/source"
 import { Home } from "@/home/route"
 import { ServerProvider } from "@/runtime/server/current"
 import { CodoUpdateNotice } from "@/shell/updates/update-notice"
+import { TelemetryNotice } from "@/telemetry/notice"
 import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { isServerUnauthorized } from "@/runtime/server/health-machine"
@@ -120,8 +121,9 @@ function TargetServerRoute(props: ParentProps) {
             </div>
           }
         >
-          {/* Inside the server scope: the notice asks the server this window is connected to. */}
+          {/* Inside the server scope: both notices ask the server this window is connected to. */}
           <CodoUpdateNotice />
+          <TelemetryNotice />
           {props.children}
         </ServerProvider>
       )}
