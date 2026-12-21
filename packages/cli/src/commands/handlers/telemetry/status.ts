@@ -1,8 +1,8 @@
 import { Effect } from "effect"
 import { EOL } from "node:os"
-import { Commands } from "../../../commands"
-import { Runtime } from "../../../../framework/runtime"
-import { Config } from "../../../../config"
+import { Commands } from "../../commands"
+import { Runtime } from "../../../framework/runtime"
+import { Config } from "../../../config"
 import { describe, makeTelemetry } from "./shared"
 
 export default Runtime.handler(
