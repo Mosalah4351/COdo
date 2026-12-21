@@ -38,15 +38,22 @@ export const TelemetryHandler = HttpApiBuilder.group(Api, "server.telemetry", (h
         Effect.gen(function* () {
           const current = yield* telemetry
           current.setConsent(request.payload.enabled)
+          // Saying yes is the first moment a ping is allowed, so send the day's ping now. A machine that already
+          // pinged from the terminal is rate-limited inside heartbeat(), so this cannot double count.
+          if (request.payload.enabled) yield* Effect.promise(() => current.heartbeat())
           return yield* status
         }),
       )
       .handle("telemetry.task", () =>
         telemetry.pipe(
-          Effect.map((current) => {
-            const result = current.recordTask()
-            return { ask: result.ask }
-          }),
+          Effect.flatMap((current) =>
+            Effect.gen(function* () {
+              const result = current.recordTask()
+              // A web-only machine has no terminal start to carry its daily ping, so a finished task carries it.
+              yield* Effect.promise(() => current.heartbeat())
+              return { ask: result.ask }
+            }),
+          ),
         ),
       )
       .handle("telemetry.feedback", (request) =>

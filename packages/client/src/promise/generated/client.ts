@@ -89,6 +89,8 @@ import type {
   ExperimentalSessionStatsOutput,
   ExperimentalSessionImportInput,
   ExperimentalSessionImportOutput,
+  ExperimentalSessionImportLegacyInput,
+  ExperimentalSessionImportLegacyOutput,
   ExperimentalSessionExportInput,
   ExperimentalSessionExportOutput,
   ExperimentalSessionSkillInput,
@@ -357,6 +359,15 @@ import type {
   WebsearchQueryOutput,
   ExperimentalUsageLimitsInput,
   ExperimentalUsageLimitsOutput,
+  CodoUpdateStateOutput,
+  CodoUpdateInstallInput,
+  CodoUpdateInstallOutput,
+  TelemetryStatusOutput,
+  TelemetryConsentInput,
+  TelemetryConsentOutput,
+  TelemetryTaskOutput,
+  TelemetryFeedbackInput,
+  TelemetryFeedbackOutput,
   ExperimentalFlagGetInput,
   ExperimentalFlagGetOutput,
   ConfigGetInput,
@@ -1124,6 +1135,18 @@ export function make(options: ClientOptions) {
               body: { info: input["info"], messages: input["messages"], location: input["location"] },
               successStatus: 200,
               declaredStatuses: [400, 401, 404, 409],
+              empty: false,
+            },
+            requestOptions,
+          ).then((value) => value.data),
+        importLegacy: (input: ExperimentalSessionImportLegacyInput, requestOptions?: RequestOptions) =>
+          request<{ readonly data: ExperimentalSessionImportLegacyOutput }>(
+            {
+              method: "POST",
+              path: `/api/experimental/session/import-legacy`,
+              body: { path: input["path"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 500],
               empty: false,
             },
             requestOptions,
@@ -2095,12 +2118,12 @@ export function make(options: ClientOptions) {
           ),
       },
       config: {
-        update: (input: ExperimentalConfigUpdateInput, requestOptions?: RequestOptions) =>
+        update: (input?: ExperimentalConfigUpdateInput, requestOptions?: RequestOptions) =>
           request<ExperimentalConfigUpdateOutput>(
             {
               method: "PATCH",
               path: `/api/experimental/config`,
-              body: { shell: input["shell"] },
+              body: { shell: input?.["shell"], providers: input?.["providers"] },
               successStatus: 204,
               declaredStatuses: [400, 401, 404],
               empty: true,
@@ -3021,6 +3044,69 @@ export function make(options: ClientOptions) {
             body: { query: input["query"], providerID: input["providerID"] },
             successStatus: 200,
             declaredStatuses: [400, 401, 404, 503],
+            empty: false,
+          },
+          requestOptions,
+        ),
+    },
+    codo: {
+      update: {
+        state: (requestOptions?: RequestOptions) =>
+          request<CodoUpdateStateOutput>(
+            { method: "GET", path: `/api/codo/update`, successStatus: 200, declaredStatuses: [400, 401], empty: false },
+            requestOptions,
+          ),
+        install: (input: CodoUpdateInstallInput, requestOptions?: RequestOptions) =>
+          request<CodoUpdateInstallOutput>(
+            {
+              method: "POST",
+              path: `/api/codo/update`,
+              body: { approval: input["approval"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401],
+              empty: false,
+            },
+            requestOptions,
+          ),
+      },
+    },
+    telemetry: {
+      status: (requestOptions?: RequestOptions) =>
+        request<TelemetryStatusOutput>(
+          { method: "GET", path: `/api/telemetry`, successStatus: 200, declaredStatuses: [400, 401], empty: false },
+          requestOptions,
+        ),
+      consent: (input: TelemetryConsentInput, requestOptions?: RequestOptions) =>
+        request<TelemetryConsentOutput>(
+          {
+            method: "POST",
+            path: `/api/telemetry/consent`,
+            body: { enabled: input["enabled"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      task: (requestOptions?: RequestOptions) =>
+        request<TelemetryTaskOutput>(
+          {
+            method: "POST",
+            path: `/api/telemetry/task`,
+            successStatus: 200,
+            declaredStatuses: [400, 401],
+            empty: false,
+          },
+          requestOptions,
+        ),
+      feedback: (input: TelemetryFeedbackInput, requestOptions?: RequestOptions) =>
+        request<TelemetryFeedbackOutput>(
+          {
+            method: "POST",
+            path: `/api/telemetry/feedback`,
+            body: { rating: input["rating"], text: input["text"], agent: input["agent"], model: input["model"] },
+            successStatus: 200,
+            declaredStatuses: [400, 401],
             empty: false,
           },
           requestOptions,
