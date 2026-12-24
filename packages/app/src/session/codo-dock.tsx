@@ -150,6 +150,17 @@ export function CodoDock(props: {
     if (session) host.links.open({ href: path, origin: "review", session })
   }
 
+  // The GOAL card opens the goal dialog: the card states the goal, so clicking it is where a goal is set or replaced.
+  const openGoal = () => {
+    const sessionID = props.sessionID()
+    if (!sessionID) return
+    void import("@/session/codo-goal-dialog").then((x) => {
+      dialog.show(() => (
+        <x.DialogCodoGoal sessionID={sessionID} objective={goal()?.objective} onClose={() => dialog.close()} />
+      ))
+    })
+  }
+
   const openHistory = () => {
     const sessionID = props.sessionID()
     if (!sessionID) return
@@ -239,7 +250,19 @@ export function CodoDock(props: {
         </button>
       </div>
       <div data-component="codo-deck" data-collapsed={deckOpen() ? undefined : ""}>
-        <section data-card="goal" data-met={met() ? "" : undefined}>
+        <section
+          data-card="goal"
+          data-met={met() ? "" : undefined}
+          role="button"
+          tabindex="0"
+          aria-label="Open the goal dialog"
+          onClick={openGoal}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return
+            event.preventDefault()
+            openGoal()
+          }}
+        >
           <header>
             <span data-slot="title"><span data-slot="glyph" data-card="goal">◎</span>Goal</span>
             <Show when={goal()}>{(g) => <span data-slot="chip" data-status={g().status}>{goalLabel(t, g())}</span>}</Show>
@@ -251,7 +274,16 @@ export function CodoDock(props: {
             <Show when={goal()}>{(g) => <p data-slot="text" title={g().objective}>{g().objective}</p>}</Show>
             <Show when={judge()}>
               {(j) => (
-                <button type="button" data-slot="judge" onClick={openHistory} aria-label={t("codo.history.open")}>
+                <button
+                  type="button"
+                  data-slot="judge"
+                  onClick={(event) => {
+                    // The card itself opens the goal dialog; the judge row keeps its own history dialog.
+                    event.stopPropagation()
+                    openHistory()
+                  }}
+                  aria-label={t("codo.history.open")}
+                >
                   <span class={judgeStatusClass(j())}>{judgeLabel(t, j())}</span>
                   <span data-slot="muted">{j().condition}</span>
                 </button>

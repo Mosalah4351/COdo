@@ -115,6 +115,7 @@ import { HomeMemoryPlugin } from "./home-memory.js"
 import { PlanPlugin } from "./plan.js"
 import { GoalPlugin } from "./goal.js"
 import { WorkflowCommand } from "./codo/workflow-command.js"
+import { ChecksPlugin } from "./codo/checks.js"
 import { RolesPlugin } from "./codo/roles.js"
 import { SmartJudgePlugin } from "./codo/smart-judge.js"
 import { ModelsDevPlugin } from "./models-dev.js"
@@ -218,6 +219,7 @@ const pre = [
   CodoSkillsPlugin.Plugin,
   CodoAgentsPlugin.Plugin,
   RolesPlugin.Plugin,
+  ChecksPlugin.Plugin,
   WorkflowTool.Plugin,
   CodoSecurityTools.Plugin,
   HomeMemoryPlugin.Plugin,
