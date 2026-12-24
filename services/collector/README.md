@@ -53,7 +53,10 @@ constant exists in `core.ts` for a deployer who adds aggregate counters, and is 
 ## Deletion
 
 `DELETE /v1/install/<install-id>` deletes that install ID and every event recorded under it, and answers
-`{"removed": n}`. It is safe to call twice. A person can read their own ID with `codo telemetry status`.
+`{"removed": n}`. It is safe to call twice, and it is **admin-only**: the request must carry
+`authorization: Bearer <DELETE_TOKEN>`, where `DELETE_TOKEN` is a secret set on the Worker. With no secret set the
+route answers `503` and deletes nothing, so a fresh deploy cannot be wiped by a stranger who guesses an install id.
+The single-file Worker in `worker.js` (the Cloudflare dashboard version) enforces the same rule.
 
 To delete one install by hand, on either target, remove the same keys: `install:<id>` and everything under
 `ev:<id>:`. On Cloudflare KV that is `wrangler kv key delete --prefix`; on Upstash it is `DEL install:<id>` plus
