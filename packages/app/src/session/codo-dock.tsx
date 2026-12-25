@@ -124,6 +124,12 @@ export function CodoDock(props: {
   const status = useCodoStatus(props.directory)
   const [confetti, setConfetti] = createSignal(0)
   const [changes, setChanges] = createSignal<ChangedFile[]>([])
+  // Whether there is any git history here at all. An empty change set is not the same as a clean tree: outside a
+  // repository the diff is empty because there is nothing to diff against, and saying "no changes" there is a lie.
+  const [noHistory, setNoHistory] = createSignal(false)
+  // The card lists three files and folds the rest; "+N more" opens the whole set, and the list scrolls inside its
+  // own box so a session that touched forty files never grows the card over the transcript.
+  const [showAll, setShowAll] = createSignal(false)
 
   // Confetti once when the goal turns met (or the judge does), never for a state that was already met on load.
   const met = createMemo(() => goal()?.status === "complete" || judge()?.status === "met")
@@ -175,17 +181,21 @@ export function CodoDock(props: {
   const refresh = () => {
     const directory = props.directory()
     if (!directory) return
-    void sdk.api.vcs
-      .diff({ location: { directory }, mode: "working", untracked: "folders" })
-      .then(
-        (r) =>
-          setChanges(
-            ((r.data ?? []) as ReviewDiffRow[])
-              .filter((row) => typeof row.file === "string" && !row.more)
-              .map(({ file, additions, deletions, status }) => ({ file, additions, deletions, status })),
-          ),
-        () => undefined,
-      )
+    void Promise.all([
+      sdk.api.vcs.diff({ location: { directory }, mode: "working", untracked: "folders" }),
+      // The base is null outside a repository and before the first commit, which is the only signal the server
+      // gives; the diff alone cannot tell an empty folder from a clean one.
+      sdk.api.vcs.base({ location: { directory } }).catch(() => undefined),
+    ]).then(
+      ([r, base]) => {
+        const rows = ((r.data ?? []) as ReviewDiffRow[])
+          .filter((row) => typeof row.file === "string" && !row.more)
+          .map(({ file, additions, deletions, status }) => ({ file, additions, deletions, status }))
+        setChanges(rows)
+        setNoHistory(rows.length === 0 && (base === undefined || base.data === null))
+      },
+      () => undefined,
+    )
   }
   createEffect(on([props.directory, goal, judge], refresh))
   const timer = setInterval(() => !document.hidden && refresh(), 6000)
@@ -294,16 +304,31 @@ export function CodoDock(props: {
 
         <section data-card="changes">
           <header>
-            <span data-slot="title"><span data-slot="glyph" data-card="changes">±</span>Changes</span>
+            <span data-slot="title">
+              <span data-slot="glyph" data-card="changes" aria-hidden="true">
+                <span data-mark="plus">+</span>
+                <span data-mark="minus">−</span>
+              </span>
+              Changes
+            </span>
             <Show when={changes().length > 0}>
               <span data-slot="diffstat">
                 <b data-add>+{added()}</b> <b data-del>−{removed()}</b>
               </span>
             </Show>
           </header>
-          <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes in the working tree</p>}>
-            <ul data-slot="files">
-              <For each={changes().slice(0, 3)}>
+          <Show
+            when={changes().length > 0}
+            fallback={
+              <p data-slot="muted">
+                {noHistory()
+                  ? "Nothing to compare: this folder is not a git repository, or has no commits yet."
+                  : "No changes in the working tree"}
+              </p>
+            }
+          >
+            <ul data-slot="files" data-expanded={showAll() ? "" : undefined}>
+              <For each={showAll() ? changes() : changes().slice(0, 3)}>
                 {(f) => (
                   <li title={f.file}>
                     {/* A folded untracked folder is listed so the card counts what the panel counts, but the panel's
@@ -333,7 +358,14 @@ export function CodoDock(props: {
               </For>
             </ul>
             <Show when={changes().length > 3}>
-              <p data-slot="muted">+{changes().length - 3} more</p>
+              <button
+                type="button"
+                data-slot="more"
+                aria-expanded={showAll()}
+                onClick={() => setShowAll((open) => !open)}
+              >
+                {showAll() ? "Show less" : `+${changes().length - 3} more`}
+              </button>
             </Show>
           </Show>
         </section>

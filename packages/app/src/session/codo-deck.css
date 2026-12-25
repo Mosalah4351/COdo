@@ -129,6 +129,28 @@
   font-size: 11.5px;
   color: var(--v2-text-text-base);
 }
+/* Opened with "+N more", the list keeps its own height so a long change set scrolls inside the card. */
+[data-component="codo-deck"] [data-slot="files"][data-expanded] {
+  max-height: 168px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+[data-component="codo-deck"] [data-slot="more"] {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--v2-text-text-muted);
+  cursor: pointer;
+}
+[data-component="codo-deck"] [data-slot="more"]:hover,
+[data-component="codo-deck"] [data-slot="more"]:focus-visible {
+  color: var(--v2-text-text-base);
+  text-decoration: underline;
+}
 [data-component="codo-deck"] [data-slot="files"] li {
   display: flex;
   align-items: baseline;
@@ -269,7 +291,24 @@
 }
 
 [data-component="codo-deck"] [data-slot="glyph"][data-card="changes"] {
+  /* The plus and the minus are two marks, so the plus stays green and the minus reads red, stacked the way the
+     single ± glyph was. The title's own gap left the mark touching the C, so it carries a little more room. */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 0.72;
+  margin-right: 3px;
+  color: inherit;
+}
+
+[data-component="codo-deck"] [data-slot="glyph"][data-card="changes"] [data-mark="plus"] {
   color: rgb(57 255 20 / 0.9);
+}
+
+[data-component="codo-deck"] [data-slot="glyph"][data-card="changes"] [data-mark="minus"] {
+  color: rgb(255 74 74 / 0.95);
 }
 
 [data-component="codo-deck"] [data-slot="glyph"][data-card="tools"] {
