@@ -24,6 +24,12 @@ export const FeedbackPayload = Schema.Struct({
   text: Schema.optional(Schema.String.check(Schema.isMaxLength(2000))),
   agent: Schema.optional(Schema.String),
   model: Schema.optional(Schema.String),
+  /** The orchestrator the person says works best for them; absent when they skipped the question. */
+  orchestrator: Schema.optional(Schema.Literals(["sec-test", "business", "scrape", "compose"])),
+  /** Whether the person used spec-driven development; absent when they skipped the question. */
+  specDriven: Schema.optional(Schema.Boolean),
+  /** The workflow they used, from the same list the workflow picker offers; absent when they skipped it. */
+  workflow: Schema.optional(Schema.Literals(["gsd", "speckit", "gstack", "vibe"])),
 })
 
 export const FeedbackResult = Schema.Struct({
@@ -67,6 +73,17 @@ export const TelemetryGroup = HttpApiGroup.make("server.telemetry")
         identifier: "telemetry.task",
         summary: "Record one finished task",
         description: "Counts a finished task and answers whether to offer the feedback question now.",
+      }),
+    ),
+  )
+  .add(
+    HttpApiEndpoint.post("telemetry.decline", "/api/telemetry/decline", {
+      success: Schema.Struct({ ok: Schema.Boolean }),
+    }).annotateMerge(
+      OpenApi.annotations({
+        identifier: "telemetry.decline",
+        summary: "Answer not now",
+        description: "Quiets the feedback question for a month, the same way the terminal's Not now does.",
       }),
     ),
   )

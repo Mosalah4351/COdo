@@ -366,6 +366,7 @@ import type {
   TelemetryConsentInput,
   TelemetryConsentOutput,
   TelemetryTaskOutput,
+  TelemetryDeclineOutput,
   TelemetryFeedbackInput,
   TelemetryFeedbackOutput,
   ExperimentalFlagGetInput,
@@ -3099,12 +3100,31 @@ export function make(options: ClientOptions) {
           },
           requestOptions,
         ),
+      decline: (requestOptions?: RequestOptions) =>
+        request<TelemetryDeclineOutput>(
+          {
+            method: "POST",
+            path: `/api/telemetry/decline`,
+            successStatus: 200,
+            declaredStatuses: [400, 401],
+            empty: false,
+          },
+          requestOptions,
+        ),
       feedback: (input: TelemetryFeedbackInput, requestOptions?: RequestOptions) =>
         request<TelemetryFeedbackOutput>(
           {
             method: "POST",
             path: `/api/telemetry/feedback`,
-            body: { rating: input["rating"], text: input["text"], agent: input["agent"], model: input["model"] },
+            body: {
+              rating: input["rating"],
+              text: input["text"],
+              agent: input["agent"],
+              model: input["model"],
+              orchestrator: input["orchestrator"],
+              specDriven: input["specDriven"],
+              workflow: input["workflow"],
+            },
             successStatus: 200,
             declaredStatuses: [400, 401],
             empty: false,

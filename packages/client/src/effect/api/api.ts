@@ -3088,11 +3088,17 @@ export type TelemetryConsentOperation<E = never> = (
 export type TelemetryTaskOutput = { readonly ask: boolean }
 export type TelemetryTaskOperation<E = never> = () => Effect.Effect<TelemetryTaskOutput, E>
 
+export type TelemetryDeclineOutput = { readonly ok: boolean }
+export type TelemetryDeclineOperation<E = never> = () => Effect.Effect<TelemetryDeclineOutput, E>
+
 export type TelemetryFeedbackInput = {
   readonly rating: number
   readonly text?: string | undefined
   readonly agent?: string | undefined
   readonly model?: string | undefined
+  readonly orchestrator?: "sec-test" | "business" | "scrape" | "compose" | undefined
+  readonly specDriven?: boolean | undefined
+  readonly workflow?: "gsd" | "speckit" | "gstack" | "vibe" | undefined
 }
 export type TelemetryFeedbackOutput = { readonly sent: boolean }
 export type TelemetryFeedbackOperation<E = never> = (
@@ -3103,6 +3109,7 @@ export interface TelemetryApi<E = never> {
   readonly status: TelemetryStatusOperation<E>
   readonly consent: TelemetryConsentOperation<E>
   readonly task: TelemetryTaskOperation<E>
+  readonly decline: TelemetryDeclineOperation<E>
   readonly feedback: TelemetryFeedbackOperation<E>
 }
 

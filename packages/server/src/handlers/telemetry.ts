@@ -56,6 +56,16 @@ export const TelemetryHandler = HttpApiBuilder.group(Api, "server.telemetry", (h
           ),
         ),
       )
+      .handle("telemetry.decline", () =>
+        telemetry.pipe(
+          Effect.flatMap((current) =>
+            Effect.sync(() => {
+              current.decline()
+              return { ok: true }
+            }),
+          ),
+        ),
+      )
       .handle("telemetry.feedback", (request) =>
         telemetry.pipe(
           Effect.flatMap((current) =>
@@ -65,6 +75,9 @@ export const TelemetryHandler = HttpApiBuilder.group(Api, "server.telemetry", (h
                 text: request.payload.text,
                 agent: request.payload.agent,
                 model: request.payload.model,
+                orchestrator: request.payload.orchestrator,
+                specDriven: request.payload.specDriven,
+                workflow: request.payload.workflow,
               }),
             ),
           ),

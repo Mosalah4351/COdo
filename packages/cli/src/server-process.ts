@@ -8,6 +8,7 @@ import { Global } from "@opencode/util/global"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_VERSION } from "./version"
 import { AppProcess } from "@opencode/util/process"
 import { randomBytes, randomUUID } from "node:crypto"
+import { spawn } from "node:child_process"
 import { Effect, FileSystem, Option, Redacted, Schema } from "effect"
 import { PersistentPty } from "@opencode/schema/persistent-pty"
 import { HttpServer } from "effect/http"
@@ -288,6 +289,9 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
           : `server listening on ${url} (COdo v${OPENCODE_VERSION})`,
       )
       if (foreground && !environmentPassword) console.log(`server password ${password}`)
+      // `codo web` is meant to be the whole gesture: the server starts and the browser lands on it, already paired.
+      // A pairing link is single-use and expires, so nothing durable leaks into a shell history or a screenshot.
+      if (foreground) void openPaired(url, password)
       return yield* options.mode === "service"
         ? server.shutdown
         : options.mode === "stdio"
@@ -382,4 +386,36 @@ function waitForStdinClose() {
       process.stdin.pause()
     })
   })
+}
+
+/**
+ * Opens the web UI in the person's browser, already connected: a pairing code is minted against the server that just
+ * started, and the browser redeems the one-time link instead of asking for the password printed beside it. Quietly
+ * does nothing when there is no browser to open, when stdout is not a terminal, or when CODO_NO_OPEN is set, and says
+ * the link instead so the person can paste it.
+ */
+async function openPaired(url: string, password: string) {
+  if (truthy(process.env.CODO_NO_OPEN) || truthy(process.env.OPENCODE_NO_OPEN)) return
+  if (!process.stdout.isTTY) return
+  let link = url
+  try {
+    const response = await fetch(`${url}/api/pair`, {
+      method: "POST",
+      headers: { authorization: `Basic ${Buffer.from(`opencode:${password}`).toString("base64")}` },
+    })
+    const body = (await response.json()) as { code?: string }
+    if (body.code) link = `${url}/auth/connect/${body.code}`
+  } catch {
+    // No pairing code is not a failure: the plain URL still lands on the connect screen with the password above it.
+  }
+  const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open"
+  const args = process.platform === "win32" ? ["/c", "start", "", link] : [link]
+  try {
+    const child = spawn(opener, args, { stdio: "ignore", detached: true })
+    child.on("error", () => console.log(`Open this link to connect: ${link}`))
+    child.unref()
+    console.log(`Opening ${link}`)
+  } catch {
+    console.log(`Open this link to connect: ${link}`)
+  }
 }

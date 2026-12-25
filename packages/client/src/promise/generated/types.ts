@@ -5279,11 +5279,16 @@ export type TelemetryConsentOutput = { enabled: boolean; decided: boolean; confi
 
 export type TelemetryTaskOutput = { ask: boolean }
 
+export type TelemetryDeclineOutput = { ok: boolean }
+
 export type TelemetryFeedbackInput = {
   readonly rating: number
   readonly text?: string | undefined
   readonly agent?: string | undefined
   readonly model?: string | undefined
+  readonly orchestrator?: "sec-test" | "business" | "scrape" | "compose" | undefined
+  readonly specDriven?: boolean | undefined
+  readonly workflow?: "gsd" | "speckit" | "gstack" | "vibe" | undefined
 }
 
 export type TelemetryFeedbackOutput = { sent: boolean }

@@ -26,8 +26,11 @@ export const ENDPOINT_ENV = "CODO_TELEMETRY_ENDPOINT"
 /** One heartbeat per machine per day; the day starts at the first launch after it lapses. */
 export const HEARTBEAT_INTERVAL_MS = 24 * 60 * 60 * 1000
 
-/** Tasks a user completes before COdo asks for feedback the first time, and between later asks. */
-export const TASKS_BEFORE_ASK = 2
+/** Finished tasks before COdo asks for feedback at all: a person who has barely used it has nothing to rate. */
+export const MIN_TASKS_BEFORE_FEEDBACK = 5
+
+/** Distinct days the person used COdo between one ask and the next. Days they never open it do not count. */
+export const USE_DAYS_BETWEEN_ASKS = 3
 
 /** How long a decline keeps COdo quiet. */
 export const DECLINE_QUIET_MS = 30 * 24 * 60 * 60 * 1000
@@ -93,10 +96,23 @@ export type State = {
   /** The answer given on any surface (TUI, web, `codo telemetry`). A cli.json setting still wins over it. */
   consent?: "on" | "off"
   lastHeartbeatAt?: string
-  tasksSinceAsk: number
+  /** Finished tasks in total, which is what the floor before the first ask counts. */
+  tasksCompleted: number
+  /** The local days COdo was used, newest last, kept short: only the ones after the last ask matter. */
+  useDays: string[]
+  /** The local day of the last ask, so the next one waits for whole days of use. */
+  lastAskDay?: string
   lastAskedAt?: string
   snoozedUntil?: string
   feedbackSent: number
+}
+
+/** The local calendar day, so "a day of use" means the person's day and not UTC's. */
+export function localDay(now: Date): string {
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, "0")
+  const day = String(now.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
 }
 
 export function statePath(stateDirectory: string): string {
@@ -104,7 +120,7 @@ export function statePath(stateDirectory: string): string {
 }
 
 export function emptyState(now: Date = new Date()): State {
-  return { install: crypto.randomUUID(), createdAt: now.toISOString(), tasksSinceAsk: 0, feedbackSent: 0 }
+  return { install: crypto.randomUUID(), createdAt: now.toISOString(), tasksCompleted: 0, useDays: [], feedbackSent: 0 }
 }
 
 /** A missing or unreadable file is a fresh install, never an error: telemetry may not break a launch. */
@@ -119,7 +135,14 @@ export function readState(stateDirectory: string, now: Date = new Date()): State
       createdAt: typeof value.createdAt === "string" ? value.createdAt : now.toISOString(),
       consent: value.consent === "on" || value.consent === "off" ? value.consent : undefined,
       lastHeartbeatAt: typeof value.lastHeartbeatAt === "string" ? value.lastHeartbeatAt : undefined,
-      tasksSinceAsk: typeof value.tasksSinceAsk === "number" && value.tasksSinceAsk >= 0 ? value.tasksSinceAsk : 0,
+      tasksCompleted:
+        typeof value.tasksCompleted === "number" && value.tasksCompleted >= 0
+          ? value.tasksCompleted
+          : typeof (value as { tasksSinceAsk?: number }).tasksSinceAsk === "number"
+            ? ((value as { tasksSinceAsk?: number }).tasksSinceAsk ?? 0)
+            : 0,
+      useDays: Array.isArray(value.useDays) ? value.useDays.filter((day): day is string => typeof day === "string") : [],
+      lastAskDay: typeof value.lastAskDay === "string" ? value.lastAskDay : undefined,
       lastAskedAt: typeof value.lastAskedAt === "string" ? value.lastAskedAt : undefined,
       snoozedUntil: typeof value.snoozedUntil === "string" ? value.snoozedUntil : undefined,
       feedbackSent: typeof value.feedbackSent === "number" && value.feedbackSent >= 0 ? value.feedbackSent : 0,
@@ -168,6 +191,9 @@ export type HeartbeatInput = {
 export type FeedbackInput = HeartbeatInput & {
   readonly rating: number
   readonly text?: string
+  readonly orchestrator?: string
+  readonly specDriven?: boolean
+  readonly workflow?: string
 }
 
 /**
@@ -196,6 +222,9 @@ export function feedbackPayload(input: FeedbackInput): Record<string, string | n
     event: "feedback",
     rating: Math.max(1, Math.min(5, Math.round(input.rating))),
     ...(input.text?.trim() ? { text: input.text.trim().slice(0, 2000) } : {}),
+    ...(input.orchestrator ? { orchestrator: input.orchestrator } : {}),
+    ...(input.specDriven === undefined ? {} : { specDriven: input.specDriven }),
+    ...(input.workflow ? { workflow: input.workflow } : {}),
   }
 }
 
@@ -224,7 +253,7 @@ export type Status = {
   readonly configured: boolean
   readonly install: string
   readonly lastHeartbeatAt?: string
-  readonly tasksSinceAsk: number
+  readonly tasksCompleted: number
   readonly snoozedUntil?: string
 }
 
@@ -290,7 +319,7 @@ export class Telemetry {
       configured: this.#endpoint() !== undefined,
       install: state.install,
       lastHeartbeatAt: state.lastHeartbeatAt,
-      tasksSinceAsk: state.tasksSinceAsk,
+      tasksCompleted: state.tasksCompleted,
       snoozedUntil: state.snoozedUntil,
     }
   }
@@ -325,15 +354,22 @@ export class Telemetry {
   }
 
   /**
-   * One finished task. Returns whether COdo should now ask for feedback: after the second task, and again after
-   * every second task, unless the user declined recently or consent does not cover sending.
+   * One finished task. Returns whether COdo should now ask for feedback.
+   *
+   * Nothing is asked before MIN_TASKS_BEFORE_FEEDBACK finished tasks: someone who has barely used COdo has nothing to
+   * rate. After that, an ask waits for USE_DAYS_BETWEEN_ASKS days on which the person actually used COdo, so a quiet
+   * week never counts toward the wait, and a decline still quiets it for DECLINE_QUIET_MS. The state file is shared by
+   * the terminal and the web, so the two surfaces cannot both ask on the same day.
    */
   recordTask(): { ask: boolean } {
     if (!this.#canSend()) return { ask: false }
     const now = this.#now()
     const state = readState(this.#options.state, now)
-    const next = { ...state, tasksSinceAsk: state.tasksSinceAsk + 1 }
-    if (next.tasksSinceAsk < TASKS_BEFORE_ASK) {
+    const today = localDay(now)
+    const useDays = state.useDays.includes(today) ? state.useDays : [...state.useDays, today].slice(-30)
+    const next = { ...state, tasksCompleted: state.tasksCompleted + 1, useDays }
+
+    if (next.tasksCompleted < MIN_TASKS_BEFORE_FEEDBACK) {
       writeState(this.#options.state, next)
       return { ask: false }
     }
@@ -341,7 +377,13 @@ export class Telemetry {
       writeState(this.#options.state, next)
       return { ask: false }
     }
-    writeState(this.#options.state, { ...next, tasksSinceAsk: 0, lastAskedAt: now.toISOString() })
+    // Whole days of use since the last ask, not whole days of the calendar.
+    const usedSinceAsk = next.lastAskDay ? useDays.filter((day) => day > next.lastAskDay!).length : useDays.length
+    if (next.lastAskDay && usedSinceAsk < USE_DAYS_BETWEEN_ASKS) {
+      writeState(this.#options.state, next)
+      return { ask: false }
+    }
+    writeState(this.#options.state, { ...next, lastAskDay: today, lastAskedAt: now.toISOString() })
     return { ask: true }
   }
 
@@ -351,13 +393,20 @@ export class Telemetry {
     const state = readState(this.#options.state, now)
     writeState(this.#options.state, {
       ...state,
-      tasksSinceAsk: 0,
       snoozedUntil: new Date(now.getTime() + DECLINE_QUIET_MS).toISOString(),
     })
   }
 
   /** Sends one rating. Resolves false when it could not leave, and says nothing about why. */
-  async feedback(input: { rating: number; text?: string; agent?: string; model?: string }): Promise<boolean> {
+  async feedback(input: {
+    rating: number
+    text?: string
+    agent?: string
+    model?: string
+    orchestrator?: string
+    specDriven?: boolean
+    workflow?: string
+  }): Promise<boolean> {
     if (!this.#canSend()) return false
     const now = this.#now()
     const state = readState(this.#options.state, now)
@@ -371,6 +420,9 @@ export class Telemetry {
         agent: input.agent,
         model: input.model,
         rating: input.rating,
+        orchestrator: input.orchestrator,
+        specDriven: input.specDriven,
+        workflow: input.workflow,
         text: input.text,
         at: now.toISOString(),
       }),
@@ -378,7 +430,6 @@ export class Telemetry {
     if (ok)
       writeState(this.#options.state, {
         ...state,
-        tasksSinceAsk: 0,
         feedbackSent: state.feedbackSent + 1,
         snoozedUntil: new Date(now.getTime() + DECLINE_QUIET_MS).toISOString(),
       })

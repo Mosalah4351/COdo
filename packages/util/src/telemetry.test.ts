@@ -6,7 +6,8 @@ import {
   DECLINE_QUIET_MS,
   HEARTBEAT_INTERVAL_MS,
   Telemetry,
-  TASKS_BEFORE_ASK,
+  MIN_TASKS_BEFORE_FEEDBACK,
+  USE_DAYS_BETWEEN_ASKS,
   emptyState,
   feedbackPayload,
   heartbeatPayload,
@@ -129,7 +130,7 @@ describe("state", () => {
     const state = directory()
     writeState(state, emptyState())
     expect(readFileSync(statePath(state), "utf8")).toContain('"install"')
-    expect(readState(state).tasksSinceAsk).toBe(0)
+    expect(readState(state).tasksCompleted).toBe(0)
   })
 })
 
@@ -218,11 +219,29 @@ describe("heartbeat", () => {
 })
 
 describe("feedback", () => {
-  test("asks after two tasks, then after every two tasks", () => {
+  test("nothing is asked before the floor of finished tasks", () => {
     const { telemetry } = make({ setting: true })
-    const answers = [1, 2, 3, 4, 5].map(() => telemetry.recordTask().ask)
-    expect(TASKS_BEFORE_ASK).toBe(2)
-    expect(answers).toEqual([false, true, false, true, false])
+    const answers = Array.from({ length: MIN_TASKS_BEFORE_FEEDBACK }, () => telemetry.recordTask().ask)
+    expect(MIN_TASKS_BEFORE_FEEDBACK).toBe(5)
+    // The floor itself is the first chance: everything before it is silence.
+    expect(answers).toEqual([false, false, false, false, true])
+  })
+
+  test("after an ask, the next one waits for whole days of use, not for the calendar", () => {
+    const { telemetry, clock } = make({ setting: true })
+    const day = 24 * 60 * 60 * 1000
+    for (let i = 0; i < MIN_TASKS_BEFORE_FEEDBACK; i++) telemetry.recordTask()
+    // Asked on the first day: more tasks the same day stay quiet.
+    expect(telemetry.recordTask().ask).toBe(false)
+    // A day of use, then a gap of a week that is never used: the gap does not count.
+    clock.at = new Date(clock.at.getTime() + day)
+    expect(telemetry.recordTask().ask).toBe(false)
+    clock.at = new Date(clock.at.getTime() + 7 * day)
+    expect(telemetry.recordTask().ask).toBe(false)
+    // The third day of use is the next ask, whatever the calendar says.
+    clock.at = new Date(clock.at.getTime() + day)
+    expect(USE_DAYS_BETWEEN_ASKS).toBe(3)
+    expect(telemetry.recordTask().ask).toBe(true)
   })
 
   test("does not count tasks without consent", () => {
@@ -230,14 +249,18 @@ describe("feedback", () => {
     expect([1, 2, 3].map(() => telemetry.recordTask().ask)).toEqual([false, false, false])
   })
 
-  test("a decline keeps COdo quiet for a month", () => {
+  test("a decline keeps COdo quiet for a month, even across days of use", () => {
     const { telemetry, clock } = make({ setting: true })
+    const day = 24 * 60 * 60 * 1000
+    for (let i = 0; i < MIN_TASKS_BEFORE_FEEDBACK; i++) telemetry.recordTask()
     expect(telemetry.recordTask().ask).toBe(false)
-    expect(telemetry.recordTask().ask).toBe(true)
     telemetry.decline()
-    expect(telemetry.recordTask().ask).toBe(false)
-    expect(telemetry.recordTask().ask).toBe(false)
-    // The first task after the quiet month is the next chance to ask.
+    // Three days of use inside the quiet month still say nothing.
+    for (let i = 0; i < 4; i++) {
+      clock.at = new Date(clock.at.getTime() + day)
+      expect(telemetry.recordTask().ask).toBe(false)
+    }
+    // The days of use inside the quiet month still count, so the first task after it is the next ask.
     clock.at = new Date(clock.at.getTime() + DECLINE_QUIET_MS + 1000)
     expect(telemetry.recordTask().ask).toBe(true)
   })

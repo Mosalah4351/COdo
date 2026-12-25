@@ -77,11 +77,11 @@ export const { use: useTelemetry, provider: TelemetryProvider } = createSimpleCo
             dialog.clear()
             telemetry.decline()
           }}
-          onSubmit={(rating, text) => {
+          onSubmit={(rating, text, orchestrator, specDriven, workflow) => {
             dialog.clear()
-            void telemetry.feedback({ rating, text, agent, model }).then((sent) =>
+            void telemetry.feedback({ rating, text, agent, model, orchestrator, specDriven, workflow }).then((sent) =>
               toast.show({
-                message: sent ? "Thanks, that helps." : "Could not send feedback right now.",
+                message: sent ? "Thanks for your feedback" : "Could not send feedback right now.",
                 variant: sent ? "success" : "warning",
                 duration: 4000,
               }),

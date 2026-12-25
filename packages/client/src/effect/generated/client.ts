@@ -360,6 +360,7 @@ import type {
   TelemetryConsentInput,
   TelemetryConsentOutput,
   TelemetryTaskOutput,
+  TelemetryDeclineOutput,
   TelemetryFeedbackInput,
   TelemetryFeedbackOutput,
   ExperimentalFlagGetInput,
@@ -2235,10 +2236,21 @@ const EndpointTelemetryConsent = (raw: RawClient["server.telemetry"]) => (input:
 const EndpointTelemetryTask = (raw: RawClient["server.telemetry"]) => () =>
   preserveEffect<TelemetryTaskOutput>()(raw["telemetry.task"]({}).pipe(Effect.mapError(mapClientError)))
 
+const EndpointTelemetryDecline = (raw: RawClient["server.telemetry"]) => () =>
+  preserveEffect<TelemetryDeclineOutput>()(raw["telemetry.decline"]({}).pipe(Effect.mapError(mapClientError)))
+
 const EndpointTelemetryFeedback = (raw: RawClient["server.telemetry"]) => (input: TelemetryFeedbackInput) =>
   preserveEffect<TelemetryFeedbackOutput>()(
     raw["telemetry.feedback"]({
-      payload: { rating: input["rating"], text: input["text"], agent: input["agent"], model: input["model"] },
+      payload: {
+        rating: input["rating"],
+        text: input["text"],
+        agent: input["agent"],
+        model: input["model"],
+        orchestrator: input["orchestrator"],
+        specDriven: input["specDriven"],
+        workflow: input["workflow"],
+      },
     }).pipe(Effect.mapError(mapClientError)),
   )
 
@@ -2246,6 +2258,7 @@ const adaptGroupTelemetry = (raw: RawClient["server.telemetry"]) => ({
   status: EndpointTelemetryStatus(raw),
   consent: EndpointTelemetryConsent(raw),
   task: EndpointTelemetryTask(raw),
+  decline: EndpointTelemetryDecline(raw),
   feedback: EndpointTelemetryFeedback(raw),
 })
 

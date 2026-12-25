@@ -1,9 +1,10 @@
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Button } from "@opencode/ui/button"
 import { showToast } from "@opencode/ui/toast"
+import { workflowOptions } from "@/composer/workflow-dialog"
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Textarea } from "@opencode/ui/textarea"
-import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js"
+import { createEffect, createSignal, For, Match, onCleanup, onMount, Show, Switch } from "solid-js"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
 
@@ -28,6 +29,9 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
   const [rating, setRating] = createSignal(0)
   const [note, setNote] = createSignal("")
   const [sending, setSending] = createSignal(false)
+  const [orchestrator, setOrchestrator] = createSignal<string | undefined>(undefined)
+  const [specDriven, setSpecDriven] = createSignal<boolean | undefined>(undefined)
+  const [workflow, setWorkflow] = createSignal<string | undefined>(undefined)
   // The agent and model that ran the task being rated. The terminal sends them with feedback, so the collector
   // reads one shape from both surfaces instead of guessing which one a row came from.
   const [who, setWho] = createSignal<{ agent?: string; model?: string }>({})
@@ -85,77 +89,186 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
     ))
   }
 
+  // The same questions, in the same order, as the terminal's DialogFeedback: the ask, the rating, the orchestrator,
+  // the spec-driven question, the workflow when they said yes, then the note. One step at a time on both surfaces.
   const showFeedback = () => {
     if (dialog.active) return
-    setRating(0)
-    setNote("")
+    const [step, setStep] = createSignal<"ask" | "rate" | "orchestrator" | "spec" | "workflow" | "text">("ask")
+    const [rating, setRating] = createSignal(0)
+    const [note, setNote] = createSignal("")
+    const [orchestrator, setOrchestrator] = createSignal<string | undefined>(undefined)
+    const [specDriven, setSpecDriven] = createSignal<boolean | undefined>(undefined)
+    const [workflow, setWorkflow] = createSignal<string | undefined>(undefined)
+
+    const send = (text: string) => {
+      const value = rating()
+      if (value === 0) return
+      dialog.close()
+      void sdk()
+        ?.api.telemetry
+        .feedback({
+          rating: value,
+          text: text.trim() || undefined,
+          agent: who().agent,
+          model: who().model,
+          orchestrator: orchestrator(),
+          specDriven: specDriven(),
+          workflow: workflow(),
+        })
+        .then(() => showToast({ variant: "success", title: "Thanks for your feedback" }))
+        .catch(() => showToast({ variant: "error", title: "Could not send feedback right now." }))
+    }
+
+    const notNow = () => {
+      dialog.close()
+      void sdk()
+        ?.api.telemetry.decline()
+        .catch(() => undefined)
+    }
+
+    const choice = (label: string, description: string, onClick: () => void) => (
+      <Button variant="outline" size="small" onClick={onClick} title={description}>
+        {label}
+      </Button>
+    )
+
     dialog.show(() => (
       <Dialog size="normal" fit>
         <DialogHeader>
           <DialogTitleGroup
-            title="How is COdo doing?"
-            description="One rating and, if you want, one line on what to improve."
+            title={
+              step() === "ask"
+                ? "Quick feedback?"
+                : step() === "rate"
+                  ? "How is COdo doing?"
+                  : step() === "orchestrator"
+                    ? "Which orchestrator works best for you?"
+                    : step() === "spec"
+                      ? "Did you use spec-driven development?"
+                      : step() === "workflow"
+                        ? "Which workflow did you use?"
+                        : "What can we do to make COdo better?"
+            }
+            description={
+              step() === "ask"
+                ? "Two questions, about ten seconds. It goes straight into what gets built next."
+                : step() === "rate"
+                  ? "One rating and, if you want, one line on what to improve."
+                  : step() === "orchestrator"
+                    ? "Skip it if you have not used one; it only helps us see which ones are worth the work."
+                    : step() === "spec"
+                      ? "Optional. It tells us whether the spec workflow is worth the work."
+                      : step() === "workflow"
+                        ? "The same list the workflow picker offers. Skip it if you would rather not say."
+                        : undefined
+            }
           />
         </DialogHeader>
         <DialogBody>
-          <div class="flex flex-wrap gap-1">
-            <For each={ratings}>
-              {(entry) => (
-                <Button
-                  variant={rating() === entry.value ? "submit" : "outline"}
-                  size="small"
-                  onClick={() => setRating(entry.value)}
-                >
-                  {entry.value} {entry.label}
-                </Button>
-              )}
-            </For>
-          </div>
-          <Textarea
-            rows={2}
-            placeholder="What should COdo do better? (optional)"
-            value={note()}
-            onInput={(event) => setNote(event.currentTarget.value)}
-          />
-          <p class="text-12-regular text-text-muted">
-            Please do not paste code, API keys or anything private. This note is sent as-is.
-          </p>
+          <Switch>
+            <Match when={step() === "ask"}>
+              <div class="flex flex-wrap gap-1">
+                {choice("Sure", "Rate COdo and say what to improve", () => setStep("rate"))}
+                {choice("Not now", "Carry on; COdo will not ask again for a while", notNow)}
+              </div>
+            </Match>
+            <Match when={step() === "rate"}>
+              <div class="flex flex-wrap gap-1">
+                <For each={ratings}>
+                  {(entry) => (
+                    <Button
+                      variant="outline"
+                      size="small"
+                      title={entry.description}
+                      onClick={() => {
+                        setRating(entry.value)
+                        setStep("orchestrator")
+                      }}
+                    >
+                      {entry.value} {entry.label}
+                    </Button>
+                  )}
+                </For>
+              </div>
+            </Match>
+            <Match when={step() === "orchestrator"}>
+              <div class="flex flex-wrap gap-1">
+                <For each={["sec-test", "business", "scrape", "compose"] as const}>
+                  {(name) => (
+                    <Button
+                      variant="outline"
+                      size="small"
+                      onClick={() => {
+                        setOrchestrator(name)
+                        setStep("spec")
+                      }}
+                    >
+                      {name}
+                    </Button>
+                  )}
+                </For>
+                {choice("Skip", "I have not used one, or I would rather not say", () => setStep("spec"))}
+              </div>
+            </Match>
+            <Match when={step() === "spec"}>
+              <div class="flex flex-wrap gap-1">
+                {choice("Yes", "I used a spec workflow", () => {
+                  setSpecDriven(true)
+                  setStep("workflow")
+                })}
+                {choice("No", "I did not", () => {
+                  setSpecDriven(false)
+                  setStep("text")
+                })}
+                {choice("Skip", "Prefer not to say", () => setStep("text"))}
+              </div>
+            </Match>
+            <Match when={step() === "workflow"}>
+              <div class="flex flex-wrap gap-1">
+                <For each={workflowOptions}>
+                  {(entry) => (
+                    <Button
+                      variant="outline"
+                      size="small"
+                      title={entry.description}
+                      onClick={() => {
+                        setWorkflow(entry.id)
+                        setStep("text")
+                      }}
+                    >
+                      {entry.name}
+                    </Button>
+                  )}
+                </For>
+                {choice("Skip", "Prefer not to say", () => setStep("text"))}
+              </div>
+            </Match>
+            <Match when={step() === "text"}>
+              <label class="flex flex-col gap-1 text-12-regular text-text-muted">
+                One line is plenty.
+                <Textarea
+                  rows={2}
+                  placeholder="What should COdo do better?"
+                  value={note()}
+                  onInput={(event) => setNote(event.currentTarget.value)}
+                />
+              </label>
+              <p class="text-12-regular text-text-muted">
+                Please do not paste code, API keys or anything private. This note is sent as-is.
+              </p>
+            </Match>
+          </Switch>
         </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              dialog.close()
-              void sdk()
-                ?.api.telemetry.consent({ enabled: false })
-                .catch(() => undefined)
-            }}
-          >
-            Turn stats off
-          </Button>
-          <Button
-            variant="submit"
-            disabled={rating() === 0 || sending()}
-            onClick={() => {
-              const value = rating()
-              if (value === 0) return
-              setSending(true)
-              dialog.close()
-              void sdk()
-                ?.api.telemetry.feedback({
-                  rating: value,
-                  text: note().trim() || undefined,
-                  agent: who().agent,
-                  model: who().model,
-                })
-                .then(() => showToast({ variant: "success", title: "Thanks, that helps." }))
-                .catch(() => showToast({ variant: "error", title: "Could not send feedback right now." }))
-                .finally(() => setSending(false))
-            }}
-          >
-            Send
-          </Button>
-        </DialogFooter>
+        <Show when={step() === "text"}>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => send("")}>
+              Skip
+            </Button>
+            <Button variant="submit" onClick={() => send(note())}>
+              Send
+            </Button>
+          </DialogFooter>
+        </Show>
       </Dialog>
     ))
   }
