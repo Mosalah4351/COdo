@@ -4,6 +4,50 @@ Release notes for COdo, newest first. COdo is a terminal AI coding agent: you gi
 with parallel agents, and security-tests the change before you commit. It is built on the OpenCode V2 codebase
 (MIT); see NOTICES.md.
 
+## v3.2.0 — 2026-12-26
+
+### COdo can now hear you
+
+- **A question, once, on first run.** COdo asks whether it may send one anonymous ping a day: the version, your OS, and the agent and model names in use. Never your prompts, your code, file paths or repository names. Answer once and every surface remembers it; `codo telemetry off` turns it off at any time.
+- **Feedback where you are working.** After five finished tasks, and then at most once every three days you actually use COdo, it offers one small question: a rating, one line on what would make COdo better, which orchestrator works best for you (sec-test, business, scrape or compose), and whether you used spec-driven development and which workflow. Every question after the rating is optional, and "Not now" keeps it quiet for a month.
+- **It says what happened.** Both the terminal and the web confirm with "Thanks for your feedback", and say plainly when it could not be sent.
+
+### `codo web` is one word now
+
+- Typing **`codo web`** starts the server and opens the browser on the app, already connected. No address to copy, no password to type. (`CODO_NO_OPEN=1` keeps the old behaviour, and it stays quiet when there is no browser.)
+
+### Two new commands
+
+- **`/quality`** runs your repository's own gates over what this session changed: typecheck, lint, tests, build, in the order your package scripts define them. It reports pass, fail with the first error, or not available, then names the defects the gates do not catch. It never edits anything.
+- **`/hygiene`** reads the same change set for what should not ship: debug prints, TODO markers this change added, stray files, secrets, conflict markers, formatting drift.
+
+### The deck
+
+- **The GOAL card opens the goal.** Click it to set, replace or clear the goal, and it writes the same goal the `/goal` command does. The judge row still opens its history.
+- **Changed files open where you expect.** A file in the CHANGES card opens that file in the review panel.
+
+### Bringing your history across
+
+- **`codo sessions import`** brings another install's sessions into this one, with counts and reasons, keeping the directory each session was written in.
+
+### Custom providers, fixed and proven
+
+- Adding a custom OpenAI-compatible provider now saves the key it is given, adds models one at a time as removable rows, and the saved provider survives a restart. A rejected key shows the provider's own message ("invalid api key") instead of a generic failure, and the right key works immediately.
+
+### The web, closer to the terminal
+
+- **@ files in the composer**: type @, pick a file, and the model reads it.
+- **Sessions started in the terminal show up in `codo web`** in the same directory, with their prompts and replies.
+- **A session link to a server this window does not have** now says so with a way home, instead of a crash page.
+- **Notices sit where they belong**: the update notice is out of the conversation and off the composer, and a group of restart notices shows its lines instead of a bare "Updates" heading.
+- **The free provider reads OpenCode**, not COdo, everywhere it is named.
+
+### Layout and terminal polish
+
+- Chat keeps a readable width; the sessions pane gives way first, then the chat shrinks, then the review pane goes under its measured floor.
+- The session tab strip ends titles on an ellipsis, never shrinks a tab below a readable width, and shows how many tabs it could not fit.
+- The dock cards fit their measured width, the sidebar prints the directory once, and the key hints print once.
+
 ## v3.1.5 — 2026-12-18
 
 ### Highlights
