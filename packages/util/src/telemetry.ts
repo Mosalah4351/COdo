@@ -18,7 +18,7 @@ export const CONSENT_DEFAULT: "opt-in" | "opt-out" = "opt-in"
  * Where heartbeats and feedback are posted. Empty until the collector's account exists; an empty endpoint disables
  * sending entirely, so a build with no collector can never phone home.
  */
-export const ENDPOINT = ""
+export const ENDPOINT = "https://codo-collector.mosalah4351.workers.dev/v1/event"
 
 /** Overrides ENDPOINT for one run: a local collector in tests, or a staging worker. */
 export const ENDPOINT_ENV = "CODO_TELEMETRY_ENDPOINT"
@@ -73,6 +73,8 @@ export function resolveConsent(
     readonly setting?: boolean
     readonly recorded?: "on" | "off"
     readonly env?: Readonly<Record<string, string | undefined>>
+  /** Where to post, when a surface or a test needs to decide instead of reading the shipped default. */
+  readonly endpoint?: () => string | undefined
   } = {},
 ): Consent {
   const env = input.env ?? process.env
@@ -262,6 +264,10 @@ export class Telemetry {
     return this.#options.env ?? process.env
   }
 
+  #endpoint(): string | undefined {
+    return this.#options.endpoint ? this.#options.endpoint() : endpoint(this.#env())
+  }
+
   consent(): Consent {
     const state = readState(this.#options.state, this.#now())
     return resolveConsent({ setting: this.#options.setting?.(), recorded: state.consent, env: this.#env() })
@@ -281,7 +287,7 @@ export class Telemetry {
       enabled: consent.enabled,
       decided: consent.decided,
       reason: consent.reason,
-      configured: endpoint(this.#env()) !== undefined,
+      configured: this.#endpoint() !== undefined,
       install: state.install,
       lastHeartbeatAt: state.lastHeartbeatAt,
       tasksSinceAsk: state.tasksSinceAsk,
@@ -291,7 +297,7 @@ export class Telemetry {
 
   /** Whether this launch is allowed to send anything at all. */
   #canSend(): boolean {
-    return this.consent().enabled && endpoint(this.#env()) !== undefined
+    return this.consent().enabled && this.#endpoint() !== undefined
   }
 
   /** Once a day, at most, and only when the user's consent covers it. Resolves to what actually happened. */
@@ -312,7 +318,7 @@ export class Telemetry {
       model: input.model,
       at: now.toISOString(),
     })
-    const ok = await this.#send()(endpoint(this.#env())!, payload)
+    const ok = await this.#send()(this.#endpoint()!, payload)
     if (!ok) return "failed"
     writeState(this.#options.state, { ...state, lastHeartbeatAt: now.toISOString() })
     return "sent"

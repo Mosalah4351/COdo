@@ -178,6 +178,7 @@ describe("heartbeat", () => {
       version: "3.1.7",
       channel: "stable",
       env: {},
+      endpoint: () => undefined,
       send: (async (url: string, payload: Record<string, string | number>) => {
         sent.push({ url, payload })
         return true
