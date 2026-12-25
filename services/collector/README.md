@@ -41,6 +41,16 @@ The collector never reads a prompt, a file, a path, a repository name or a model
 them: `heartbeatPayload` and `feedbackPayload` in `packages/util/src/telemetry.ts` are the whole of what leaves a
 machine.
 
+## GET / (the dashboard)
+
+The Worker serves a self-contained HTML dashboard at `/`: one file, no CDN, no external assets, dark in COdo's purple
+and green, with active today, active 7 days, total installs, the rating distribution and the three breakdowns as
+bars. It fetches `/stats` itself and refreshes once a minute, so the page and the JSON can never disagree. It renders
+zeros as zeros, so an empty collector still looks deliberate.
+
+The page shows counts only. The free-text notes are deliberately not on it: anyone with the URL can read it, and the
+notes live in the KV dashboard. A key-protected notes view is possible but is not built.
+
 ## GET /stats
 
 Counts only, no install ids and no per-install rows, so it can be opened in a browser:
