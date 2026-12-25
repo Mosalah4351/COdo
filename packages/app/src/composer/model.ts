@@ -589,6 +589,113 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
   })
 
   Object.defineProperty(controller, "model", { get: () => adapter.controls().model })
+  // The picker module is loaded when it is opened and never before: importing it into this file statically is what
+  // crashed the session route on Dec 18, so the dialog, its four options and their wording all live behind the import.
+  type WorkflowChoice = "gsd" | "speckit" | "gstack" | "vibe"
+  type WorkflowScope = "local" | "global"
+  const WORKFLOW_NAMES: Record<WorkflowChoice, string> = {
+    gsd: "GSD",
+    speckit: "Spec Kit",
+    gstack: "GStack",
+    vibe: "Vibe Mode",
+  }
+
+  // The TUI's "Select development workflow". The picker only chooses; the install runs on the server through the
+  // /workflow-set command, so a new-session screen and an open session take the same path.
+  const [workflow, setWorkflowState] = createSignal<{ name: string; scope?: "local" | "global" } | undefined>()
+
+  const readWorkflow = async (sessionID: string) => {
+    const session = await serverSDK.api.session.get({ sessionID })
+    data.session.remember(session)
+    const picked = (session.metadata as { workflow?: { id?: string; scope?: string } } | undefined)?.workflow
+    const name = picked?.id ? WORKFLOW_NAMES[picked.id as WorkflowChoice] : undefined
+    setWorkflowState(
+      name ? { name, scope: picked?.scope === "global" ? "global" : picked?.scope === "local" ? "local" : undefined } : undefined,
+    )
+  }
+
+  const setWorkflow = (choice: WorkflowChoice, scope?: WorkflowScope) => {
+    const text = `/workflow-set ${choice}${choice === "gsd" ? ` ${scope ?? "local"}` : ""}`
+    const name = WORKFLOW_NAMES[choice] ?? choice
+    const skills = choice === "gsd" ? (scope === "global" ? "~/.agents/skills" : ".agents/skills") : undefined
+
+    // Inside a session the command goes straight to the server: nothing the composer holds can be sent by mistake.
+    if (adapter.kind === "active-session") {
+      // The session's own API, not the adapter's: the adapter carries no command channel, so reading it here threw
+      // on the click and the picker closed having written nothing.
+      const active = adapter.session()
+      const sessionID = active.id
+      void active.api
+        .command({ sessionID, name: "workflow-set", text: text.slice("/workflow-set".length).trim() })
+        .then(
+          () => {
+            setWorkflowState({ name, scope: choice === "gsd" ? (scope ?? "local") : undefined })
+            void readWorkflow(sessionID)
+            showToast({
+              variant: "success",
+              title: `Workflow set: ${name}`,
+              description: skills ? `Skills installed in ${skills}` : "COdo follows it for this and later sessions",
+            })
+          },
+          (cause: unknown) =>
+            showToast({ variant: "error", title: "Workflow not set", description: formatServerError(cause) }),
+        )
+      return
+    }
+
+    // A new-session screen has no session yet, so the command starts one: put it in the composer and send it once the
+    // picker has closed and the write has landed.
+    const value = [{ type: "text" as const, content: text, start: 0, end: text.length }]
+    prompt.set(value, text.length)
+    setTimeout(() => {
+      prompt.set(value, text.length)
+      void submission.submit(new Event("submit"))
+    }, 350)
+  }
+
+  const openWorkflowPicker = () =>
+    void import("./workflow-dialog").then(({ DialogWorkflow }) =>
+      dialog.show(() =>
+        createComponent(DialogWorkflow, {
+          onSelect: (choice, scope) => {
+            dialog.close()
+            setWorkflow(choice, scope)
+          },
+        }),
+      ),
+    )
+
+  // Published after the signal and the picker exist: reading them here earlier threw before the route could render.
+  Object.defineProperty(controller, "workflow", { value: workflow })
+  Object.defineProperty(controller, "openWorkflowPicker", { value: openWorkflowPicker })
+
+  // A session that already carries a workflow shows it on open, so a reload does not lose the chip.
+  createEffect(
+    on(
+      () => (adapter.kind === "active-session" ? adapter.session().id : undefined),
+      (sessionID) => {
+        if (sessionID) void readWorkflow(sessionID)
+      },
+    ),
+  )
+
+  command.register("composer-workflow", () => [
+    {
+      id: "workflow.select",
+      title: "Select development workflow",
+      description: "GSD, Spec Kit, GStack or Vibe Mode",
+      category: "Workflow",
+      slash: "workflow",
+      slashArguments: true,
+      onSelect: (_source, input) => {
+        const [word, scope] = (input ?? "").trim().toLowerCase().split(/\s+/)
+        const chosen = word && word in WORKFLOW_NAMES ? (word as WorkflowChoice) : undefined
+
+        if (chosen) return setWorkflow(chosen, scope === "global" ? "global" : "local")
+        openWorkflowPicker()
+      },
+    },
+  ])
 
   command.register("composer-editor", () => [
     {

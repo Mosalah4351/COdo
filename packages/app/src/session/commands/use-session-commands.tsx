@@ -631,7 +631,8 @@ export const useSessionCommands = (actions: SessionCommandContext) => {
         id: "file.open",
         title: language.t("command.file.open"),
         description: language.t("palette.search.placeholder"),
-        keybind: "mod+p",
+        // Ctrl+P belongs to the palette; opening a file keeps its own key, and stays in the palette either way.
+        keybind: "mod+alt+p",
         slash: "open",
         onSelect: openFile,
       }),

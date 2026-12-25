@@ -32,7 +32,11 @@ export function sessionTabComplete(unread: SessionTabUnread | undefined, busy: b
 
 export const SESSION_TAB_WIDTH = 22
 export const SESSION_TAB_MAX_WIDTH = 32
-export const SESSION_TAB_MIN_WIDTH = 8
+// A tab narrower than this cuts every title to the same unreadable stub, so the strip shows fewer tabs and
+// hides the rest behind its overflow markers instead.
+// A tab narrower than this cuts every title to the same unreadable stub, so the strip shows fewer tabs and
+// hides the rest behind its overflow markers instead. It covers the number prefix a tab draws beside its title.
+export const SESSION_TAB_MIN_WIDTH = 15
 // Overflow markers reserve one gap cell beside the arrow and count, e.g. "‹12 " and " 12›".
 export const sessionTabOverflowWidth = (count: number) => String(count).length + 2
 
@@ -186,14 +190,17 @@ export function adaptiveSessionTabLayout(
   if (tabs.length === 0) return { tabs: [], widths: [], before: 0, after: 0, start: 0, total: 0 }
 
   const activeIndex = tabs.findIndex((tab) => tab.sessionID === active)
+  // Each tab costs more than its content: the strip draws a separator and spacing beside every tab, so counting
+  // only the content width lets tabs through that the strip then cuts at its right edge.
+  const perTab = SESSION_TAB_MIN_WIDTH + 3
   const fit = (width: number) =>
     Math.min(
       tabs.length,
       Math.max(
         1,
         activeIndex === -1
-          ? Math.floor(Math.max(0, width) / SESSION_TAB_MIN_WIDTH)
-          : 1 + Math.floor((Math.max(0, width) - SESSION_TAB_WIDTH) / SESSION_TAB_MIN_WIDTH),
+          ? Math.floor(Math.max(0, width) / perTab)
+          : 1 + Math.floor((Math.max(0, width) - SESSION_TAB_WIDTH - 1) / perTab),
       ),
     )
   const solve = (count: number, start: number, attempts: number): { count: number; start: number } => {

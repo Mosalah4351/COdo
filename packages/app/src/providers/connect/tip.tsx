@@ -37,6 +37,8 @@ export function ProviderTip(props: {
   tip: ReturnType<typeof createProviderTip>
   selection?: ModelSelection
   onDone?: () => void
+  /** Insets that centre the tip over a column narrower than the surface, in pixels. */
+  align?: { left: number; right: number }
 }) {
   const language = useLanguage()
   const dialog = useDialog()
@@ -70,7 +72,18 @@ export function ProviderTip(props: {
 
   return (
     <Show when={presence.present()}>
-      <div class="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-10">
+      <div
+        class={
+          props.align
+            ? "pointer-events-none absolute inset-x-0 bottom-4 flex justify-center"
+            : "pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-10"
+        }
+        style={
+          props.align
+            ? { "padding-left": `${props.align.left}px`, "padding-right": `${props.align.right}px` }
+            : undefined
+        }
+      >
         <div
           ref={setRef}
           data-component="new-session-tip"

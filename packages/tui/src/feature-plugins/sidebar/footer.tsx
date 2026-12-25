@@ -1,11 +1,10 @@
 import { useLegacyTheme } from "../../context/theme-compat"
 import { Plugin } from "@opencode/plugin/tui"
-import { createMemo, For, Show } from "solid-js"
+import { createMemo, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
 import { usePromptMove } from "../../component/prompt/move"
 import { hasConnectedProvider } from "../../util/connected-provider"
-import { SESSION_SIDEBAR_WIDTH } from "../../ui/layout"
 import { stringWidth } from "../../util/string-width"
 
 // A path that does not fit moves to the next line at a separator, never in the middle of a segment.
@@ -78,7 +77,7 @@ export function SidebarOnboarding(props: { context: Plugin.Context; sessionID: s
               ✕
             </text>
           </box>
-          <text fg={props.context.theme.text.muted}>OpenCode includes free models so you can start immediately.</text>
+          <text fg={props.context.theme.text.muted}>COdo includes free models so you can start immediately.</text>
           <text fg={props.context.theme.text.muted}>
             Connect from 75+ providers to use other models, including Claude, GPT, Gemini etc
           </text>
@@ -109,57 +108,22 @@ function SidebarFooter(props: { context: Plugin.Context; sessionID: string }) {
     directory: () => props.context.location?.directory,
     onMove: () => void move.open(),
   })
-  const directory = createMemo(() => {
-    if (!props.context.location) return undefined
-    const value = props.context.ui.format.path(props.context.location.directory)
-    const branch = props.context.data.location.vcs.info(props.context.location)?.branch.current
-    return branch ? `${value}:${branch}` : value
-  })
-  // The bar names the working directory, home-relative, instead of the word "local".
-  const directoryLabel = createMemo(() => {
-    if (!props.context.location) return undefined
-    return props.context.ui.format.path(props.context.location.directory)
-  })
   return (
     <box gap={1}>
       <SidebarOnboarding context={props.context} sessionID={props.sessionID} />
-      <Show when={directory()}>
-        {(value) => (
-          <box
-            id="sidebar.footer.location"
-            onMouseOver={actions.onMouseOver}
-            onMouseOut={actions.onMouseOut}
-            onMouseUp={actions.onMouseUp}
-          >
-            {/* The path wraps onto another line at a separator rather than being cut in the middle. */}
-            <box flexDirection="column">
-              <For each={wrapPath(value(), SESSION_SIDEBAR_WIDTH - 6)}>
-                {(line) => (
-                  <text
-                    fg={actions.hovered() ? props.context.theme.text.base : props.context.theme.text.muted}
-                    wrapMode="none"
-                  >
-                    {line}
-                  </text>
-                )}
-              </For>
-            </box>
-          </box>
-        )}
-      </Show>
-      <box flexDirection="row" gap={1}>
+      {/* The working directory is printed once, by the prompt footer (path:branch). This row keeps the
+          mark and the move-directory action, not a second copy of the path. */}
+      <box
+        id="sidebar.footer.brand"
+        flexDirection="row"
+        gap={1}
+        onMouseOver={actions.onMouseOver}
+        onMouseOut={actions.onMouseOut}
+        onMouseUp={actions.onMouseUp}
+      >
         <text fg={legacy.primary}>▌</text>
         <text fg={props.context.theme.text.base}>COdo</text>
         <text fg={legacy.primary}>▐</text>
-        <box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
-          <For each={wrapPath(directoryLabel() ?? "local", SESSION_SIDEBAR_WIDTH - 16)}>
-            {(line) => (
-              <text fg={props.context.theme.text.muted} wrapMode="none">
-                {line}
-              </text>
-            )}
-          </For>
-        </box>
       </box>
     </box>
   )

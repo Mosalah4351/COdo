@@ -119,9 +119,13 @@ export function SettingsAboutUpdate(props: { active: boolean }) {
     return connection ? ServerConnection.http(connection) : undefined
   })
 
+  // `initialValue` puts the resource in the ready state from the first render. Without it every read of the
+  // resource suspends, and this surface has no Suspense boundary, so opening About painted nothing until the
+  // version check settled (about ten seconds on a cold server).
   const [state] = createResource(
     () => (props.active && http() ? { http: http()!, nonce: nonce() } : undefined),
     (target) => loadUpdateState(target.http),
+    { initialValue: undefined },
   )
 
   const install = async (approval: string) => {
@@ -136,8 +140,13 @@ export function SettingsAboutUpdate(props: { active: boolean }) {
     setNonce((value) => value + 1)
   }
 
+  // Read the resource through its non-suspending accessor: reading `state()` while the version check is in
+  // flight suspends the whole settings surface, which has no boundary here, so About used to render blank
+  // until the request settled.
+  const snapshot = () => state.latest
+
   const open = () => {
-    const current = state()
+    const current = snapshot()
     if (!current) return
     dialog.show(() => (
       <DialogCodoUpdate state={current} onInstall={install} onCancel={() => dialog.close()} />
@@ -146,17 +155,17 @@ export function SettingsAboutUpdate(props: { active: boolean }) {
 
   return (
     <div class="flex w-full flex-col items-center gap-1 text-center" data-slot="settings-about-update">
-      <Show when={state() && state()!.latest && state()!.latest !== state()!.current} fallback={
+      <Show when={snapshot()?.latest && snapshot()!.latest !== snapshot()!.current} fallback={
         <span class="text-14-regular text-text-weak">
-          {state.loading ? "Checking for updates…" : (state()?.reason ?? "COdo is up to date.")}
+          {state.loading ? "Checking for updates…" : (snapshot()?.reason ?? "COdo is up to date.")}
         </span>
       }>
         <span class="text-14-regular text-text-base">
-          COdo {state()!.latest} is available. You are on {state()!.current}.
+          COdo {snapshot()!.latest} is available. You are on {snapshot()!.current}.
         </span>
         <div class="flex w-full justify-center gap-2 pt-1">
-          <Button variant="contrast" size="large" disabled={!state()!.installable} onClick={open}>
-            Update to {state()!.latest}
+          <Button variant="contrast" size="large" disabled={!snapshot()!.installable} onClick={open}>
+            Update to {snapshot()!.latest}
           </Button>
         </div>
       </Show>

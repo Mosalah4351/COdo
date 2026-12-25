@@ -118,6 +118,9 @@
 [data-component="codo-deck"] [data-add] { color: #39ff14; font-weight: 600; }
 [data-component="codo-deck"] [data-del] { color: #ff2a4b; font-weight: 600; }
 
+[data-component="codo-deck"] [data-card="changes"] {
+  container-type: inline-size;
+}
 [data-component="codo-deck"] [data-slot="files"] {
   margin: 0;
   padding: 0;
@@ -127,9 +130,65 @@
   color: var(--v2-text-text-base);
 }
 [data-component="codo-deck"] [data-slot="files"] li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+/* Narrow, with the review panel open, the row keeps its one line and gives up the counts instead: the panel beside it
+   already prints them, and the header keeps the total. The name stays readable with its extension, never stacked. */
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file-name-narrow"] {
+  display: none;
+}
+@container (max-width: 210px) {
+  [data-component="codo-deck"] [data-slot="files"] [data-slot="file-stat"] {
+    display: none;
+  }
+  [data-component="codo-deck"] [data-slot="files"] [data-slot="file-name"] {
+    display: none;
+  }
+  [data-component="codo-deck"] [data-slot="files"] [data-slot="file-name-narrow"] {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+/* The row is the control: a click opens that file in the review panel. */
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file"] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file"]:hover,
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file"]:focus-visible {
+  background: var(--v2-background-bg-layer-02, rgba(255, 255, 255, 0.06));
+  outline: none;
+}
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file-name"] {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Each file carries its own count, so a list of files says which one is the big one. */
+[data-component="codo-deck"] [data-slot="files"] [data-slot="file-stat"] {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 [data-component="codo-deck"] [data-slot="row"] {
@@ -226,8 +285,17 @@
    it on the right. It takes the space left next to the workbench pane instead. */
 [data-slot="session-chat-panel"] {
   max-width: 100%;
-  flex: 1 1 0%;
+  /* The chat panel's width is computed by session-panel-width.ts and written inline, and the divider drag writes the
+     same number. Growing it from a zero basis threw that width away: the row was always an even split, so the drag
+     did nothing and the transcript kept less than the layout gave it. */
+  flex: 0 1 auto;
   min-width: 0;
+}
+
+/* The update notice is fixed to the window's corner, which puts it on an open review panel's header. The session
+   screen publishes the panel's width here, so the notice keeps clear of it and lands over the chat instead. */
+[data-slot="codo-update-notice"] {
+  inset-inline-end: calc(var(--codo-side-panel-inset, 0px) + 16px);
 }
 
 /* Folding the deck: the cards animate shut on height and opacity together, and the space they used goes back to the
@@ -299,4 +367,10 @@
   [data-slot="deck-toggle"] svg {
     transition: none;
   }
+}
+
+/* A broken MCP server is the state that costs him time, so it reads in red beside the count. */
+[data-component="codo-deck"] [data-slot="mcp-failed"] {
+  color: var(--v2-state-fg-danger, #ff4d4d);
+  font-size: 11px;
 }

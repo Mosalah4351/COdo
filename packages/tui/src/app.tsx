@@ -109,6 +109,7 @@ import { PromptRefProvider, usePromptRef } from "./context/prompt"
 import { Config, ConfigProvider, useConfig } from "./config"
 import { newSessionLocation } from "./config/new-session-location"
 import { UpdateNotificationProvider, type UpdateSource } from "./context/update-notification"
+import { TelemetryProvider } from "./context/telemetry"
 import { createCodoUpdateSource } from "./update/codo-update"
 import { PluginProvider, usePlugin, type PackageSource } from "./plugin/context"
 import { localPluginDirectories } from "./plugin/discovery"
@@ -448,14 +449,16 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                                                       <EditorContextProvider>
                                                                         <AttentionProvider>
                                                                           <UpdateNotificationProvider updater={updater} current={input.app.version}>
-                                                                            <PanelProvider>
+                                                                            <TelemetryProvider>
+                                                                              <PanelProvider>
                                                                               <PluginProvider
                                                                                 packages={input.packages}
                                                                                 directories={pluginDirectories}
                                                                               >
                                                                                 <App />
                                                                               </PluginProvider>
-                                                                            </PanelProvider>
+                                                                              </PanelProvider>
+                                                                            </TelemetryProvider>
                                                                           </UpdateNotificationProvider>
                                                                         </AttentionProvider>
                                                                       </EditorContextProvider>

@@ -77,6 +77,8 @@ export function HomeView(props: {
   providerTip?: boolean
 }) {
   const mobile = createMediaQuery("(max-width: 767px)")
+  // The sessions column beside the welcome pane only exists at lg and up.
+  const wide = createMediaQuery("(min-width: 1024px)")
   // Between md and lg the projects column has no room beside the sessions, so the picker moves into the search field.
   const tablet = createMediaQuery("(min-width: 768px) and (max-width: 1023px)")
   const scoped = () => props.projectScope || tablet()
@@ -174,7 +176,15 @@ export function HomeView(props: {
           </div>
         </ScrollView>
         <Show when={props.providerTip}>
-          <HomeProviderTip />
+          {/* The tip sits under the welcome pane, so it centres on the same content column rather than on the
+              whole surface, which would put it half a sessions column to the left of the hero. */}
+          <HomeProviderTip
+            align={
+              wide() && workbenchOn() && !scoped()
+                ? { left: settings.appearance.workbenchPaneWidth() + 48, right: 24 }
+                : undefined
+            }
+          />
         </Show>
       </div>
       <div class="hidden shrink-0 px-3 py-2 md:block lg:hidden" classList={{ "!hidden": props.projectScope }}>
@@ -191,7 +201,7 @@ export function HomeView(props: {
 }
 
 // Home sits outside any server's context, so the tip reads the current server's default Location.
-function HomeProviderTip() {
+function HomeProviderTip(props: { align?: { left: number; right: number } }) {
   const servers = useServers()
   const server = createMemo(() => servers.list.find(servers.current))
 
@@ -199,14 +209,14 @@ function HomeProviderTip() {
     <Show when={server()} keyed>
       {(conn) => (
         <ServerProvider conn={conn}>
-          <HomeProviderTipContent />
+          <HomeProviderTipContent align={props.align} />
         </ServerProvider>
       )}
     </Show>
   )
 }
 
-function HomeProviderTipContent() {
+function HomeProviderTipContent(props: { align?: { left: number; right: number } }) {
   const tip = createProviderTip(() => undefined)
 
   return (
@@ -216,7 +226,7 @@ function HomeProviderTipContent() {
         data-visible={tip.visible()}
         class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-v2-background-bg-base from-40% to-transparent opacity-0 transition-opacity duration-[250ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] data-[visible=true]:opacity-100 motion-reduce:transition-none"
       />
-      <ProviderTip tip={tip} />
+      <ProviderTip tip={tip} align={props.align} />
     </>
   )
 }

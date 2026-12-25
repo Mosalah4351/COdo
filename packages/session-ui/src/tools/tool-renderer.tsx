@@ -438,8 +438,12 @@ export function CurrentContextToolGroup(props: {
     return contextGroupLabel(props.parts, i18n, data.flag("full_codemode"))
   })
 
+  // A group that holds nothing but notices has no tool call to summarize, so its trigger reads "Updates" and its closed
+  // state would leave that word standing over nothing. It shows its notices instead.
+  const noticesOnly = createMemo(() => props.parts.length > 0 && props.parts.every((part) => part.type === "notice"))
+
   const items = createMemo(() =>
-    (props.open ? props.parts : []).reduce<
+    (props.open || noticesOnly() ? props.parts : []).reduce<
       (SessionMessageAssistantTool[] | Exclude<ContextGroupPart, SessionMessageAssistantTool>)[]
     >((groups, tool) => {
       if (tool.type !== "tool") {
@@ -530,7 +534,7 @@ export function CurrentContextToolGroup(props: {
         compact
         hasContent
         allowOpenWhilePending
-        open={props.open}
+        open={props.open || noticesOnly()}
         onOpenChange={change}
         trigger={
           <div data-component="context-tool-group-trigger" aria-label={label().text}>

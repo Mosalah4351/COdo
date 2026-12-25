@@ -10,6 +10,8 @@ import { CodoConfetti } from "@/components/codo-confetti"
 import "./codo-deck.css"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useCodoStatus } from "@/session/codo-status"
+import { usePluginHost } from "@/runtime/plugin/host"
+import { usePluginAttachment } from "@/runtime/plugin/attachment"
 
 // COdo dock: the goal and smart-judge state of a session, ported from the TUI dock
 // (packages/tui/src/feature-plugins/codo/dock.tsx). Fetches through each plugin's RPC and
@@ -59,8 +61,10 @@ export function useCodoState(sessionID: Accessor<string | undefined>, directory:
       setJudge(event.data.state ?? undefined)
     }),
   )
+  // The directory is what the read is addressed to, so a session that arrives before its location does reloads once
+  // the location is known: without it the read lands on the server's default location and finds nothing.
   createEffect(
-    on(sessionID, (id) => {
+    on([sessionID, directory], ([id]) => {
       setGoal(undefined)
       setJudge(undefined)
       if (id) load(id)
@@ -71,9 +75,9 @@ export function useCodoState(sessionID: Accessor<string | undefined>, directory:
 }
 
 export function goalLabel(t: (key: string) => string | undefined, goal: Goal.State) {
-  if (goal.status === "complete") return t("codo.dock.goal.met")
-  if (goal.status === "paused") return t("codo.dock.goal.paused")
-  return t("codo.dock.goal.active")
+  if (goal.status === "complete") return t("codo.status.goal.met")
+  if (goal.status === "paused") return t("codo.status.goal.paused")
+  return t("codo.status.goal.active")
 }
 
 export function judgeLabel(t: (key: string) => string | undefined, judge: SmartJudge.State) {
@@ -100,7 +104,10 @@ export function judgeStatusClass(judge: SmartJudge.State) {
 }
 
 
-type ChangedFile = { file: string; additions: number; deletions: number }
+// One row of the review panel's change set: the same diff rows the panel lists, so the card and the panel beside it
+// never disagree. A folder row is the panel's folded untracked directory, which ends in "/" and carries no counts.
+type ChangedFile = { file: string; additions: number; deletions: number; status?: string }
+type ReviewDiffRow = ChangedFile & { patch?: string; more?: boolean }
 
 // The COdo deck: three cards above the composer, the web counterpart of the TUI dock. GOAL shows the goal and the
 // judge, CHANGES the files the session touched in the working tree, TOOLS the MCP servers and the permission switch.
@@ -131,6 +138,29 @@ export function CodoDock(props: {
     ),
   )
 
+  const host = usePluginHost()
+  const attachment = usePluginAttachment()
+
+  // A changed file opens in the review panel on that file's diff, through the review plugin's own link handler: it
+  // opens the panel and focuses the file in the panel's existing selection, so the deck adds no second selection
+  // model. The link carries the review origin and the mounted session ref, which is what that handler routes on.
+  const openFile = (path: string) => {
+    const session = attachment.current()
+
+    if (session) host.links.open({ href: path, origin: "review", session })
+  }
+
+  // The GOAL card opens the goal dialog: the card states the goal, so clicking it is where a goal is set or replaced.
+  const openGoal = () => {
+    const sessionID = props.sessionID()
+    if (!sessionID) return
+    void import("@/session/codo-goal-dialog").then((x) => {
+      dialog.show(() => (
+        <x.DialogCodoGoal sessionID={sessionID} objective={goal()?.objective} onClose={() => dialog.close()} />
+      ))
+    })
+  }
+
   const openHistory = () => {
     const sessionID = props.sessionID()
     if (!sessionID) return
@@ -139,14 +169,23 @@ export function CodoDock(props: {
     })
   }
 
-  // Working-tree changes: refreshed when the goal or judge moves and on a slow timer while the deck is visible.
+  // The change set the review panel shows, read the way that panel reads it (the working-tree diff, untracked
+  // folders folded into one row each), refreshed when the goal or judge moves and on a slow timer while the deck is
+  // visible. Counting `vcs.status` instead put a different number on screen than the panel beside it.
   const refresh = () => {
     const directory = props.directory()
     if (!directory) return
-    void sdk.api.vcs.status({ location: { directory } }).then(
-      (r) => setChanges(r.data as ChangedFile[]),
-      () => undefined,
-    )
+    void sdk.api.vcs
+      .diff({ location: { directory }, mode: "working", untracked: "folders" })
+      .then(
+        (r) =>
+          setChanges(
+            ((r.data ?? []) as ReviewDiffRow[])
+              .filter((row) => typeof row.file === "string" && !row.more)
+              .map(({ file, additions, deletions, status }) => ({ file, additions, deletions, status })),
+          ),
+        () => undefined,
+      )
   }
   createEffect(on([props.directory, goal, judge], refresh))
   const timer = setInterval(() => !document.hidden && refresh(), 6000)
@@ -181,6 +220,12 @@ export function CodoDock(props: {
     return undefined
   }
 
+  // The card is narrow, so a name loses characters, never its extension: the path gives way first, then the middle
+  // of the name, keeping its last characters (extension included) so a row still says which file it is.
+  // The narrow row keeps the file's own name and lets the card wrap it: a middle ellipsis in the middle of a
+  // filename is the one thing that makes a changed-file list unreadable.
+  const fileLabel = (file: string) => file.split("/").pop() ?? file
+
   const added = () => changes().reduce((n, f) => n + f.additions, 0)
   const removed = () => changes().reduce((n, f) => n + f.deletions, 0)
 
@@ -205,7 +250,19 @@ export function CodoDock(props: {
         </button>
       </div>
       <div data-component="codo-deck" data-collapsed={deckOpen() ? undefined : ""}>
-        <section data-card="goal" data-met={met() ? "" : undefined}>
+        <section
+          data-card="goal"
+          data-met={met() ? "" : undefined}
+          role="button"
+          tabindex="0"
+          aria-label="Open the goal dialog"
+          onClick={openGoal}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return
+            event.preventDefault()
+            openGoal()
+          }}
+        >
           <header>
             <span data-slot="title"><span data-slot="glyph" data-card="goal">◎</span>Goal</span>
             <Show when={goal()}>{(g) => <span data-slot="chip" data-status={g().status}>{goalLabel(t, g())}</span>}</Show>
@@ -217,7 +274,16 @@ export function CodoDock(props: {
             <Show when={goal()}>{(g) => <p data-slot="text" title={g().objective}>{g().objective}</p>}</Show>
             <Show when={judge()}>
               {(j) => (
-                <button type="button" data-slot="judge" onClick={openHistory} aria-label={t("codo.history.open")}>
+                <button
+                  type="button"
+                  data-slot="judge"
+                  onClick={(event) => {
+                    // The card itself opens the goal dialog; the judge row keeps its own history dialog.
+                    event.stopPropagation()
+                    openHistory()
+                  }}
+                  aria-label={t("codo.history.open")}
+                >
                   <span class={judgeStatusClass(j())}>{judgeLabel(t, j())}</span>
                   <span data-slot="muted">{j().condition}</span>
                 </button>
@@ -235,9 +301,36 @@ export function CodoDock(props: {
               </span>
             </Show>
           </header>
-          <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes yet</p>}>
+          <Show when={changes().length > 0} fallback={<p data-slot="muted">No changes in the working tree</p>}>
             <ul data-slot="files">
-              <For each={changes().slice(0, 3)}>{(f) => <li title={f.file}>{f.file}</li>}</For>
+              <For each={changes().slice(0, 3)}>
+                {(f) => (
+                  <li title={f.file}>
+                    {/* A folded untracked folder is listed so the card counts what the panel counts, but the panel's
+                        tree is where folders are opened: a click here would have nowhere to land. */}
+                    <Show
+                      when={!f.file.endsWith("/")}
+                      fallback={
+                        <span data-slot="file" data-folder-row>
+                          <span data-slot="file-name">{f.file}</span>
+                          <span data-slot="file-name-narrow">{fileLabel(f.file)}</span>
+                          <span data-slot="file-stat">
+                            <b data-folder>folder</b>
+                          </span>
+                        </span>
+                      }
+                    >
+                      <button type="button" data-slot="file" onClick={() => openFile(f.file)} title={f.file}>
+                        <span data-slot="file-name">{f.file}</span>
+                        <span data-slot="file-name-narrow">{fileLabel(f.file)}</span>
+                        <span data-slot="file-stat">
+                          <b data-add>+{f.additions}</b> <b data-del>−{f.deletions}</b>
+                        </span>
+                      </button>
+                    </Show>
+                  </li>
+                )}
+              </For>
             </ul>
             <Show when={changes().length > 3}>
               <p data-slot="muted">+{changes().length - 3} more</p>
@@ -252,6 +345,13 @@ export function CodoDock(props: {
           <button type="button" data-slot="row" onClick={status.openMcp}>
             <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
             <span>{status.mcpServers().length} MCP</span>
+            {/* The terminal names the servers that failed or need a sign-in, in red; a server that is down costs him
+                time, so the count is here rather than only inside the dialog. */}
+            <Show when={status.mcpFailed() > 0}>
+              <span data-slot="mcp-failed" title="MCP servers that failed or need a sign-in">
+                {status.mcpFailed()} failed
+              </span>
+            </Show>
             <Icon name="chevron-right" class="ms-auto size-3.5 text-v2-icon-icon-muted" />
           </button>
           <div data-slot="row" title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}>

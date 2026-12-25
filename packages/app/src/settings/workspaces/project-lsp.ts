@@ -2,8 +2,9 @@ import type { ConfigEntry } from "@opencode/client/promise"
 
 type ConfiguredServer = { name: string; disabled: boolean; extensions: readonly string[] }
 
-export function configuredLanguageServers(entries: readonly ConfigEntry[]) {
-  const state = entries.reduce(
+export function configuredLanguageServers(entries: readonly ConfigEntry[] | undefined) {
+  // The status bar reads this from a resource that is still loading on the first render of a session.
+  const state = (entries ?? []).reduce(
     (state, entry) => {
       if (entry.type !== "document" || entry.info.lsp === undefined) return state
       const config = entry.info.lsp

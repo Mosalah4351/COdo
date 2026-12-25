@@ -333,6 +333,20 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       description: "List all available models",
       globalFlags: ServerFlags,
     }),
+    Spec.make("telemetry", {
+      description: "Show or change anonymous usage statistics",
+      commands: [
+        Spec.make("status", {
+          description: "Show whether COdo sends anonymous usage, and when it last did",
+        }),
+        Spec.make("on", {
+          description: "Send one anonymous ping a day, plus the feedback you choose to send",
+        }),
+        Spec.make("off", {
+          description: "Stop sending anything from this machine",
+        }),
+      ],
+    }),
     Spec.make("stats", {
       description: "Show shareable usage statistics",
       globalFlags: ServerFlags,
@@ -491,11 +505,27 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
           },
         }),
         Spec.make("import", {
-          description: "Import session data from a JSON file or URL",
+          description: "Import session data from a JSON file or URL (to bring a whole old install's history across, use `sessions import`)",
           params: {
             file: Argument.String("file").pipe(Argument.withDescription("JSON file or URL to import")),
             directory: Flag.String("directory").pipe(
               Flag.withDescription("Directory in which to import the session"),
+              Flag.optional,
+            ),
+          },
+        }),
+      ],
+    }),
+    Spec.make("sessions", {
+      description: "Bring in the sessions another install left behind",
+      globalFlags: ServerFlags,
+      commands: [
+        Spec.make("import", {
+          description:
+            "Import sessions from a COdo or OpenCode database this install does not use (for a single exported session file, use `session import`)",
+          params: {
+            path: Flag.String("path").pipe(
+              Flag.withDescription("Database to import from (default: the old shared OpenCode directory)"),
               Flag.optional,
             ),
           },

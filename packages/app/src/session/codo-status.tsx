@@ -1,10 +1,14 @@
 import { createEffect, createMemo, createSignal, on, Show, type Accessor } from "solid-js"
+import { useParams } from "@solidjs/router"
 import { useDialog } from "@opencode/ui/context/dialog"
+import { usePluginAttachment } from "@/runtime/plugin/attachment"
 import { useData } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
 import { useLocal } from "@/providers/models/selection"
 import { configuredLanguageServers } from "@/settings/workspaces/project-lsp"
 import { useWorkspaceLocation } from "@/workspaces/location"
+import { useLanguage } from "@/runtime/i18n/language"
+import { goalLabel, judgeLabel, useCodoState } from "@/session/codo-dock"
 import "./codo-status.css"
 
 type LanguageServers = { disabled: boolean; servers: { name: string }[] }
@@ -56,6 +60,9 @@ export function useCodoStatus(directory: Accessor<string | undefined>) {
     return current?.name ?? current?.id ?? "no model"
   }
   const mcpWarn = () => mcpServers().some((s) => s.status.status !== "connected" && s.status.status !== "disabled")
+  // The terminal's tools panel counts the servers that are broken or waiting on a sign-in, in red.
+  const mcpFailed = () =>
+    mcpServers().filter((s) => s.status.status === "failed" || s.status.status === "needs_auth").length
   const openMcp = () => {
     const directoryValue = directory()
 
@@ -66,7 +73,7 @@ export function useCodoStatus(directory: Accessor<string | undefined>) {
     )
   }
 
-  return { agentName, modelName, mcpServers, mcpWarn, lsp, openMcp }
+  return { agentName, modelName, mcpServers, mcpWarn, mcpFailed, lsp, openMcp }
 }
 
 // The prompt's title bar can be re-created outside the session's providers while a draft becomes a session, so the
@@ -92,9 +99,52 @@ export function CodoStatusLine(props: { directory?: Accessor<string | undefined>
   )
 }
 
-function CodoStatusLineContent(props: { directory?: Accessor<string | undefined> }) {
+/**
+ * The prompt's own header line: the agent and model it will send with, then the MCP servers behind their dot. It is
+ * the same state as the status line above the box, in the shorter form the header has room for: no counts and no
+ * language servers, which the dock and the longer line carry.
+ */
+export function CodoPromptStatus(props: { directory?: Accessor<string | undefined> }) {
+  return (
+    <Show when={statusContextAvailable()} fallback={<span data-component="codo-status-line" />}>
+      <CodoStatusLineContent {...props} compact />
+    </Show>
+  )
+}
+
+/** The session this line belongs to, from the mounted-session attachment; a draft or a lab render has none. */
+function useAttachedSession() {
+  try {
+    const attached = usePluginAttachment().current()?.id
+    if (attached) return attached
+  } catch {}
+  try {
+    return useParams<{ id?: string }>()?.id
+  } catch {
+    return undefined
+  }
+}
+
+function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>; compact?: boolean }) {
   const location = useWorkspaceLocation()
+  const language = useLanguage()
   const status = useCodoStatus(() => props.directory?.() ?? location().directory)
+  // The same line the terminal dock carries: what the session runs on, then its goal and judge. The MCP and language
+  // server counts live in the deck's tools card, where the terminal keeps them too.
+  const data = useData()
+  const sessionDirectory = () => {
+    const id = useAttachedSession()
+    if (!id) return undefined
+    return (data.session.get(id) as { location?: { directory?: string } } | undefined)?.location?.directory
+  }
+  // Read once at setup: this line mounts inside the session's route, so the id is already known, and an accessor that
+  // re-reads the router can hand the effect the same value it saw when nothing was there yet.
+  const sessionID = useAttachedSession()
+  const codo = useCodoState(
+    () => sessionID,
+    () => props.directory?.() ?? sessionDirectory() ?? location().directory,
+  )
+  const t = (key: string) => language.t(key as Parameters<typeof language.t>[0])
 
   return (
     <span data-component="codo-status-line">
@@ -103,17 +153,26 @@ function CodoStatusLineContent(props: { directory?: Accessor<string | undefined>
       <span data-slot="model" title={status.modelName()}>
         {status.modelName()}
       </span>
-      <button type="button" data-slot="stat" onClick={status.openMcp} title="MCP servers">
-        <span data-slot="dot" data-warn={status.mcpWarn() ? "" : undefined} />
-        {status.mcpServers().length} MCP
-      </button>
-      <span
-        data-slot="stat"
-        data-slot-lsp=""
-        title={status.lsp().disabled ? "Language servers are disabled" : "Language servers configured"}
-      >
-        {status.lsp().servers.length} LSP
-      </span>
+      <Show when={codo.goal()}>
+        {(goal) => (
+          <>
+            <span data-slot="sep">·</span>
+            <span data-slot="goal" data-state={goal().status} title={goal().objective}>
+              GOAL {goalLabel(t, goal())}
+            </span>
+          </>
+        )}
+      </Show>
+      <Show when={codo.judge()}>
+        {(judge) => (
+          <>
+            <span data-slot="sep">·</span>
+            <span data-slot="judge" data-state={judge().status}>
+              {judgeLabel(t, judge())}
+            </span>
+          </>
+        )}
+      </Show>
     </span>
   )
 }

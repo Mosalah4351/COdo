@@ -537,14 +537,18 @@ export const layer = (options?: Options) =>
           const filepath =
             (yield* Effect.filter(candidates, fs.isFile)).at(-1) ?? path.join(directory, "opencode.jsonc")
           const text = (yield* fs.readFileStringSafe(filepath)) ?? "{}\n"
+          const options = { formattingOptions: { tabSize: 2, insertSpaces: true } }
           const updated = yield* Effect.try({
-            try: () =>
-              applyEdits(
-                text,
-                modify(text, ["shell"], patch.shell ?? undefined, {
-                  formattingOptions: { tabSize: 2, insertSpaces: true },
-                }),
-              ),
+            try: () => {
+              // Only the keys the caller sent are edited, one JSONC edit at a time, so everything else in the document
+              // keeps its text: comments, ordering, and any key this patch does not name.
+              let next = text
+              if (patch.shell !== undefined) next = applyEdits(next, modify(next, ["shell"], patch.shell ?? undefined, options))
+              for (const [providerID, provider] of Object.entries(patch.providers ?? {})) {
+                next = applyEdits(next, modify(next, ["providers", providerID], provider, options))
+              }
+              return next
+            },
             catch: (cause) => new FSUtil.FileSystemError({ method: "config.update", cause }),
           })
           yield* fs.writeWithDirs(filepath, updated.endsWith("\n") ? updated : `${updated}\n`)

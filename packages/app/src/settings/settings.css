@@ -57,6 +57,21 @@
   max-width: 728px;
 }
 
+
+/* About has no card frame, so its block reads against the whole column beside the nav. The content box
+   is capped at 728px for reading width and the row above it kept the leftover space on its right, so the
+   block sat left of the column centre. Give that row the full width and centre the capped box inside it;
+   narrower widths have no leftover space, so nothing changes there. */
+@media (min-width: 1024px) {
+  .settings-screen .settings:has(.settings-about) {
+    padding-inline-end: 0;
+  }
+
+  .settings-screen .settings:has(.settings-about) > .settings-content {
+    margin-inline: auto;
+  }
+}
+
 .settings-screen .settings-tab-header {
   padding: 48px 0 0;
 }
@@ -414,8 +429,9 @@
 }
 
 .settings-about-wordmark {
-  width: 190px;
-  height: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -481,6 +497,8 @@
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  /* The notices run long; keep the frame inside the viewport and scroll the list inside it. */
+  max-height: calc(100vh - 260px);
 }
 
 .settings-notices {

@@ -15,12 +15,14 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  /* A dialog centres over the content column, not the whole window, so it never hangs over the session list. */
+  padding-inline-start: var(--codo-content-inset, 0px);
 
   [data-slot="dialog-container"] {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    width: min(calc(100vw - 32px), 480px);
+    width: min(calc(100vw - var(--codo-content-inset, 0px) - 32px), 480px);
     --dialog-height: min(calc(100vh - 32px), 368px);
     height: var(--dialog-height);
     max-height: calc(100vh - 32px);
@@ -54,7 +56,7 @@
         align-self: stretch;
         width: 100%;
         gap: 0;
-        padding: 16px;
+        padding: 20px 24px 12px;
         flex-shrink: 0;
 
         [data-slot="dialog-header-title"] {
@@ -136,7 +138,7 @@
         flex-direction: row;
         justify-content: flex-end;
         align-items: flex-start;
-        padding: 16px;
+        padding: 16px 24px 20px;
         gap: 8px;
         align-self: stretch;
         flex-shrink: 0;
@@ -149,6 +151,8 @@
         flex-direction: column;
         flex: 1;
         overflow: hidden;
+        /* Nothing inside a dialog touches its frame. */
+        padding-inline: 24px;
 
         &:focus-visible {
           outline: none;
@@ -171,17 +175,17 @@
 
   &:is([data-size="tall"], [data-size="large"], [data-size="x-large"]) [data-slot="dialog-container"] {
     --dialog-height: min(calc(100vh - 96px), 600px);
-    width: min(calc(100vw - 32px), 680px);
+    width: min(calc(100vw - var(--codo-content-inset, 0px) - 32px), 680px);
     background: var(--v2-background-bg-base);
   }
 
   &[data-size="tall"] [data-slot="dialog-container"] {
-    width: min(calc(100vw - 32px), 480px);
+    width: min(calc(100vw - var(--codo-content-inset, 0px) - 32px), 480px);
   }
 
   &[data-size="x-large"] [data-slot="dialog-container"] {
     --dialog-height: min(calc(100vh - 96px), 680px);
-    width: min(calc(100vw - 32px), 880px);
+    width: min(calc(100vw - var(--codo-content-inset, 0px) - 32px), 880px);
   }
 
   &[data-fit] [data-slot="dialog-container"] {

@@ -14,13 +14,19 @@ import {
   type Accessor,
 } from "solid-js"
 import { createStore } from "solid-js/store"
+import { createMediaQuery } from "@solid-primitives/media"
+import { createResizeObserver } from "@solid-primitives/resize-observer"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import type { BackgroundTask, MountedSession, SessionScreen } from "@opencode/plugin/gui"
 import { MessageTimeline } from "@/session/timeline/message-timeline"
 import { ComposerDropzone } from "@/composer/dropzone"
 import { useSettings } from "@/settings/model"
 import type { SessionModel } from "@/session/model"
-import { SESSION_PANEL_WIDTH_MIN } from "@/session/session-panel-width"
+import {
+  REVIEW_PANE_WIDTH_FLOOR,
+  SESSION_CHAT_WIDTH_READABLE,
+  SESSION_PANEL_WIDTH_MIN,
+} from "@/session/session-panel-width"
 import { useLayout } from "@/shell/state/layout"
 import { SessionPanelFrame } from "@/session/session-frame"
 import { createWebLinks, PluginLinks } from "@/runtime/plugin/render"
@@ -122,10 +128,14 @@ function SessionScreenContent(props: {
       }),
   })
 
+  // The column the sessions pane takes from the pane row, its gap included. It is set below, where the pane's own
+  // visibility is known, and the width logic subtracts it so the chat is not measured as if the row were its alone.
+  const [workbenchColumn, setWorkbenchColumn] = createSignal(0)
   const screen = createSessionScreenLayout(session, {
     wide: region.wide,
     panel: region.pane("side").selected,
     widths: useLayout().panelWidth,
+    workbench: workbenchColumn,
   })
 
   const mobileView = attachment.mobile.current
@@ -153,6 +163,24 @@ function SessionScreenContent(props: {
 
   const sideVisible = createMemo(() => isDesktop() && screen.side.open())
 
+  // Below this width the workbench pane floats over the transcript (workbench-pane.css) instead of taking a column.
+  // With the review panel open the pane keeps its column only when the row can hold the pane, the chat at its minimum
+  // and the review pane at its floor; short of that it yields to the panel and comes back when the panel closes, or
+  // when the window grows past the sum. The sum is measured from the constants rather than picked.
+  const workbenchFloats = createMediaQuery("(max-width: 900px)")
+  const workbenchColumnMin = () =>
+    settings.appearance.workbenchPaneWidth() + 8 + SESSION_CHAT_WIDTH_READABLE + 8 + REVIEW_PANE_WIDTH_FLOOR
+  const workbenchVisible = createMemo(() => {
+    if (!sideVisible()) return true
+    const width = screen.row.width()
+    if (width !== undefined && width < workbenchColumnMin()) return false
+    return !workbenchFloats()
+  })
+  createEffect(() =>
+    setWorkbenchColumn(workbenchVisible() ? settings.appearance.workbenchPaneWidth() + 8 : 0),
+  )
+
+
   const location = {
     directory: () => session.data.info()?.location.directory,
     project: createMemo(() => {
@@ -166,6 +194,15 @@ function SessionScreenContent(props: {
   const chatOpenWidth = createMemo<string>((previous) => (sideVisible() ? screen.panel.width() : previous), "100%")
   let chat: HTMLDivElement | undefined
   let sidePresence: HTMLDivElement | undefined
+
+  // The update notice is fixed to the window's corner, where it would sit on an open panel's header. Its own width is
+  // the number to clear, and it is the rendered one: the panel's stored width is measured against the row before the
+  // workbench pane takes its column. The shell sits outside this screen, so the variable goes on the root.
+  const [sideElement, setSideElement] = createSignal<HTMLDivElement>()
+  createResizeObserver(sideElement, ({ width }) =>
+    document.documentElement.style.setProperty("--codo-side-panel-inset", `${Math.round(width)}px`),
+  )
+  onCleanup(() => document.documentElement.style.removeProperty("--codo-side-panel-inset"))
 
   // Once opened, the side region stays mounted and is skipped by content-visibility when a close settles, so neither
   // direction mounts its contents mid-flight, and a reopen reuses their style and layout.
@@ -484,7 +521,9 @@ function SessionScreenContent(props: {
     <>
       <div class="flex-1 min-h-0 flex flex-col gap-2 px-[var(--shell-inline-inset,8px)] pb-[var(--shell-bottom-inset,8px)] pt-[var(--shell-top-inset,8px)]">
         <div ref={screen.panel.ref} data-pane-row class="relative flex-1 min-h-0 flex flex-col md:flex-row gap-2">
-          <WorkbenchPane project={session.project()} activeId={session.identity.params.id} />
+          <Show when={workbenchVisible()}>
+            <WorkbenchPane project={session.project()} activeId={session.identity.params.id} />
+          </Show>
           <div
             ref={chat}
             class="relative z-10 min-w-0 shrink-0 flex flex-col min-h-0 h-full flex-1 md:flex-none"
@@ -524,7 +563,10 @@ function SessionScreenContent(props: {
 
           <Show when={sideMotion.mounted()}>
             <div
-              ref={sidePresence}
+              ref={(element) => {
+                sidePresence = element
+                setSideElement(element)
+              }}
               data-slot="session-side-panel-presence"
               class={`z-0 min-w-0 h-full overflow-visible ${
                 !sideMotion.present()

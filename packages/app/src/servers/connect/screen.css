@@ -18,7 +18,10 @@
   }
 
   .server-connect-brand {
-    width: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     margin-inline: auto;
     margin-block-end: 16px;
   }

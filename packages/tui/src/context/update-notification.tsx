@@ -39,6 +39,16 @@ export type UpdateSource = {
   readonly notes?: (version: string, signal: AbortSignal) => Promise<readonly ReleaseNote[]>
 }
 
+/**
+ * Whether opening the update dialog has to ask the release feed again. A manual ask (/update or its palette row) is a
+ * question about now, so it asks unless an install is already running or finished. The automatic surfaces answer from
+ * the six-hour cache instead: that one is a hint, not a user action.
+ */
+export function mustAskFeed(origin: "manual" | "notification", state: UpdateState | undefined) {
+  if (origin !== "manual") return false
+  return state?.type !== "installing" && state?.type !== "installed"
+}
+
 export const { use: useUpdateNotification, provider: UpdateNotificationProvider } = createSimpleContext({
   name: "UpdateNotification",
   init: (props: { updater?: UpdateSource; current?: string }) => {
@@ -165,8 +175,35 @@ export const { use: useUpdateNotification, provider: UpdateNotificationProvider 
       exit()
     }
 
+    // A check that also loads the What's New list once it names a version: a manual open has no cached version to
+    // read notes for, so the notes arrive with the answer instead of before it.
+    const checkFresh = async (signal: AbortSignal) => {
+      const message = await check(signal)
+      const result = state()
+      if (result?.type === "available") void loadNotes(result.version)
+      return message
+    }
+
     const open = (origin: "manual" | "notification") => {
       if (!props.updater) return
+      // Asking for an update is a question about now, so it never answers from the six-hour cache: the registry is
+      // asked again and the cache is only rewritten as a side effect. A failed ask says it could not check rather
+      // than repeating a cached "you are up to date", which is the wrong answer stated with confidence.
+      if (mustAskFeed(origin, state())) {
+        setState(undefined)
+        setNotes([])
+        dialog.replace(() => (
+          <DialogUpdate
+            notes={notes}
+            check={checkFresh}
+            state={state}
+            skip={dismiss}
+            install={install}
+            restart={restart}
+          />
+        ))
+        return
+      }
       const current = notification()
       const known = current && (current.source === "client" || !current.remote) ? current : undefined
       if (origin === "notification" && !known) return

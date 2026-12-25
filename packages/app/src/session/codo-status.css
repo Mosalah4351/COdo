@@ -71,3 +71,26 @@
     display: none;
   }
 }
+
+/* The goal and judge states, coloured as the deck and the terminal colour them: green when met, amber while it works,
+   red for impossible, quiet when it is only armed. */
+[data-component="codo-status-line"] [data-slot="goal"][data-state="complete"],
+[data-component="codo-status-line"] [data-slot="judge"][data-state="met"] {
+  color: var(--v2-state-fg-success, #39ff14);
+}
+
+[data-component="codo-status-line"] [data-slot="goal"][data-state="paused"],
+[data-component="codo-status-line"] [data-slot="judge"][data-state="unmet"] {
+  color: var(--v2-state-fg-warning, #ffb020);
+}
+
+[data-component="codo-status-line"] [data-slot="judge"][data-state="impossible"] {
+  color: var(--v2-state-fg-danger, #ff4d4d);
+}
+
+[data-component="codo-status-line"] [data-slot="goal"],
+[data-component="codo-status-line"] [data-slot="judge"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 30ch;
+}

@@ -22,7 +22,13 @@ export type PanelWidths = { get(panel: string): number | undefined; set(panel: s
  */
 export function createSessionScreenLayout(
   session: SessionModel,
-  input: { wide: Accessor<boolean>; panel: Accessor<RegionEntry | undefined>; widths: PanelWidths },
+  input: {
+    wide: Accessor<boolean>
+    panel: Accessor<RegionEntry | undefined>
+    widths: PanelWidths
+    /** The column the sessions pane takes from the row, its gap included, or 0 when it takes none. */
+    workbench: Accessor<number>
+  },
 ) {
   const size = createSizing()
   const view = session.layout.view
@@ -54,7 +60,8 @@ export function createSessionScreenLayout(
 
     if (width === undefined) return undefined
 
-    return width - 8
+    // The sessions pane takes its column from the same row, so the chat and the review pane only share what is left.
+    return width - 8 - input.workbench()
   })
 
   const splitSide = createMemo(() => tabsOpen() && input.wide())
@@ -89,6 +96,7 @@ export function createSessionScreenLayout(
       width: view().session.width(),
       split: splitSide(),
       resized: view().session.resized(),
+      workbench: input.workbench() > 0 ? `${input.workbench()}px` : undefined,
     })
   })
 
@@ -134,6 +142,7 @@ export function createSessionScreenLayout(
         view().session.resize(width)
       },
     },
+    row: { width: createMemo(() => rowSize.width) },
     side: {
       contentWidth: sideContentWidth,
       width: sideWidth,

@@ -376,7 +376,8 @@ function TabContextMenu(props: { state: TabContextMenuState; tabs: SessionTabsCo
   const dialog = useDialog()
   const clipboard = useClipboard()
   const toast = useToast()
-  onCleanup(Keymap.use().mode.push("menu"))
+  const keymap = Keymap.use()
+  onCleanup(keymap.mode.push("menu"))
   Keymap.createLayer(() => ({
     mode: "menu",
     commands: [{ bind: "escape,ctrl+c", title: "Close tab menu", group: "Tabs", run: props.onClose }],
@@ -753,7 +754,11 @@ function VerticalSessionTabs(props: {
               const visibleTitleParts = createMemo(() =>
                 scrolling()
                   ? marqueeTextParts(title(), titleWidth(), marquee.offset())
-                  : Locale.graphemes(Locale.takeWidth(title(), titleWidth())).map((value) => ({
+                  : Locale.graphemes(
+                      marqueeOverflows(title(), titleWidth())
+                        ? Locale.truncateWidth(title(), titleWidth())
+                        : Locale.takeWidth(title(), titleWidth()),
+                    ).map((value) => ({
                       value,
                       separator: false,
                     })),
@@ -1339,13 +1344,25 @@ function HorizontalSessionTabs(props: {
     const hold = closeHold()
     return hold ? heldSessionTabLayout(hold, items()) : undefined
   })
+  // The strip shares its row with the menu and the add button, so the terminal width overstates what it has.
+  // Measure the strip itself; the overflow count only appears once the tabs are fitted to its real width.
+  const [stripWidth, setStripWidth] = createSignal(0)
+  // The menu button is drawn over the right end of this row (absolute, right 2), so the strip leaves it room.
+  const MENU_RESERVE = 10
+  const stripKeymap = Keymap.use()
+  const measureStrip = (element: BoxRenderable) => {
+    strip = element
+    const read = () => setStripWidth(Math.max(0, element.width))
+    read()
+    element.on("resize", read)
+  }
   const layout = createMemo(
     (previous: ReturnType<typeof adaptiveSessionTabLayout> | undefined) =>
       heldLayout() ??
       adaptiveSessionTabLayout(
         items(),
         activeID(),
-        dimensions().width - (showPlus() ? ADD_TAB_WIDTH : 0),
+        (stripWidth() || dimensions().width) - (showPlus() ? ADD_TAB_WIDTH : 0) - MENU_RESERVE,
         previous?.start,
       ),
   )
@@ -1515,7 +1532,7 @@ function HorizontalSessionTabs(props: {
 
   return (
     <box
-      ref={(element) => (strip = element)}
+      ref={measureStrip}
       height={1}
       flexShrink={0}
       position="relative"
@@ -1581,7 +1598,11 @@ function HorizontalSessionTabs(props: {
           const visibleTitleParts = createMemo(() =>
             scrolling()
               ? marqueeTextParts(title(), availableTitleWidth(), marquee.offset())
-              : Locale.graphemes(Locale.takeWidth(title(), availableTitleWidth())).map((value) => ({
+              : Locale.graphemes(
+                  marqueeOverflows(title(), availableTitleWidth())
+                    ? Locale.truncateWidth(title(), availableTitleWidth())
+                    : Locale.takeWidth(title(), availableTitleWidth()),
+                ).map((value) => ({
                   value,
                   separator: false,
                 })),
@@ -1749,7 +1770,17 @@ function HorizontalSessionTabs(props: {
         }}
       </For>
       <Show when={layout().after > 0}>
-        <text width={sessionTabOverflowWidth(layout().after)} fg={theme.text.muted} selectable={false}>
+        {/* The count of tabs the strip could not fit. It also opens the tab menu, so a hidden session is one
+            click away instead of being forgotten. */}
+        <text
+          width={sessionTabOverflowWidth(layout().after)}
+          fg={theme.text.muted}
+          selectable={false}
+          onMouseUp={(event: { stopPropagation(): void }) => {
+            event.stopPropagation()
+            stripKeymap.dispatch("command.palette.show")
+          }}
+        >
           {" " + layout().after}›
         </text>
       </Show>

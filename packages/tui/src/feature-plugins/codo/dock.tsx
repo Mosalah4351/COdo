@@ -6,10 +6,12 @@ import { DialogJudge } from "./dialog-judge"
 import { useUpdateNotification } from "../../context/update-notification"
 import { createEffect, createMemo, createResource, createSignal, For, Show } from "solid-js"
 import { useTerminalDimensions } from "@opentui/solid"
+import type { BoxRenderable } from "@opentui/core"
 import { useLocal } from "../../context/local"
 import { createGoal } from "../prompt/goal"
 import { createSmartJudge, judgeLabel } from "./smart-judge"
 import { Locale } from "../../util/locale"
+import { stringWidth } from "../../util/string-width"
 import { spawn } from "node:child_process"
 
 // COdo DOCK: three live status panels (GOAL / CHANGES / TOOLS) above the prompt, plus a one-line info bar.
@@ -169,6 +171,18 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
   })
   const done = createMemo(() => files().filter((row) => !isWorking(row)))
   // Totals count only files that are finished, so an in-progress file is never counted or claimed early.
+  // The summary prints whole pieces: the file counts when they fit beside the totals, the totals whenever they fit
+  // at all, and nothing when they do not. A cut "+" reads worse than no line.
+  const dockCounts = () => ` +${totals().add} -${totals().del}`
+  // Priority on one line: the totals, then how many files, then how many are hidden. A piece is printed whole or
+  // not at all, so the line never ends on a cut token.
+  const dockFiles = () => {
+    const count = `${rows().length} file${rows().length > 1 ? "s" : ""}`
+    const more = rows().length > 2 ? ` · ${rows().length - 2} not shown` : ""
+    if (stringWidth(count + more) + stringWidth(dockCounts()) <= cardWidth()) return count + more
+    if (stringWidth(count) + stringWidth(dockCounts()) <= cardWidth()) return count
+    return ""
+  }
   const totals = createMemo(() => ({
     add: done().reduce((a, f) => a + (f.additions ?? 0), 0),
     del: done().reduce((a, f) => a + (f.deletions ?? 0), 0),
@@ -214,22 +228,54 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
     return info?.name ?? cur.modelID
   })
   const panelsVisible = createMemo(() => dimensions().width >= 96)
+  // Three equal panels, two one-cell gaps, then each panel's two borders and its left padding. Everything a card
+  // prints is fitted to this width so text ends on an ellipsis instead of being cut mid-word by overflow.
+  // A card's usable width is measured from the panel it actually got, not computed from the terminal width: the
+  // dock sits inside the session column, so the terminal width alone overstates it whenever a pane is open.
+  const [panelInner, setPanelInner] = createSignal(0)
+  const measurePanel = (node: BoxRenderable) => {
+    const read = () => setPanelInner(Math.max(0, node.width - 3))
+    read()
+    node.on("resize", read)
+  }
+  const cardWidth = createMemo(() => {
+    // One column of slack: the odd cells of a row of three panels do not always divide evenly.
+    if (panelInner() > 0) return Math.max(0, panelInner() - 1)
+    return Math.max(0, Math.floor((dimensions().width - 2) / 3) - 6)
+  })
+  // Nothing readable fits below this, so the row is dropped rather than shown as a stub.
+  const CARD_MIN = 6
+  const fit = (text: string, width = cardWidth()) => {
+    if (width < CARD_MIN) return ""
+    return Locale.truncateWidth(text, width)
+  }
+  // A file row keeps its file name: the elided path is shortened to its last segment before any cutting, and the
+  // row disappears when not even a readable prefix of that name fits beside the counts.
+  const fitPath = (path: string, width: number) => {
+    if (width < CARD_MIN) return ""
+    const short = shortPath(path)
+    if (stringWidth(short) <= width) return short
+    const base = short.split("/").filter(Boolean).at(-1) ?? short
+    if (stringWidth(base) <= width) return base
+    const cut = Locale.truncateWidth(base, width)
+    return cut === "…" ? "" : cut
+  }
   const panel = { flexDirection: "column" as const, flexGrow: 1, flexBasis: 0, paddingLeft: 1, overflow: "hidden" as const }
 
   return (
     <box flexDirection="column" flexShrink={0} gap={1}>
       <Show when={panelsVisible()}>
         <box flexDirection="row" gap={1} height={6} flexShrink={0}>
-          <box {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
+          <box ref={measurePanel} {...panel} border={["left", "right", "top", "bottom"]} borderColor={theme.border.base}>
             <text fg={primary()} wrapMode="none">▸ GOAL</text>
             <Show
               when={goal() || judge()}
-              fallback={<text fg={muted()} wrapMode="none">no goal · /goal /smart-judge</text>}
+              fallback={<text fg={muted()} wrapMode="none">{fit("no goal · /goal /smart-judge")}</text>}
             >
               <Show when={goal()}>
                 {(g) => (
                   <>
-                    <text fg={muted()} wrapMode="none">{Locale.truncate(g().objective, judge() ? 14 : 26)}</text>
+                    <text fg={muted()} wrapMode="none">{fit(g().objective)}</text>
                     <text fg={goalLabel().fg} wrapMode="none">{goalLabel().text}</text>
                   </>
                 )}
@@ -237,7 +283,7 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
               <Show when={judge()}>
                 {(j) => (
                   <>
-                    <text fg={muted()} wrapMode="none">{Locale.truncate(j().condition, goal() ? 14 : 26)}</text>
+                    <text fg={muted()} wrapMode="none">{fit(j().condition)}</text>
                     <text
                       fg={judgeColor()}
                       wrapMode="none"
@@ -287,35 +333,48 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
                 <For each={rows().slice(0, 2)}>
                   {(file) => {
                     const path = file.file ?? file.path ?? ""
+                    // The counts are the reason the row exists, so they are kept whole and the path gives way.
+                    const counts = () => {
+                      if (isWorking(file)) return " working on it"
+                      let text = ""
+                      if ((file.additions ?? 0) > 0) text += ` +${file.additions}`
+                      if ((file.deletions ?? 0) > 0) text += ` -${file.deletions}`
+                      return text
+                    }
+                    const label = () =>
+                      fitPath(path, cardWidth() - stringWidth(counts()) - (inProject(path) ? 0 : "outside ".length))
                     return (
-                      <box flexDirection="column" flexShrink={0} onMouseUp={() => openInEditor(path)}>
-                        <text fg={theme.text.base} wrapMode="none">
-                          <Show when={!inProject(path)}>
-                            <span style={{ fg: theme.text.feedback.warning.base }}>outside </span>
-                          </Show>
-                          {shortPath(path)}
-                          <Show when={isWorking(file)}>
-                            <span style={{ fg: muted() }}> working on it</span>
-                          </Show>
-                          <Show when={!isWorking(file)}>
-                            <Show when={(file.additions ?? 0) > 0}>
-                              <span style={{ fg: theme.diff.text.added }}> +{file.additions}</span>
+                      <Show when={label()}>
+                        <box flexDirection="column" flexShrink={0} onMouseUp={() => openInEditor(path)}>
+                          <text fg={theme.text.base} wrapMode="none">
+                            <Show when={!inProject(path)}>
+                              <span style={{ fg: theme.text.feedback.warning.base }}>outside </span>
                             </Show>
-                            <Show when={(file.deletions ?? 0) > 0}>
-                              <span style={{ fg: theme.diff.text.removed }}> -{file.deletions}</span>
+                            {label()}
+                            <Show when={isWorking(file)}>
+                              <span style={{ fg: muted() }}> working on it</span>
                             </Show>
-                          </Show>
-                        </text>
-                      </box>
+                            <Show when={!isWorking(file)}>
+                              <Show when={(file.additions ?? 0) > 0}>
+                                <span style={{ fg: theme.diff.text.added }}> +{file.additions}</span>
+                              </Show>
+                              <Show when={(file.deletions ?? 0) > 0}>
+                                <span style={{ fg: theme.diff.text.removed }}> -{file.deletions}</span>
+                              </Show>
+                            </Show>
+                          </text>
+                        </box>
+                      </Show>
                     )
                   }}
                 </For>
-                <text fg={muted()} wrapMode="none">
-                  {rows().length} file{rows().length > 1 ? "s" : ""}
-                  <Show when={rows().length > 2}> · {rows().length - 2} not shown</Show>
-                  <span style={{ fg: theme.diff.text.added }}> +{totals().add}</span>
-                  <span style={{ fg: theme.diff.text.removed }}> -{totals().del}</span>
-                </text>
+                <Show when={cardWidth() >= stringWidth(dockCounts())}>
+                  <text fg={muted()} wrapMode="none">
+                    <Show when={dockFiles()}>{dockFiles()}</Show>
+                    <span style={{ fg: theme.diff.text.added }}> +{totals().add}</span>
+                    <span style={{ fg: theme.diff.text.removed }}> -{totals().del}</span>
+                  </text>
+                </Show>
               </Show>
             </Show>
           </box>
@@ -324,13 +383,13 @@ export function Dock(props: { context: Plugin.Context; sessionID: string }) {
             <box flexDirection="row" flexShrink={0} onMouseUp={() => props.context.keymap.dispatch("mcp.list")}>
               <Show
                 when={mcpFailed() > 0}
-                fallback={<text fg={muted()} wrapMode="none">{mcp()} MCP</text>}
+                fallback={<text fg={muted()} wrapMode="none">{fit(`${mcp()} MCP`)}</text>}
               >
-                <text fg={theme.text.feedback.error.base} wrapMode="none">{mcpFailed()} MCP failed</text>
+                <text fg={theme.text.feedback.error.base} wrapMode="none">{fit(`${mcpFailed()} MCP failed`)}</text>
               </Show>
             </box>
-            <text fg={muted()} wrapMode="none">skip-perms: {local.permission.mode === "autoaccept" ? "on" : "off"}</text>
-            <text fg={muted()} wrapMode="none">never-ask: {neverAskMode() ? "on" : "off"}</text>
+            <text fg={muted()} wrapMode="none">{fit(`skip-perms: ${local.permission.mode === "autoaccept" ? "on" : "off"}`)}</text>
+            <text fg={muted()} wrapMode="none">{fit(`never-ask: ${neverAskMode() ? "on" : "off"}`)}</text>
           </box>
         </box>
       </Show>

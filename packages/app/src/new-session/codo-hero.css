@@ -1,4 +1,4 @@
-/* COdo home hero: entrance stagger and a playful hover glow. Honors reduced motion. */
+/* COdo home hero: the brand lockup, entrance stagger and a hover glow. Honors reduced motion. */
 
 [data-component="codo-hero"] {
   display: flex;
@@ -8,22 +8,36 @@
   user-select: none;
 }
 
-[data-component="codo-hero"] .codo-hero-wordmark {
-  width: min(340px, 72vw);
-  height: auto;
+/* The same composition as the sidebar brand: the terminal mark beside the fine-line wordmark, scaled for the hero. */
+[data-component="codo-hero"] .codo-hero-lockup {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
-[data-component="codo-hero"] .codo-hero-co,
-[data-component="codo-hero"] .codo-hero-do {
+/* The wordmark's viewBox carries its own left bearing, so the plate's gap is trimmed back to the visible gap. */
+[data-component="codo-hero"] .codo-hero-wordmark {
+  margin-left: -1px;
+}
+
+/* The liquid logo draws the wordmark itself: the same 380x100 artwork at the hero's height, so the lockup does not
+   move when the shader takes over on hover. */
+[data-component="codo-hero"] .codo-hero-liquid {
+  width: 399px;
+  height: 105px;
+}
+
+[data-component="codo-hero"] .codo-hero-mark,
+[data-component="codo-hero"] .codo-hero-wordmark {
   transition: filter 200ms ease;
 }
 
-[data-component="codo-hero"]:hover .codo-hero-co {
-  filter: drop-shadow(0 0 10px rgb(191 95 255 / 0.55));
+[data-component="codo-hero"]:hover .codo-hero-mark {
+  filter: drop-shadow(0 0 10px rgb(191 95 255 / 0.45));
 }
 
-[data-component="codo-hero"]:hover .codo-hero-do {
-  filter: drop-shadow(0 0 10px rgb(57 255 20 / 0.45));
+[data-component="codo-hero"]:hover .codo-hero-wordmark {
+  filter: drop-shadow(0 0 12px rgb(57 255 20 / 0.35));
 }
 
 [data-component="codo-hero"] .codo-hero-tagline {
@@ -45,27 +59,22 @@
   }
 }
 
-[data-component="codo-hero"] .codo-hero-co {
+[data-component="codo-hero"] .codo-hero-lockup {
   animation: codo-hero-rise 420ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
 }
 
-[data-component="codo-hero"] .codo-hero-do {
+[data-component="codo-hero"] .codo-hero-tagline {
   animation: codo-hero-rise 420ms cubic-bezier(0.215, 0.61, 0.355, 1) 120ms both;
 }
 
-[data-component="codo-hero"] .codo-hero-tagline {
-  animation: codo-hero-rise 420ms cubic-bezier(0.215, 0.61, 0.355, 1) 260ms both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-component="codo-hero"] .codo-hero-co,
-  [data-component="codo-hero"] .codo-hero-do,
+  [data-component="codo-hero"] .codo-hero-lockup,
   [data-component="codo-hero"] .codo-hero-tagline {
     animation: none;
   }
 
-  [data-component="codo-hero"]:hover .codo-hero-co,
-  [data-component="codo-hero"]:hover .codo-hero-do {
+  [data-component="codo-hero"]:hover .codo-hero-mark,
+  [data-component="codo-hero"]:hover .codo-hero-wordmark {
     filter: none;
   }
 }

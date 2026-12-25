@@ -1,19 +1,21 @@
-import { Route, useParams } from "@solidjs/router"
-import { createMemo, lazy, Show, Suspense, type ParentProps } from "solid-js"
+import { Route, useNavigate, useParams } from "@solidjs/router"
+import { createMemo, lazy, onMount, Show, Suspense, type ParentProps } from "solid-js"
 import { AutomationSourceProvider } from "@/automations/source"
 import { Home } from "@/home/route"
 import { ServerProvider } from "@/runtime/server/current"
+import { CodoUpdateNotice } from "@/shell/updates/update-notice"
+import { TelemetryNotice } from "@/telemetry/notice"
 import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { isServerUnauthorized } from "@/runtime/server/health-machine"
 import { SessionPanelFrame, SessionRouteFrame } from "@/session/session-frame"
-import { ServerSignedOutPanel } from "@/session/server-unavailable-panel"
+import { ServerSignedOutPanel, ServerUnknownPanel } from "@/session/server-unavailable-panel"
 import { sessionKeyOpen } from "@/shell/state/helpers"
 import { LayoutProvider } from "@/shell/state/layout"
 import { SettingsSurfaceProvider } from "@/settings/surface"
 import Shell from "@/shell/shell"
 import { useTabs } from "@/shell/tabs/tabs"
-import { requireServerKey } from "./session"
+import { tryServerKey } from "./session"
 import { PluginAttachment } from "@/runtime/plugin/root"
 
 export const File = lazy(() => import("@opencode/session-ui/file").then((module) => ({ default: module.File })))
@@ -83,21 +85,37 @@ export function AppRoutes() {
         )}
       />
       <Route path="/new-session" component={DraftRoute} />
+      {/* A path this build does not know is a stale bookmark or a typo, so it goes home instead of an error page. */}
+      <Route path="*" component={UnknownRoute} />
       {Lab && <Route path="/components" component={Lab} />}
     </Route>
   )
+}
+
+function UnknownRoute() {
+  const navigate = useNavigate()
+
+  onMount(() => navigate("/", { replace: true }))
+
+  return undefined
 }
 
 function TargetServerRoute(props: ParentProps) {
   const params = useParams<{ serverKey: string }>()
   const global = useGlobal()
 
-  const connection = createMemo(() =>
-    global.servers.list().find((item) => ServerConnection.key(item) === requireServerKey(params.serverKey)),
-  )
+  // A link to a server this window does not have (a stale bookmark, a port that moved, a typo) must not throw its way
+  // into the error page: the key simply resolves to nothing and the panel below says so.
+  const connection = createMemo(() => {
+    const key = tryServerKey(params.serverKey)
+
+    if (!key) return undefined
+
+    return global.servers.list().find((item) => ServerConnection.key(item) === key)
+  })
 
   return (
-    <Show when={connection()} keyed>
+    <Show when={connection()} keyed fallback={<ServerUnknownPanel />}>
       {(connection) => (
         <ServerProvider
           conn={connection}
@@ -109,6 +127,8 @@ function TargetServerRoute(props: ParentProps) {
             </div>
           }
         >
+          {/* Inside the server scope: the notice asks the server this window is connected to. */}
+          <CodoUpdateNotice />
           {props.children}
         </ServerProvider>
       )}
@@ -140,7 +160,10 @@ function AppLayout(props: ParentProps) {
         <SettingsSurfaceProvider>
           <PluginAttachment>
             <AutomationSourceProvider>
-              <Shell>{props.children}</Shell>
+              <Shell>
+                <For each={servers.list}>{(conn) => <TelemetryNotice conn={conn} />}</For>
+                {props.children}
+              </Shell>
             </AutomationSourceProvider>
           </PluginAttachment>
         </SettingsSurfaceProvider>

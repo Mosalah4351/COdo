@@ -12,8 +12,9 @@ import { EventSequenceTable } from "../event/sql.js"
 import { eq, sql } from "drizzle-orm"
 import { Global } from "@opencode/util/global"
 import { FSUtil } from "@opencode/util/fs-util"
-import { existsSync } from "node:fs"
+import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import path from "node:path"
+import { tmpdir } from "node:os"
 import type { Database as SQLiteDatabase } from "bun:sqlite"
 import { Agent } from "@opencode/schema/agent"
 import { Project } from "../project.js"
@@ -1231,4 +1232,217 @@ function hasLegacySessions(db: Database.Interface["db"]) {
     Effect.map((row) => row !== undefined),
     Effect.orDie,
   )
+}
+
+/**
+ * What an explicit import did. `imported` and `present` are sessions; `unreadable` names the sessions that could not
+ * be taken and why, so a skip is never silent.
+ */
+export type ExternalImport = {
+  readonly status: "ok" | "missing" | "unreadable"
+  readonly imported: number
+  readonly present: number
+  readonly unreadable: ReadonlyArray<{ readonly id: string; readonly reason: string }>
+}
+
+const V1_SESSION_COLUMNS = [
+  "id", "project_id", "workspace_id", "parent_id", "slug", "directory", "path", "title", "version", "share_url",
+  "summary_additions", "summary_deletions", "summary_files", "summary_diffs", "metadata", "cost", "tokens_input",
+  "tokens_output", "tokens_reasoning", "tokens_cache_read", "tokens_cache_write", "revert", "permission", "agent",
+  "model", "time_created", "time_updated", "time_compacting", "time_archived",
+] as const
+
+function readShape(source: SQLiteDatabase): "v2" | "v1" | "none" {
+  const tables = new Set(
+    source
+      .query<{ name: string }, []>("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all()
+      .map((table) => table.name),
+  )
+  if (tables.has("project") && tables.has("session") && tables.has("session_message")) return "v2"
+  if (tables.has("session") && tables.has("message") && tables.has("part")) return "v1"
+  return "none"
+}
+
+/**
+ * Copies a database another install wrote into a temporary directory and opens the copy read-only. The original
+ * directory is only ever read, and the copy is what the rest of this file reads, so nothing can write back to it.
+ */
+/**
+ * Reads the source into a private file through SQLite itself, so the copy is one consistent image. Copying the three
+ * files by hand would race a source that is still open: a commit landing between the main-file copy and the log copy
+ * gives a log that does not belong to the file beside it. A serialized read includes commits that are still only in the
+ * write-ahead log, which is why an import of a live install sees everything it committed.
+ */
+function openCopy(sourcePath: string, sqlite: typeof import("bun:sqlite")) {
+  return Effect.acquireRelease(
+    Effect.sync(() => {
+      const directory = mkdtempSync(path.join(tmpdir(), "codo-import-"))
+      const target = path.join(directory, path.basename(sourcePath))
+      const handle = new sqlite.Database(sourcePath, { readonly: true, strict: true })
+      try {
+        // VACUUM INTO writes the snapshot SQLite itself would see, so it streams to the file instead of holding a
+        // whole install's database in memory the way serializing it would.
+        handle.run(`VACUUM INTO '${target.replaceAll("'", "''")}'`)
+      } finally {
+        handle.close()
+      }
+      return { directory, target }
+    }),
+    (copy) => Effect.sync(() => rmSync(copy.directory, { recursive: true, force: true })),
+  )
+}
+
+/**
+ * Imports the sessions in another install's database on purpose, for the `sessions import` command. It reuses the
+ * same transform the one-time upgrade uses, and it leaves the upgrade's completed marker exactly as it found it, so a
+ * person who imports before their first upgrade still gets that upgrade. Idempotent by session id: a second run
+ * reports the same sessions as already present.
+ */
+export function importExternal(
+  sourcePath: string,
+): Effect.Effect<ExternalImport, never, Database.Service> {
+  return lock.withPermit(
+    Effect.gen(function* () {
+      if (!existsSync(sourcePath)) return { status: "missing", imported: 0, present: 0, unreadable: [] } as const
+      const sqlite = yield* Effect.promise(() => import("bun:sqlite"))
+      const copy = yield* openCopy(sourcePath, sqlite)
+      const source = yield* Effect.acquireRelease(
+        Effect.sync(() => new sqlite.Database(copy.target, { readonly: true, strict: true })),
+        (handle) => Effect.sync(() => handle.close()),
+      )
+      const shape = yield* Effect.sync(() => readShape(source))
+      if (shape === "none") return { status: "unreadable", imported: 0, present: 0, unreadable: [] } as const
+      const db = (yield* Database.Service).db
+      const ids = yield* Effect.sync(() =>
+        source
+          .query<{ id: string }, []>("SELECT id FROM session ORDER BY time_created")
+          .all()
+          .map((row) => row.id),
+      )
+      const stored = new Set(
+        (yield* db.all<{ id: string }>(sql`SELECT id FROM session_v2`)).map((row) => row.id),
+      )
+      // A second database this engine already understands goes through the same import the upgrade uses.
+      if (shape === "v2") {
+        yield* importNextDatabase(db, copy.target, () => {}).pipe(Effect.orDie)
+        const after = new Set((yield* db.all<{ id: string }>(sql`SELECT id FROM session_v2`)).map((row) => row.id))
+        const imported = ids.filter((id) => !stored.has(id) && after.has(id)).length
+        yield* tagImported(db, ids.filter((id) => after.has(id)))
+        return { status: "ok", imported, present: ids.length - imported, unreadable: [] } as const
+      }
+      const unreadable: Array<{ id: string; reason: string }> = []
+      let imported = 0
+      for (const id of ids) {
+        if (stored.has(id)) continue
+        const taken = yield* importV1Session(db, source, id).pipe(
+          Effect.catchCause((cause) =>
+            Effect.sync(() => {
+              unreadable.push({ id, reason: errorText(Cause.squash(cause)) })
+              return false
+            }),
+          ),
+        )
+        if (taken) imported += 1
+      }
+      yield* tagImported(db, ids.filter((id) => !unreadable.some((item) => item.id === id)))
+      return { status: "ok", imported, present: ids.length - imported - unreadable.length, unreadable } as const
+    }).pipe(Effect.orDie),
+  )
+}
+
+/** One v1 session: its row into the current table, then its messages through the upgrade's own transform. */
+function importV1Session(db: Database.Interface["db"], source: SQLiteDatabase, id: string): Effect.Effect<boolean> {
+  return Effect.gen(function* () {
+    const row = source.query<Record<string, unknown>, [string]>("SELECT * FROM session WHERE id = ?").get(id)
+    if (!row) return false
+    const columns = V1_SESSION_COLUMNS.filter((column) => column in row)
+    // A session belongs to a project row. The other install's projects are not here, and this database may already
+    // have its own row for the same directory, so the session joins that row when there is one and otherwise brings
+    // its project across with it. Either way a group of imported sessions stays together.
+    const directory = typeof row.directory === "string" ? row.directory : "/"
+    const projectID = yield* resolveProject(db, typeof row.project_id === "string" ? row.project_id : undefined, directory)
+    const values = columns.map((column) =>
+      sql`${column === "project_id" ? projectID : (row[column] ?? null)}`,
+    )
+    yield* db.run(sql`
+      INSERT OR IGNORE INTO session_v2 (${sql.raw(columns.join(", "))})
+      VALUES (${sql.join(values, sql`, `)})
+    `)
+    const next = yield* db
+      .select()
+      .from(SessionTable)
+      .where(eq(SessionTable.id, SessionSchema.ID.make(id)))
+      .get()
+    if (!next) return false
+    const messages = source
+      .query<SourceMessage, [string]>("SELECT id, session_id, time_created, time_updated, data FROM message WHERE session_id = ?")
+      .all(id)
+    const parts = source
+      .query<SourcePart, [string]>("SELECT id, message_id, session_id, time_created, time_updated, data FROM part WHERE session_id = ?")
+      .all(id)
+    const transformed = transformSession({ session: next, messages, parts })
+    yield* Effect.forEach(transformed.warnings, (warning) => Effect.logWarning("Skipped imported session row", warning))
+    yield* db.transaction((tx) =>
+      Effect.gen(function* () {
+        yield* Effect.forEach(transformed.messages, (message) =>
+          tx
+            .insert(SessionMessageTable)
+            .values({
+              id: SessionMessage.ID.make(message.id),
+              session_id: SessionSchema.ID.make(message.session_id),
+              type: message.type,
+              seq: message.seq,
+              time_created: message.time_created,
+              time_updated: message.time_updated,
+              data: sql`${JSON.stringify(message.data)}`,
+            })
+            .onConflictDoNothing()
+            .run(),
+        )
+        yield* tx
+          .update(SessionTable)
+          .set({ ...transformed.session, time_updated: next.time_updated })
+          .where(eq(SessionTable.id, next.id))
+          .run()
+        yield* tx
+          .insert(EventSequenceTable)
+          .values({ aggregate_id: next.id, seq: transformed.watermark })
+          .onConflictDoUpdate({
+            target: EventSequenceTable.aggregate_id,
+            set: { seq: transformed.watermark, owner_id: null },
+          })
+          .run()
+      }),
+    ).pipe(Effect.orDie)
+    return true
+  }).pipe(Effect.orDie)
+}
+
+
+/** The project row an imported session joins: the one this database already has for that directory, else its own. */
+function resolveProject(db: Database.Interface["db"], id: string | undefined, directory: string) {
+  return Effect.gen(function* () {
+    const existing = yield* db.get<{ id: string }>(sql`SELECT id FROM project WHERE worktree = ${directory} LIMIT 1`)
+    if (existing) return existing.id
+    const next = id ?? Project.ID.global
+    const now = Date.now()
+    yield* db.run(sql`
+      INSERT OR IGNORE INTO project (id, worktree, time_created, time_updated, time_active, sandboxes)
+      VALUES (${next}, ${directory}, ${now}, ${now}, ${now}, '[]')
+    `)
+    const taken = yield* db.get<{ id: string }>(sql`SELECT id FROM project WHERE worktree = ${directory} LIMIT 1`)
+    return taken?.id ?? next
+  })
+}
+
+/** Marks the sessions this command brought in, so the list can say where they came from. */
+function tagImported(db: Database.Interface["db"], ids: ReadonlyArray<string>) {
+  return Effect.forEach(ids, (id) =>
+    db.run(sql`
+      UPDATE session_v2
+      SET metadata = json_set(COALESCE(metadata, '{}'), '$.importedFrom', 'opencode')
+      WHERE id = ${id}
+    `),
+  ).pipe(Effect.orDie)
 }

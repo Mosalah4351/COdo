@@ -1,0 +1,8 @@
+name = "codo-collector"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+# `wrangler kv namespace create CODO_TELEMETRY`, then paste the id here.
+[[kv_namespaces]]
+binding = "CODO_TELEMETRY"
+id = "<namespace id>"

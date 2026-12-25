@@ -4,6 +4,7 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { SmartJudge } from "@opencode/schema/smart-judge"
 import { Session } from "@opencode/schema/session"
 import { Cause, Clock, Effect, Option, Schema } from "effect"
+import { judgeRole } from "./roles-state.js"
 
 export const MAX_ATTEMPTS = 20
 let processBoot: string | undefined
@@ -94,9 +95,13 @@ export const Plugin = define({
       if (attempt > state.maxAttempts)
         return yield* settle(sessionID, state, "released", `Reached the limit of ${state.maxAttempts} judge checks`)
 
-      const ask = ctx.session.generate({ sessionID, prompt: JUDGE_PROMPT(state.condition) }).pipe(
-        Effect.map((result) => parse(result.text)),
-      )
+      // A judge role chosen with /set-judge runs the verdict on that model; without one the session model answers,
+      // which is the old behaviour. The override is a single call, so it does not depend on the agent hook that
+      // per-role binding was waiting on.
+      const judge = judgeRole()
+      const ask = ctx.session
+        .generate({ sessionID, prompt: JUDGE_PROMPT(state.condition), ...(judge ? { model: judge } : {}) })
+        .pipe(Effect.map((result) => parse(result.text)))
       // Judge transport failures fail open: an infra hiccup must not wedge the session. Output-shape problems keep
       // the condition pending (the conservative verdict).
       let verdict = yield* ask.pipe(Effect.catchCause((cause) => (Cause.hasInterruptsOnly(cause) ? Effect.interrupt : Effect.succeed("error" as const))))

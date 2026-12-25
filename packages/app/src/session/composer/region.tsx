@@ -37,7 +37,6 @@ import { createSessionRevert } from "../revert"
 import { useSessionFork } from "../fork"
 import { SessionComposerRegion } from "./session-composer-region"
 import { CodoDock } from "@/session/codo-dock"
-import { CodoStatusLine } from "@/session/codo-status"
 import { createSessionComposerController, type SessionComposerController } from "./controller"
 import { SessionQueuePanel } from "./queue-panel"
 import { SessionGoLimitTray } from "./go-limit-tray"
@@ -629,10 +628,6 @@ export function ActiveSessionComposerRegion(props: {
             directory={() => props.session.data.info()?.location.directory}
             projectID={() => props.session.data.info()?.projectID}
           />
-          {/* What this session will send with, on its own line between the deck and the prompt box. */}
-          <div class="flex items-center justify-end px-2 pb-1">
-            <CodoStatusLine directory={() => props.session.data.info()?.location.directory} />
-          </div>
         <Show when={!missing() && !props.session.data.isChild()}>
           <SessionComposerLane>
             <SessionActivityChips

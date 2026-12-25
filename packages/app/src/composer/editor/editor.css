@@ -99,3 +99,27 @@
   background: transparent !important;
   box-shadow: none !important;
 }
+
+/* The keymap hints inside the prompt box: quiet mono, the key a shade brighter than what it does. */
+[data-component="composer-hints"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-family-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--v2-text-text-faint);
+  white-space: nowrap;
+}
+
+[data-component="composer-hints"] [data-slot="hint"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-component="composer-hints"] [data-slot="hint-key"] {
+  color: var(--v2-text-text-muted);
+}
