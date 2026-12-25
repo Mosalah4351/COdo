@@ -15,6 +15,7 @@ import { Service } from "@opencode/client/effect/service"
 import { OpenCode } from "@opencode/client/promise"
 import { findSession } from "../../session-target"
 import { errorMessage } from "../../util/error"
+import { makeTelemetry } from "./telemetry/shared"
 
 export default Runtime.handler(Commands, (input) =>
   Effect.gen(function* () {
@@ -80,6 +81,10 @@ export default Runtime.handler(Commands, (input) =>
     const context = yield* Effect.context<FileSystem.FileSystem>()
     const runFork = Effect.runForkWith(context)
     const runPromise = Effect.runPromiseWith(context)
+    // One anonymous ping a day, off the critical path: the prompt is drawn while this is in flight, and a slow or
+    // dead network costs the launch nothing. Nothing is sent unless the user's setting says so.
+    const settings = yield* config.get()
+    void makeTelemetry(settings).heartbeat()
     const service = server.service
     yield* run({
       app: {

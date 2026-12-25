@@ -4,6 +4,7 @@ import { AutomationSourceProvider } from "@/automations/source"
 import { Home } from "@/home/route"
 import { ServerProvider } from "@/runtime/server/current"
 import { CodoUpdateNotice } from "@/shell/updates/update-notice"
+import { TelemetryNotice } from "@/telemetry/notice"
 import { useGlobal } from "@/runtime/server/runtime"
 import { ServerConnection, useServers } from "@/runtime/server/registry"
 import { isServerUnauthorized } from "@/runtime/server/health-machine"
@@ -159,7 +160,10 @@ function AppLayout(props: ParentProps) {
         <SettingsSurfaceProvider>
           <PluginAttachment>
             <AutomationSourceProvider>
-              <Shell>{props.children}</Shell>
+              <Shell>
+                <For each={servers.list}>{(conn) => <TelemetryNotice conn={conn} />}</For>
+                {props.children}
+              </Shell>
             </AutomationSourceProvider>
           </PluginAttachment>
         </SettingsSurfaceProvider>

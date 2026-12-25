@@ -22,6 +22,7 @@ import { SettingsRow } from "@/settings/row"
 import { createShellOptions } from "./behavior"
 import { createOptimisticSetting, type ShellSettingsController } from "./controllers"
 import { InterfaceModeSetting } from "./interface-mode"
+import { TelemetrySetting } from "./telemetry"
 import "@/settings/settings.css"
 
 const AutoApprovePermissionsSetting: Component = () => {
@@ -317,6 +318,7 @@ export const SettingsGeneral: Component = () => {
 
         <WorkspaceDestinationSetting />
         <AutoApprovePermissionsSetting />
+        <TelemetrySetting />
 
         <SettingsRow
           title={language.t("settings.general.row.showCustomAgents.title")}

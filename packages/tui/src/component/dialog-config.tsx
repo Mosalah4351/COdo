@@ -370,6 +370,16 @@ export const settings: Setting[] = [
     keywords: ["selection", "clipboard"],
   },
   {
+    title: "Anonymous stats",
+    category: "Privacy",
+    path: ["telemetry", "enabled"],
+    description: "One anonymous ping a day, plus the feedback you send; never prompts, code or file paths",
+    default: false,
+    values: [false, true],
+    labels: ["off", "on"],
+    keywords: ["telemetry", "usage", "analytics", "feedback", "tracking", "privacy"],
+  },
+  {
     title: "Developer tools",
     category: "Debug",
     path: ["debug", "devtools"],

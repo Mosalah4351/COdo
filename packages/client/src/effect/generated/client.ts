@@ -95,6 +95,8 @@ import type {
   ExperimentalSessionStatsOutput,
   ExperimentalSessionImportInput,
   ExperimentalSessionImportOutput,
+  ExperimentalSessionImportLegacyInput,
+  ExperimentalSessionImportLegacyOutput,
   ExperimentalSessionExportInput,
   ExperimentalSessionExportOutput,
   ExperimentalSessionSkillInput,
@@ -351,6 +353,15 @@ import type {
   WebsearchQueryOutput,
   ExperimentalUsageLimitsInput,
   ExperimentalUsageLimitsOutput,
+  CodoUpdateStateOutput,
+  CodoUpdateInstallInput,
+  CodoUpdateInstallOutput,
+  TelemetryStatusOutput,
+  TelemetryConsentInput,
+  TelemetryConsentOutput,
+  TelemetryTaskOutput,
+  TelemetryFeedbackInput,
+  TelemetryFeedbackOutput,
   ExperimentalFlagGetInput,
   ExperimentalFlagGetOutput,
   ConfigGetInput,
@@ -859,6 +870,15 @@ const EndpointExperimentalSessionImport =
       ),
     )
 
+const EndpointExperimentalSessionImportLegacy =
+  (raw: RawClient["server.session"]) => (input: ExperimentalSessionImportLegacyInput) =>
+    preserveEffect<ExperimentalSessionImportLegacyOutput>()(
+      raw["session.importLegacy"]({ payload: { path: input["path"] } }).pipe(
+        Effect.mapError(mapClientError),
+        Effect.map((value) => value.data),
+      ),
+    )
+
 const EndpointExperimentalSessionExport =
   (raw: RawClient["server.session"]) => (input: ExperimentalSessionExportInput) =>
     preserveEffect<ExperimentalSessionExportOutput>()(
@@ -923,6 +943,7 @@ const EndpointExperimentalSessionLog = (raw: RawClient["server.session"]) => (in
 const adaptGroupExperimentalSession = (raw: RawClient["server.session"]) => ({
   stats: EndpointExperimentalSessionStats(raw),
   import: EndpointExperimentalSessionImport(raw),
+  importLegacy: EndpointExperimentalSessionImportLegacy(raw),
   export: EndpointExperimentalSessionExport(raw),
   skill: EndpointExperimentalSessionSkill(raw),
   wait: EndpointExperimentalSessionWait(raw),
@@ -2191,6 +2212,43 @@ const adaptGroupExperimentalUsage = (raw: RawClient["server.usage"]) => ({
   limits: EndpointExperimentalUsageLimits(raw),
 })
 
+const EndpointCodoUpdateState = (raw: RawClient["server.codo"]) => () =>
+  preserveEffect<CodoUpdateStateOutput>()(raw["codo.update.state"]({}).pipe(Effect.mapError(mapClientError)))
+
+const EndpointCodoUpdateInstall = (raw: RawClient["server.codo"]) => (input: CodoUpdateInstallInput) =>
+  preserveEffect<CodoUpdateInstallOutput>()(
+    raw["codo.update.install"]({ payload: { approval: input["approval"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const adaptGroupCodo = (raw: RawClient["server.codo"]) => ({
+  update: { state: EndpointCodoUpdateState(raw), install: EndpointCodoUpdateInstall(raw) },
+})
+
+const EndpointTelemetryStatus = (raw: RawClient["server.telemetry"]) => () =>
+  preserveEffect<TelemetryStatusOutput>()(raw["telemetry.status"]({}).pipe(Effect.mapError(mapClientError)))
+
+const EndpointTelemetryConsent = (raw: RawClient["server.telemetry"]) => (input: TelemetryConsentInput) =>
+  preserveEffect<TelemetryConsentOutput>()(
+    raw["telemetry.consent"]({ payload: { enabled: input["enabled"] } }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const EndpointTelemetryTask = (raw: RawClient["server.telemetry"]) => () =>
+  preserveEffect<TelemetryTaskOutput>()(raw["telemetry.task"]({}).pipe(Effect.mapError(mapClientError)))
+
+const EndpointTelemetryFeedback = (raw: RawClient["server.telemetry"]) => (input: TelemetryFeedbackInput) =>
+  preserveEffect<TelemetryFeedbackOutput>()(
+    raw["telemetry.feedback"]({
+      payload: { rating: input["rating"], text: input["text"], agent: input["agent"], model: input["model"] },
+    }).pipe(Effect.mapError(mapClientError)),
+  )
+
+const adaptGroupTelemetry = (raw: RawClient["server.telemetry"]) => ({
+  status: EndpointTelemetryStatus(raw),
+  consent: EndpointTelemetryConsent(raw),
+  task: EndpointTelemetryTask(raw),
+  feedback: EndpointTelemetryFeedback(raw),
+})
+
 const EndpointExperimentalFlagGet = (raw: RawClient["server.flag"]) => (input?: ExperimentalFlagGetInput) =>
   preserveEffect<ExperimentalFlagGetOutput>()(
     raw["experimental.flag.get"]({ query: { location: input?.["location"] } }).pipe(Effect.mapError(mapClientError)),
@@ -2211,9 +2269,11 @@ const adaptGroupConfig = (raw: RawClient["server.config"]) => ({
   shells: EndpointConfigShells(raw),
 })
 
-const EndpointExperimentalConfigUpdate = (raw: RawClient["server.config"]) => (input: ExperimentalConfigUpdateInput) =>
+const EndpointExperimentalConfigUpdate = (raw: RawClient["server.config"]) => (input?: ExperimentalConfigUpdateInput) =>
   preserveEffect<ExperimentalConfigUpdateOutput>()(
-    raw["config.update"]({ payload: { shell: input["shell"] } }).pipe(Effect.mapError(mapClientError)),
+    raw["config.update"]({ payload: { shell: input?.["shell"], providers: input?.["providers"] } }).pipe(
+      Effect.mapError(mapClientError),
+    ),
   )
 
 const adaptGroupExperimentalConfig = (raw: RawClient["server.config"]) => ({
@@ -2261,6 +2321,8 @@ const adaptClient = (raw: RawClient) => {
     vcs: adaptGroupVcs(raw["server.vcs"]),
     debug: adaptGroupDebug(raw["server.debug"]),
     websearch: adaptGroupWebsearch(raw["server.websearch"]),
+    codo: adaptGroupCodo(raw["server.codo"]),
+    telemetry: adaptGroupTelemetry(raw["server.telemetry"]),
     config: adaptGroupConfig(raw["server.config"]),
   }
   return {

@@ -92,6 +92,11 @@ const Handlers = Runtime.handlers(Commands, {
     remove: () => import("./commands/handlers/plugin/remove"),
   },
   models: () => import("./commands/handlers/models"),
+  telemetry: {
+    status: () => import("./commands/handlers/telemetry/status"),
+    on: () => import("./commands/handlers/telemetry/on"),
+    off: () => import("./commands/handlers/telemetry/off"),
+  },
   stats: () => import("./commands/handlers/stats"),
   mini: () => import("./commands/handlers/mini"),
   run: () => import("./commands/handlers/run"),

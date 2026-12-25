@@ -563,6 +563,16 @@ export type ExperimentalSessionImportOperation<E = never> = (
   input: ExperimentalSessionImportInput,
 ) => Effect.Effect<ExperimentalSessionImportOutput, E>
 
+export type ExperimentalSessionImportLegacyInput = { readonly path: string }
+export type ExperimentalSessionImportLegacyOutput = {
+  readonly imported: number
+  readonly present: number
+  readonly unreadable: ReadonlyArray<{ readonly id: string; readonly reason: string }>
+}
+export type ExperimentalSessionImportLegacyOperation<E = never> = (
+  input: ExperimentalSessionImportLegacyInput,
+) => Effect.Effect<ExperimentalSessionImportLegacyOutput, E>
+
 export type ExperimentalSessionExportInput = { readonly sessionID: Session.ID; readonly sanitize?: boolean | undefined }
 export type ExperimentalSessionExportOutput = {
   readonly info: Session.Info
@@ -1444,6 +1454,7 @@ export type ExperimentalSessionLogOperation<E = never> = (
 export interface ExperimentalSessionApi<E = never> {
   readonly stats: ExperimentalSessionStatsOperation<E>
   readonly import: ExperimentalSessionImportOperation<E>
+  readonly importLegacy: ExperimentalSessionImportLegacyOperation<E>
   readonly export: ExperimentalSessionExportOperation<E>
   readonly skill: ExperimentalSessionSkillOperation<E>
   readonly wait: ExperimentalSessionWaitOperation<E>
@@ -3036,6 +3047,65 @@ export interface ExperimentalUsageApi<E = never> {
   readonly limits: ExperimentalUsageLimitsOperation<E>
 }
 
+export type CodoUpdateStateOutput = {
+  readonly package: string
+  readonly current: string
+  readonly latest?: string | undefined
+  readonly notes: ReadonlyArray<{ readonly title: string; readonly body: string }>
+  readonly installable: boolean
+  readonly reason?: string | undefined
+  readonly approval: string
+}
+export type CodoUpdateStateOperation<E = never> = () => Effect.Effect<CodoUpdateStateOutput, E>
+
+export type CodoUpdateInstallInput = { readonly approval: string }
+export type CodoUpdateInstallOutput = { readonly started: boolean; readonly message: string }
+export type CodoUpdateInstallOperation<E = never> = (
+  input: CodoUpdateInstallInput,
+) => Effect.Effect<CodoUpdateInstallOutput, E>
+
+export interface CodoApi<E = never> {
+  readonly update: { readonly state: CodoUpdateStateOperation<E>; readonly install: CodoUpdateInstallOperation<E> }
+}
+
+export type TelemetryStatusOutput = {
+  readonly enabled: boolean
+  readonly decided: boolean
+  readonly configured: boolean
+}
+export type TelemetryStatusOperation<E = never> = () => Effect.Effect<TelemetryStatusOutput, E>
+
+export type TelemetryConsentInput = { readonly enabled: boolean }
+export type TelemetryConsentOutput = {
+  readonly enabled: boolean
+  readonly decided: boolean
+  readonly configured: boolean
+}
+export type TelemetryConsentOperation<E = never> = (
+  input: TelemetryConsentInput,
+) => Effect.Effect<TelemetryConsentOutput, E>
+
+export type TelemetryTaskOutput = { readonly ask: boolean }
+export type TelemetryTaskOperation<E = never> = () => Effect.Effect<TelemetryTaskOutput, E>
+
+export type TelemetryFeedbackInput = {
+  readonly rating: number
+  readonly text?: string | undefined
+  readonly agent?: string | undefined
+  readonly model?: string | undefined
+}
+export type TelemetryFeedbackOutput = { readonly sent: boolean }
+export type TelemetryFeedbackOperation<E = never> = (
+  input: TelemetryFeedbackInput,
+) => Effect.Effect<TelemetryFeedbackOutput, E>
+
+export interface TelemetryApi<E = never> {
+  readonly status: TelemetryStatusOperation<E>
+  readonly consent: TelemetryConsentOperation<E>
+  readonly task: TelemetryTaskOperation<E>
+  readonly feedback: TelemetryFeedbackOperation<E>
+}
+
 export type ExperimentalFlagGetInput = { readonly location?: { readonly directory?: string | undefined } | undefined }
 export type ExperimentalFlagGetOutput = {
   readonly location: Location.PublicRef
@@ -3068,10 +3138,138 @@ export interface ConfigApi<E = never> {
   readonly update: ExperimentalConfigUpdateOperation<E>
 }
 
-export type ExperimentalConfigUpdateInput = { readonly shell: string | null }
+export type ExperimentalConfigUpdateInput = {
+  readonly shell?: string | null | undefined
+  readonly providers?:
+    | {
+        readonly [x: string]: {
+          readonly canonical?: Provider.ID | undefined
+          readonly name?: string | undefined
+          readonly env?: ReadonlyArray<string> | undefined
+          readonly package?: string | undefined
+          readonly compatibility?:
+            | {
+                readonly reasoningField?: Model.ReasoningField | undefined
+                readonly requireReasoning?: boolean | undefined
+                readonly maxTokensField?: Model.MaxTokensField | undefined
+                readonly requireFinishReason?: boolean | undefined
+                readonly requireAssistantAfterTool?: boolean | undefined
+                readonly supportsPromptCacheKey?: boolean | undefined
+                readonly streamUsage?: boolean | undefined
+                readonly cacheFormat?: ("anthropic" | "alibaba") | undefined
+                readonly mediaInput?: Model.MediaInput | undefined
+              }
+            | undefined
+          readonly settings?:
+            | ({
+                readonly timeout?: number | false | undefined
+                readonly headerTimeout?: number | false | undefined
+                readonly chunkTimeout?: number | false | undefined
+                readonly compaction?: Provider.Compaction | undefined
+                readonly cache?: Provider.Cache | undefined
+                readonly transport?: Provider.Transport | undefined
+                readonly encoding?: Provider.Encoding | undefined
+                readonly tls?: Provider.Tls | undefined
+              } & { readonly [x: string]: Schema.Json | undefined })
+            | undefined
+          readonly headers?: { readonly [x: string]: string } | undefined
+          readonly body?: { readonly [x: string]: Schema.Json } | undefined
+          readonly models?:
+            | {
+                readonly [x: string]: {
+                  readonly modelID?: string | undefined
+                  readonly type?: Model.Type | undefined
+                  readonly family?: string | undefined
+                  readonly name?: string | undefined
+                  readonly releaseDate?: string | undefined
+                  readonly compatibility?: Model.Compatibility | undefined
+                  readonly package?: string | undefined
+                  readonly settings?:
+                    | ({
+                        readonly compaction?: Provider.Compaction | undefined
+                        readonly cache?: Provider.Cache | undefined
+                        readonly encoding?: Provider.Encoding | undefined
+                      } & { readonly [x: string]: Schema.Json | undefined })
+                    | undefined
+                  readonly headers?: { readonly [x: string]: string } | undefined
+                  readonly body?: { readonly [x: string]: Schema.Json } | undefined
+                  readonly capabilities?:
+                    | {
+                        readonly tools?: boolean | undefined
+                        readonly freeform?: ReadonlyArray<"text" | "regex" | "lark"> | undefined
+                        readonly input?: ReadonlyArray<string> | undefined
+                        readonly output?: ReadonlyArray<string> | undefined
+                        readonly temperature?: boolean | undefined
+                        readonly reasoning?:
+                          | (
+                              | { readonly supported: false }
+                              | {
+                                  readonly supported: true
+                                  readonly toggle?: boolean | undefined
+                                  readonly effort?: ReadonlyArray<string> | undefined
+                                  readonly budget?:
+                                    | { readonly min?: number | undefined; readonly max?: number | undefined }
+                                    | undefined
+                                }
+                            )
+                          | undefined
+                      }
+                    | undefined
+                  readonly variants?:
+                    | ReadonlyArray<{
+                        readonly id: string
+                        readonly settings?:
+                          | ({
+                              readonly compaction?: Provider.Compaction | undefined
+                              readonly encoding?: Provider.Encoding | undefined
+                            } & { readonly [x: string]: Schema.Json | undefined })
+                          | undefined
+                        readonly headers?: { readonly [x: string]: string } | undefined
+                        readonly body?: { readonly [x: string]: Schema.Json } | undefined
+                      }>
+                    | undefined
+                  readonly cost?:
+                    | {
+                        readonly tier?: { readonly type: "context"; readonly size: number } | undefined
+                        readonly input: Money.USDPerMillionTokens
+                        readonly output: Money.USDPerMillionTokens
+                        readonly cache?:
+                          | {
+                              readonly read?: Money.USDPerMillionTokens | undefined
+                              readonly write?: Money.USDPerMillionTokens | undefined
+                            }
+                          | undefined
+                      }
+                    | ReadonlyArray<{
+                        readonly tier?: { readonly type: "context"; readonly size: number } | undefined
+                        readonly input: Money.USDPerMillionTokens
+                        readonly output: Money.USDPerMillionTokens
+                        readonly cache?:
+                          | {
+                              readonly read?: Money.USDPerMillionTokens | undefined
+                              readonly write?: Money.USDPerMillionTokens | undefined
+                            }
+                          | undefined
+                      }>
+                    | undefined
+                  readonly disabled?: boolean | undefined
+                  readonly limit?:
+                    | {
+                        readonly context?: number | undefined
+                        readonly input?: number | undefined
+                        readonly output?: number | undefined
+                      }
+                    | undefined
+                }
+              }
+            | undefined
+        }
+      }
+    | undefined
+}
 export type ExperimentalConfigUpdateOutput = void
 export type ExperimentalConfigUpdateOperation<E = never> = (
-  input: ExperimentalConfigUpdateInput,
+  input?: ExperimentalConfigUpdateInput,
 ) => Effect.Effect<ExperimentalConfigUpdateOutput, E>
 
 export interface ExperimentalConfigApi<E = never> {
@@ -3348,6 +3546,8 @@ export interface AppApi<E = never> {
   readonly vcs: VcsApi<E>
   readonly debug: DebugApi<E>
   readonly websearch: WebsearchApi<E>
+  readonly codo: CodoApi<E>
+  readonly telemetry: TelemetryApi<E>
   readonly config: ConfigApi<E>
 
   /** @deprecated Use `client.experimental.generate`. Removed in the next minor. */
