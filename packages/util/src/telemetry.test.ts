@@ -108,6 +108,63 @@ describe("consent", () => {
   })
 })
 
+describe("development builds", () => {
+  test("a build from a checkout sends nothing, even with consent given", async () => {
+    const sent: Sent[] = []
+    const telemetry = new Telemetry({
+      state: directory(),
+      version: "0.0.0",
+      channel: "local",
+      env: {},
+      setting: () => true,
+      send: (async (url: string, payload: Record<string, string | number>) => {
+        sent.push({ url, payload })
+        return true
+      }) satisfies Send,
+    })
+    expect(telemetry.consent()).toEqual({ enabled: false, decided: true, reason: "development" })
+    expect(await telemetry.heartbeat()).toBe("skipped")
+    expect(await telemetry.feedback({ rating: 5 })).toBe(false)
+    expect(telemetry.recordTask()).toEqual({ ask: false })
+    expect(sent).toHaveLength(0)
+  })
+
+  test("a build from a checkout pointed at a collector does send, so tests stay possible", async () => {
+    const sent: Sent[] = []
+    const telemetry = new Telemetry({
+      state: directory(),
+      version: "0.0.0",
+      channel: "local",
+      env: { CODO_TELEMETRY_ENDPOINT: "http://127.0.0.1:8791/v1/event" },
+      setting: () => true,
+      send: (async (url: string, payload: Record<string, string | number>) => {
+        sent.push({ url, payload })
+        return true
+      }) satisfies Send,
+    })
+    expect(await telemetry.heartbeat()).toBe("sent")
+    expect(sent).toHaveLength(1)
+    expect(sent[0]!.url).toBe("http://127.0.0.1:8791/v1/event")
+  })
+
+  test("a released build is unaffected", async () => {
+    const sent: Sent[] = []
+    const telemetry = new Telemetry({
+      state: directory(),
+      version: "3.2.0",
+      channel: "stable",
+      env: {},
+      setting: () => true,
+      send: (async (url: string, payload: Record<string, string | number>) => {
+        sent.push({ url, payload })
+        return true
+      }) satisfies Send,
+    })
+    expect(await telemetry.heartbeat()).toBe("sent")
+    expect(sent).toHaveLength(1)
+  })
+})
+
 describe("state", () => {
   test("an install ID is created once and survives later runs", () => {
     const state = directory()

@@ -15,10 +15,13 @@ export function makeTelemetry(config: { readonly telemetry?: { readonly enabled?
 
 export function describe(status: Status): string {
   const lines: string[] = []
-  const setting = status.reason === "setting" ? "" : " (default; not answered yet)"
+  const setting =
+    status.reason === "setting" ? "" : status.reason === "development" ? " (this is a build from a checkout)" : " (default; not answered yet)"
   lines.push(`Anonymous usage: ${status.enabled ? "on" : "off"}${setting}`)
   if (status.reason === "do-not-track") lines.push("DO_NOT_TRACK is set, so nothing is sent whatever the setting says.")
   if (status.reason === "environment") lines.push("Set by CODO_TELEMETRY in the environment.")
+  if (status.reason === "development")
+    lines.push("Runs from a checkout do not report. Point CODO_TELEMETRY_ENDPOINT at a local collector to test it.")
   lines.push(`Collector: ${status.configured ? "configured" : "not configured yet, so nothing is sent"}`)
   lines.push(`Install ID: ${status.install}`)
   lines.push(`Last ping: ${status.lastHeartbeatAt ?? "never"}`)

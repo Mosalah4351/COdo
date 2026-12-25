@@ -55,7 +55,7 @@ function envConsent(env: Readonly<Record<string, string | undefined>>): boolean 
   return undefined
 }
 
-export type ConsentReason = "do-not-track" | "environment" | "setting" | "answer" | "default"
+export type ConsentReason = "do-not-track" | "environment" | "setting" | "answer" | "default" | "development"
 
 export type Consent = {
   readonly enabled: boolean
@@ -268,8 +268,18 @@ export class Telemetry {
     return this.#options.endpoint ? this.#options.endpoint() : endpoint(this.#env())
   }
 
+  /**
+   * A build running from a checkout reports channel "local". Those runs are ours, not users', so they send nothing to
+   * the shipped collector unless the run points somewhere on purpose with CODO_TELEMETRY_ENDPOINT (a local collector,
+   * a staging worker). Without this, every test launch from a clone lands in the real numbers.
+   */
+  #development(): boolean {
+    return this.#options.channel === "local" && !this.#env()[ENDPOINT_ENV]?.trim()
+  }
+
   consent(): Consent {
     const state = readState(this.#options.state, this.#now())
+    if (this.#development()) return { enabled: false, decided: true, reason: "development" }
     return resolveConsent({ setting: this.#options.setting?.(), recorded: state.consent, env: this.#env() })
   }
 
