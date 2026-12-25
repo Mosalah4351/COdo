@@ -25,14 +25,43 @@ refused with `400` naming it - nothing is dropped quietly, so a field that shoul
 | `at`      | yes       | yes      | ISO timestamp from the machine          |
 | `rating`  | no        | yes      | whole number 1-5                        |
 | `text`    | no        | optional | the words the user typed, max 2000      |
+| `orchestrator` | no   | optional | `sec-test`, `business`, `scrape`, `compose` |
+| `specDriven` | no     | optional | `true` or `false`                       |
+| `workflow` | no       | optional | `gsd`, `speckit`, `gstack`, `vibe`      |
 
 Refused with `400`: unknown field, wrong type, nested object, control characters, empty required field, rating out of
 range or not whole, `text` over 2000. Refused with `413`: body over 4096 bytes, checked before parsing. `405` for
 anything but `POST` and `DELETE`. CORS is open because the web UI posts from a browser.
 
+The three categorical answers are matched exactly, and a value that is present but not on its list is stored as
+`unknown`; the raw value is never kept and never reaches a key. A field the user skipped is not stored or counted at
+all, so `unknown` means "sent something we do not recognise", not "declined to answer".
+
 The collector never reads a prompt, a file, a path, a repository name or a model reply, because the client never sends
 them: `heartbeatPayload` and `feedbackPayload` in `packages/util/src/telemetry.ts` are the whole of what leaves a
 machine.
+
+## GET /stats
+
+Counts only, no install ids and no per-install rows, so it can be opened in a browser:
+
+```json
+{
+  "generatedAt": "2026-12-26T00:00:00.000Z",
+  "installs": { "activeToday": 2, "activeLast7Days": 5, "total": 9 },
+  "feedback": {
+    "entries": 4,
+    "averageRating": 4.25,
+    "byRating": { "1": 0, "2": 0, "3": 1, "4": 1, "5": 2 },
+    "byOrchestrator": { "sec-test": 1, "business": 0, "scrape": 0, "compose": 1, "unknown": 0 },
+    "byWorkflow": { "gsd": 1, "speckit": 0, "gstack": 0, "vibe": 0, "unknown": 0 },
+    "bySpecDriven": { "true": 1, "false": 1, "unknown": 0 }
+  }
+}
+```
+
+Each bucket counts entries that carried that answer, so the buckets can add up to less than `entries` when people
+skip. KV list is eventually consistent, so a new event can take about a minute to appear here.
 
 ## What it stores, and for how long
 

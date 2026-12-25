@@ -17,10 +17,23 @@ const EVENT_RETENTION = 180 * 24 * 60 * 60
 const INSTALL_RETENTION = 400 * 24 * 60 * 60
 const MAX_BODY = 4096
 const MAX_TEXT = 2000
-const CUSTOM = "custom"
+const CUSTOM = "unknown"
+
+/**
+ * The feedback box's three categorical answers, all optional and all exact-match. A value that is present but not on
+ * the list becomes CUSTOM, and a field the user skipped is not stored or counted at all, so "unknown" means "sent
+ * something we do not recognise" rather than "declined to answer". The stored token is always one of these literals,
+ * so nothing typed can reach a key or a stats page.
+ */
+const PICKS = [
+  { field: "orchestrator", key: "o", values: ["sec-test", "business", "scrape", "compose"] },
+  { field: "workflow", key: "w", values: ["gsd", "speckit", "gstack", "vibe"] },
+  { field: "specDriven", key: "s", values: [true, false] },
+]
+const PICK_FIELDS = PICKS.map((pick) => pick.field)
 
 const HEARTBEAT_FIELDS = new Set(["v", "event", "install", "version", "channel", "os", "arch", "agent", "model", "at"])
-const FEEDBACK_FIELDS = new Set([...HEARTBEAT_FIELDS, "rating", "text"])
+const FEEDBACK_FIELDS = new Set([...HEARTBEAT_FIELDS, "rating", "text", ...PICK_FIELDS])
 
 /**
  * Names that are already public, matched exactly. A label someone typed can never reach the stats: an agent has to
@@ -168,6 +181,11 @@ function check(body, want) {
       if (text.length > MAX_TEXT) return { error: `text is longer than ${MAX_TEXT} characters` }
       if (text.length > 0) out.text = text
     }
+    for (const pick of PICKS) {
+      const wanted = body[pick.field]
+      if (wanted === undefined) continue
+      out[pick.field] = pick.values.includes(wanted) ? wanted : CUSTOM
+    }
   }
   return { event: out }
 }
@@ -216,7 +234,13 @@ async function record(kv, event) {
   const date = event.at.slice(0, 10)
   const day = `ev:d:${date}:${event.install}:${event.event}:${id}`
   const writes = [[day, JSON.stringify(event)]]
-  if (event.event === "feedback") writes.push([`ev:r:${event.rating}:${date}:${event.install}:${id}`, ""])
+  if (event.event === "feedback") {
+    writes.push([`ev:r:${event.rating}:${date}:${event.install}:${id}`, ""])
+    for (const pick of PICKS) {
+      if (event[pick.field] === undefined) continue
+      writes.push([`ev:${pick.key}:${String(event[pick.field])}:${date}:${event.install}:${id}`, ""])
+    }
+  }
   const index = `ix:${event.install}:${id}`
   await kv.put(index, JSON.stringify(writes.map(([key]) => key)), { expirationTtl: EVENT_RETENTION })
   for (const [key, value] of writes) await kv.put(key, value, { expirationTtl: EVENT_RETENTION })
@@ -251,6 +275,13 @@ async function stats(kv) {
     }
   }
 
+  const byPick = {}
+  for (const pick of PICKS) {
+    byPick[pick.field] = {}
+    for (const value of [...pick.values.map(String), CUSTOM]) {
+      byPick[pick.field][value] = (await listKeys(kv, `ev:${pick.key}:${value}:`)).length
+    }
+  }
   const ratings = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
   let feedback = 0
   for (const rating of [1, 2, 3, 4, 5]) {
@@ -271,6 +302,9 @@ async function stats(kv) {
       entries: feedback,
       averageRating: feedback === 0 ? null : Math.round((sum / feedback) * 100) / 100,
       byRating: ratings,
+      byOrchestrator: byPick.orchestrator,
+      byWorkflow: byPick.workflow,
+      bySpecDriven: byPick.specDriven,
     },
   }
 }
