@@ -934,8 +934,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Prijungti",
   "provider.connect.breadcrumb.label": "Prijungimo žingsniai",
   "provider.connect.methods.description": "Pasirinkite, kaip prijungti {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Bandyti dar kartą",
   "provider.connect.console.serviceKeyDescription":
     "Prisijunkite naudodami paslaugos paskyros API raktą iš OpenCode Console.",
@@ -973,7 +973,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Uždaryti",
   "provider.connect.console.refreshFailed":
     "Paskyra prijungta, tačiau nepavyko įkelti modelių. Bandykite atnaujinti dar kartą.",
-  "provider.connect.console.connected": "COdo prijungtas",
+  "provider.connect.console.connected": "OpenCode prijungtas",
   "provider.connect.console.noModels":
     "Paskyra prijungta, tačiau šioje Console darbo srityje nėra pasiekiamų modelių. Patikrinkite jos sąranką Console, tada atnaujinkite.",
   "provider.connect.console.modelsLoading": "Modeliai dar įkeliami. Atnaujinkite, kad patikrintumėte dar kartą.",

@@ -916,8 +916,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Sambung",
   "provider.connect.breadcrumb.label": "Langkah sambungan",
   "provider.connect.methods.description": "Pilih cara untuk menyambungkan {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Cuba lagi",
   "provider.connect.console.serviceKeyDescription":
     "Sambung menggunakan kunci API akaun perkhidmatan daripada OpenCode Console.",
@@ -954,7 +954,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Tutup",
   "provider.connect.console.refreshFailed":
     "Akaun anda telah disambungkan, tetapi kami tidak dapat memuatkan model anda. Cuba lagi untuk memuat semula.",
-  "provider.connect.console.connected": "COdo disambungkan",
+  "provider.connect.console.connected": "OpenCode disambungkan",
   "provider.connect.console.noModels":
     "Akaun anda telah disambungkan, tetapi ruang kerja Console ini tiada model yang tersedia. Semak persediaannya dalam Console, kemudian muat semula.",
   "provider.connect.console.modelsLoading": "Model anda masih dimuatkan. Muat semula untuk menyemak lagi.",

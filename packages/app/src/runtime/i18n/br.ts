@@ -951,8 +951,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Conectar",
   "provider.connect.breadcrumb.label": "Etapas de conexão",
   "provider.connect.methods.description": "Escolha como conectar {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Tentar novamente",
   "provider.connect.console.serviceKeyDescription":
     "Conecte usando uma chave de API de conta de serviço do OpenCode Console.",
@@ -991,7 +991,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Fechar",
   "provider.connect.console.refreshFailed":
     "Sua conta está conectada, mas não foi possível carregar seus modelos. Tente novamente para atualizá-los.",
-  "provider.connect.console.connected": "COdo conectado",
+  "provider.connect.console.connected": "OpenCode conectado",
   "provider.connect.console.noModels":
     "Sua conta está conectada, mas este espaço de trabalho do Console não tem modelos disponíveis. Verifique a configuração no Console e atualize.",
   "provider.connect.console.modelsLoading": "Seus modelos ainda estão carregando. Atualize para verificar novamente.",

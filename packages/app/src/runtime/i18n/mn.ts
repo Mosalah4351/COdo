@@ -922,8 +922,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Холбох",
   "provider.connect.breadcrumb.label": "Холбох алхмууд",
   "provider.connect.methods.description": "{{provider}}-ийг хэрхэн холбохоо сонгоно уу.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Дахин оролдох",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console-ийн үйлчилгээний бүртгэлийн API түлхүүрээр холбогдох.",
@@ -962,7 +962,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Хаах",
   "provider.connect.console.refreshFailed":
     "Таны бүртгэл холбогдсон ч загваруудыг ачаалж чадсангүй. Шинэчлэхийн тулд дахин оролдоно уу.",
-  "provider.connect.console.connected": "COdo холбогдлоо",
+  "provider.connect.console.connected": "OpenCode холбогдлоо",
   "provider.connect.console.noModels":
     "Таны бүртгэл холбогдсон ч энэ Console ажлын талбарт боломжтой загвар алга. Console дээр тохиргоог нь шалгаад шинэчилнэ үү.",
   "provider.connect.console.modelsLoading": "Таны загварууд ачаалагдсаар байна. Дахин шалгахын тулд шинэчилнэ үү.",

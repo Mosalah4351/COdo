@@ -918,8 +918,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "සම්බන්ධ කරන්න",
   "provider.connect.breadcrumb.label": "සම්බන්ධ කිරීමේ පියවර",
   "provider.connect.methods.description": "{{provider}} සම්බන්ධ කරන ආකාරය තෝරන්න.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "නැවත උත්සාහ කරන්න",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console වෙතින් සේවා-ගිණුම් API යතුරක් භාවිතයෙන් සම්බන්ධ වන්න.",
@@ -957,7 +957,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "වසන්න",
   "provider.connect.console.refreshFailed":
     "ඔබගේ ගිණුම සම්බන්ධයි, නමුත් ඔබගේ ආකෘති පූරණය කළ නොහැකි විය. ඒවා නැවුම් කිරීමට නැවත උත්සාහ කරන්න.",
-  "provider.connect.console.connected": "COdo සම්බන්ධයි",
+  "provider.connect.console.connected": "OpenCode සම්බන්ධයි",
   "provider.connect.console.noModels":
     "ඔබගේ ගිණුම සම්බන්ධයි, නමුත් මෙම Console වැඩබිමේ ලබා ගත හැකි ආකෘති නොමැත. Console හි එහි සැකසුම පරීක්ෂා කර, පසුව නැවුම් කරන්න.",
   "provider.connect.console.modelsLoading": "ඔබගේ ආකෘති තවමත් පූරණය වෙමින් පවතී. නැවත පරීක්ෂා කිරීමට නැවුම් කරන්න.",

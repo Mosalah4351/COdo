@@ -929,8 +929,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Verbinden",
   "provider.connect.breadcrumb.label": "Verbindingsstappen",
   "provider.connect.methods.description": "Kies hoe je {{provider}} wilt verbinden.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Opnieuw proberen",
   "provider.connect.console.serviceKeyDescription":
     "Verbind met een API-sleutel van een serviceaccount uit OpenCode Console.",
@@ -968,7 +968,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Sluiten",
   "provider.connect.console.refreshFailed":
     "Je account is verbonden, maar we konden je modellen niet laden. Probeer het opnieuw om ze te vernieuwen.",
-  "provider.connect.console.connected": "COdo verbonden",
+  "provider.connect.console.connected": "OpenCode verbonden",
   "provider.connect.console.noModels":
     "Je account is verbonden, maar deze Console-werkruimte heeft geen beschikbare modellen. Controleer de instellingen in Console en vernieuw daarna.",
   "provider.connect.console.modelsLoading": "Je modellen worden nog geladen. Vernieuw om opnieuw te controleren.",

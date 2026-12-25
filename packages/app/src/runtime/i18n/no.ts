@@ -984,8 +984,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Koble til",
   "provider.connect.breadcrumb.label": "Tilkoblingstrinn",
   "provider.connect.methods.description": "Velg hvordan du vil koble til {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Prøv igjen",
   "provider.connect.console.serviceKeyDescription":
     "Koble til med en API-nøkkel for en tjenestekonto fra OpenCode Console.",
@@ -1020,7 +1020,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Lukk",
   "provider.connect.console.refreshFailed":
     "Kontoen din er tilkoblet, men vi kunne ikke laste inn modellene dine. Prøv igjen for å oppdatere dem.",
-  "provider.connect.console.connected": "COdo er tilkoblet",
+  "provider.connect.console.connected": "OpenCode er tilkoblet",
   "provider.connect.console.noModels":
     "Kontoen din er tilkoblet, men dette Console-arbeidsområdet har ingen tilgjengelige modeller. Sjekk oppsettet i Console og oppdater deretter.",
   "provider.connect.console.modelsLoading": "Modellene dine lastes fortsatt inn. Oppdater for å sjekke igjen.",

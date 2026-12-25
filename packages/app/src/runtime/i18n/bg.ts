@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Свързване",
   "provider.connect.breadcrumb.label": "Стъпки за свързване",
   "provider.connect.methods.description": "Изберете как да свържете {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Опитайте отново",
-  "provider.connect.console.serviceKeyDescription": "Свързване с API ключ на служебен акаунт от COdo Console.",
+  "provider.connect.console.serviceKeyDescription": "Свързване с API ключ на служебен акаунт от OpenCode Console.",
   "provider.connect.console.instructions":
     "Продължете в браузъра. Уверете се, че показаният там код съвпада с този по-долу.",
   "provider.connect.console.deviceCode": "Код на устройството",
@@ -964,7 +964,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Затваряне",
   "provider.connect.console.refreshFailed":
     "Акаунтът ви е свързан, но моделите не можаха да бъдат заредени. Опитайте отново, за да ги обновите.",
-  "provider.connect.console.connected": "COdo е свързан",
+  "provider.connect.console.connected": "OpenCode е свързан",
   "provider.connect.console.noModels":
     "Акаунтът ви е свързан, но това работно пространство в Console няма налични модели. Проверете настройките му в Console и обновете.",
   "provider.connect.console.modelsLoading": "Моделите ви все още се зареждат. Обновете, за да проверите отново.",

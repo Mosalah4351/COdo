@@ -927,8 +927,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "接続",
   "provider.connect.breadcrumb.label": "接続手順",
   "provider.connect.methods.description": "{{provider}}の接続方法を選択してください。",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "再試行",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Consoleのサービスアカウント用APIキーを使用して接続します。",
@@ -965,7 +965,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "閉じる",
   "provider.connect.console.refreshFailed":
     "アカウントは接続されましたが、モデルを読み込めませんでした。再試行してモデルを更新してください。",
-  "provider.connect.console.connected": "COdoが接続されました",
+  "provider.connect.console.connected": "OpenCodeが接続されました",
   "provider.connect.console.noModels":
     "アカウントは接続されましたが、このConsoleワークスペースには利用可能なモデルがありません。Consoleで設定を確認してから更新してください。",
   "provider.connect.console.modelsLoading": "モデルはまだ読み込み中です。更新してもう一度確認してください。",

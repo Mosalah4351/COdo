@@ -935,8 +935,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Conectare",
   "provider.connect.breadcrumb.label": "Pașii conectării",
   "provider.connect.methods.description": "Alege cum să conectezi {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Încearcă din nou",
   "provider.connect.console.serviceKeyDescription":
     "Conectează-te folosind o cheie API de cont de serviciu din OpenCode Console.",
@@ -974,7 +974,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Închide",
   "provider.connect.console.refreshFailed":
     "Contul tău este conectat, dar nu am putut încărca modelele. Încearcă din nou pentru a le reîmprospăta.",
-  "provider.connect.console.connected": "COdo conectat",
+  "provider.connect.console.connected": "OpenCode conectat",
   "provider.connect.console.noModels":
     "Contul tău este conectat, dar acest spațiu de lucru Console nu are modele disponibile. Verifică configurarea în Console, apoi reîmprospătează.",
   "provider.connect.console.modelsLoading": "Modelele tale încă se încarcă. Reîmprospătează pentru a verifica din nou.",

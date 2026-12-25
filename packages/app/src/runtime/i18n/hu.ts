@@ -915,8 +915,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Csatlakozás",
   "provider.connect.breadcrumb.label": "Csatlakozás lépései",
   "provider.connect.methods.description": "Válassza ki a(z) {{provider}} csatlakoztatásának módját.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Próbálja újra",
   "provider.connect.console.serviceKeyDescription":
     "Csatlakozás az OpenCode Console-ból származó szolgáltatásfiók API-kulccsal.",
@@ -955,7 +955,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Bezárás",
   "provider.connect.console.refreshFailed":
     "A fiókja csatlakoztatva van, de nem sikerült betölteni a modelleket. Próbálja újra a frissítéshez.",
-  "provider.connect.console.connected": "COdo csatlakoztatva",
+  "provider.connect.console.connected": "OpenCode csatlakoztatva",
   "provider.connect.console.noModels":
     "A fiókja csatlakoztatva van, de ebben a Console-munkaterületben nincs elérhető modell. Ellenőrizze a beállítását a Console-ban, majd frissítsen.",
   "provider.connect.console.modelsLoading": "A modellek még töltődnek. Frissítsen az újbóli ellenőrzéshez.",

@@ -250,17 +250,17 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Connect",
   "provider.connect.breadcrumb.label": "Connect steps",
   "provider.connect.methods.description": "Choose how to connect {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Try again",
-  "provider.connect.console.start.title": "Connect COdo",
+  "provider.connect.console.start.title": "Connect OpenCode",
   "provider.connect.console.start.description":
     "Use your Go subscription, your Console workspace's models, or OpenCode's free models.",
-  "provider.connect.console.start.signIn": "Sign in with COdo",
+  "provider.connect.console.start.signIn": "Sign in with OpenCode",
   "provider.connect.console.start.apiKey": "Use an API key instead",
   "provider.connect.console.serviceKeyDescription":
     "Paste an API key from OpenCode Console. Works with Go and pay-as-you-go.",
-  "provider.connect.console.key.label": "COdo API key",
+  "provider.connect.console.key.label": "OpenCode API key",
   "provider.connect.console.key.console": "Open Console",
   "provider.connect.console.key.signIn": "Sign in instead",
   "provider.connect.console.instructions": "Confirm this code in your browser.",
@@ -300,7 +300,7 @@ export const dict = {
     "I've reached the limit for using my ChatGPT plan in COdo. Could you increase our workspace's usage limits so I can continue?\n\nGo to admin.openai.com → Workspace → Usage limits. Thank you!",
   "provider.connect.console.refreshFailed":
     "Your account is connected, but we couldn't load your models. Try again to refresh them.",
-  "provider.connect.console.connected": "COdo connected",
+  "provider.connect.console.connected": "OpenCode connected",
   "provider.connect.console.noModels":
     "Your account is connected, but this Console workspace has no available models. Check its setup in Console, then refresh.",
   "provider.connect.console.modelsLoading": "Your models are still loading. Refresh to check again.",

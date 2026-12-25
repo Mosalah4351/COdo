@@ -935,10 +935,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "منسلک کریں",
   "provider.connect.breadcrumb.label": "منسلک کرنے کے مراحل",
   "provider.connect.methods.description": "منتخب کریں کہ ⁨{{provider}}⁩ کو کیسے منسلک کرنا ہے۔",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "دوبارہ کوشش کریں",
-  "provider.connect.console.serviceKeyDescription": "COdo Console کی سروس اکاؤنٹ API کلید کے ذریعے منسلک کریں۔",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console کی سروس اکاؤنٹ API کلید کے ذریعے منسلک کریں۔",
   "provider.connect.console.instructions":
     "اپنے براؤزر میں جاری رکھیں۔ تصدیق کریں کہ وہاں دکھایا گیا کوڈ نیچے والے کوڈ سے میل کھاتا ہے۔",
   "provider.connect.console.deviceCode": "ڈیوائس کوڈ",
@@ -970,7 +970,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "بند کریں",
   "provider.connect.console.refreshFailed":
     "آپ کا اکاؤنٹ منسلک ہے، لیکن ہم آپ کے ماڈلز لوڈ نہیں کر سکے۔ انہیں تازہ کرنے کے لیے دوبارہ کوشش کریں۔",
-  "provider.connect.console.connected": "COdo منسلک ہو گیا",
+  "provider.connect.console.connected": "OpenCode منسلک ہو گیا",
   "provider.connect.console.noModels":
     "آپ کا اکاؤنٹ منسلک ہے، لیکن اس Console ورک اسپیس میں کوئی ماڈل دستیاب نہیں۔ Console میں اس کا سیٹ اپ چیک کریں، پھر تازہ کریں۔",
   "provider.connect.console.modelsLoading": "آپ کے ماڈلز ابھی لوڈ ہو رہے ہیں۔ دوبارہ چیک کرنے کے لیے تازہ کریں۔",

@@ -977,8 +977,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Forbind",
   "provider.connect.breadcrumb.label": "Forbindelsestrin",
   "provider.connect.methods.description": "Vælg, hvordan {{provider}} skal forbindes.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Prøv igen",
   "provider.connect.console.serviceKeyDescription":
     "Forbind med en API-nøgle til en tjenestekonto fra OpenCode Console.",
@@ -1012,7 +1012,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Luk",
   "provider.connect.console.refreshFailed":
     "Din konto er forbundet, men vi kunne ikke indlæse dine modeller. Prøv igen for at opdatere dem.",
-  "provider.connect.console.connected": "COdo forbundet",
+  "provider.connect.console.connected": "OpenCode forbundet",
   "provider.connect.console.noModels":
     "Din konto er forbundet, men dette Console-arbejdsområde har ingen tilgængelige modeller. Tjek opsætningen i Console, og opdater derefter.",
   "provider.connect.console.modelsLoading": "Dine modeller indlæses stadig. Opdater for at tjekke igen.",

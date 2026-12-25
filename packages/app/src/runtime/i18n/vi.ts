@@ -926,10 +926,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Kết nối",
   "provider.connect.breadcrumb.label": "Các bước kết nối",
   "provider.connect.methods.description": "Chọn cách kết nối {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Thử lại",
-  "provider.connect.console.serviceKeyDescription": "Kết nối bằng khóa API của tài khoản dịch vụ từ COdo Console.",
+  "provider.connect.console.serviceKeyDescription": "Kết nối bằng khóa API của tài khoản dịch vụ từ OpenCode Console.",
   "provider.connect.console.instructions":
     "Tiếp tục trong trình duyệt. Xác nhận mã hiển thị ở đó khớp với mã bên dưới.",
   "provider.connect.console.deviceCode": "Mã thiết bị",
@@ -961,7 +961,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Đóng",
   "provider.connect.console.refreshFailed":
     "Tài khoản của bạn đã kết nối, nhưng không thể tải mô hình. Hãy thử lại để làm mới.",
-  "provider.connect.console.connected": "Đã kết nối COdo",
+  "provider.connect.console.connected": "Đã kết nối OpenCode",
   "provider.connect.console.noModels":
     "Tài khoản của bạn đã kết nối, nhưng không gian làm việc Console này không có mô hình khả dụng. Kiểm tra thiết lập trong Console rồi làm mới.",
   "provider.connect.console.modelsLoading": "Mô hình của bạn vẫn đang tải. Làm mới để kiểm tra lại.",

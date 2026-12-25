@@ -919,8 +919,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Anslut",
   "provider.connect.breadcrumb.label": "Anslutningssteg",
   "provider.connect.methods.description": "Välj hur {{provider}} ska anslutas.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Försök igen",
   "provider.connect.console.serviceKeyDescription":
     "Anslut med en API-nyckel för ett tjänstkonto från OpenCode Console.",
@@ -957,7 +957,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Stäng",
   "provider.connect.console.refreshFailed":
     "Ditt konto är anslutet, men vi kunde inte läsa in dina modeller. Försök igen för att uppdatera dem.",
-  "provider.connect.console.connected": "COdo anslutet",
+  "provider.connect.console.connected": "OpenCode anslutet",
   "provider.connect.console.noModels":
     "Ditt konto är anslutet, men den här Console-arbetsytan har inga tillgängliga modeller. Kontrollera konfigurationen i Console och uppdatera sedan.",
   "provider.connect.console.modelsLoading": "Dina modeller läses fortfarande in. Uppdatera för att kontrollera igen.",

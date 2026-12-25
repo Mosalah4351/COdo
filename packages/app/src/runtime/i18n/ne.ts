@@ -922,8 +922,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "जडान गर्नुहोस्",
   "provider.connect.breadcrumb.label": "जडानका चरणहरू",
   "provider.connect.methods.description": "{{provider}} कसरी जडान गर्ने छान्नुहोस्।",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "फेरि प्रयास गर्नुहोस्",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console को सेवा-खाता API कुञ्जी प्रयोग गरेर जडान गर्नुहोस्।",
@@ -958,7 +958,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "बन्द गर्नुहोस्",
   "provider.connect.console.refreshFailed":
     "तपाईंको खाता जडान भयो, तर मोडेलहरू लोड गर्न सकिएन। रिफ्रेस गर्न फेरि प्रयास गर्नुहोस्।",
-  "provider.connect.console.connected": "COdo जडान भयो",
+  "provider.connect.console.connected": "OpenCode जडान भयो",
   "provider.connect.console.noModels":
     "तपाईंको खाता जडान भयो, तर यो Console कार्यस्थानमा कुनै मोडेल उपलब्ध छैन। Console मा यसको सेटअप जाँच गरी रिफ्रेस गर्नुहोस्।",
   "provider.connect.console.modelsLoading": "तपाईंका मोडेलहरू अझै लोड हुँदैछन्। फेरि जाँच गर्न रिफ्रेस गर्नुहोस्।",

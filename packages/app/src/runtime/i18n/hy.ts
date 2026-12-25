@@ -917,10 +917,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Միացում",
   "provider.connect.breadcrumb.label": "Միացման քայլեր",
   "provider.connect.methods.description": "Ընտրեք, թե ինչպես միացնել {{provider}}-ը։",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Կրկին փորձել",
-  "provider.connect.console.serviceKeyDescription": "Միացեք COdo Console-ի ծառայողական հաշվի API բանալիով։",
+  "provider.connect.console.serviceKeyDescription": "Միացեք OpenCode Console-ի ծառայողական հաշվի API բանալիով։",
   "provider.connect.console.instructions":
     "Շարունակեք ձեր դիտարկչում։ Հաստատեք, որ այնտեղ ցուցադրված կոդը համընկնում է ստորև նշվածի հետ։",
   "provider.connect.console.deviceCode": "Սարքի կոդ",
@@ -953,7 +953,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Փակել",
   "provider.connect.console.refreshFailed":
     "Ձեր հաշիվը միացված է, բայց չհաջողվեց բեռնել ձեր մոդելները։ Կրկին փորձեք՝ դրանք թարմացնելու համար։",
-  "provider.connect.console.connected": "COdo-ը միացված է",
+  "provider.connect.console.connected": "OpenCode-ը միացված է",
   "provider.connect.console.noModels":
     "Ձեր հաշիվը միացված է, բայց Console-ի այս աշխատանքային տարածքում հասանելի մոդելներ չկան։ Ստուգեք դրա կարգավորումը Console-ում, ապա թարմացրեք։",
   "provider.connect.console.modelsLoading": "Ձեր մոդելները դեռ բեռնվում են։ Թարմացրեք՝ կրկին ստուգելու համար։",

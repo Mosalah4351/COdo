@@ -992,8 +992,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Bağlan",
   "provider.connect.breadcrumb.label": "Bağlantı adımları",
   "provider.connect.methods.description": "{{provider}} için bağlantı yöntemini seçin.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Tekrar dene",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console'dan alınan bir hizmet hesabı API anahtarıyla bağlanın.",
@@ -1029,7 +1029,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Kapat",
   "provider.connect.console.refreshFailed":
     "Hesabınız bağlandı ancak modelleriniz yüklenemedi. Yenilemek için tekrar deneyin.",
-  "provider.connect.console.connected": "COdo bağlandı",
+  "provider.connect.console.connected": "OpenCode bağlandı",
   "provider.connect.console.noModels":
     "Hesabınız bağlandı ancak bu Console çalışma alanında kullanılabilir model yok. Kurulumunu Console'da kontrol edip yenileyin.",
   "provider.connect.console.modelsLoading": "Modelleriniz hâlâ yükleniyor. Tekrar kontrol etmek için yenileyin.",

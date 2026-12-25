@@ -958,10 +958,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Połącz",
   "provider.connect.breadcrumb.label": "Kroki połączenia",
   "provider.connect.methods.description": "Wybierz sposób połączenia z {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Spróbuj ponownie",
-  "provider.connect.console.serviceKeyDescription": "Połącz za pomocą klucza API konta usługi z COdo Console.",
+  "provider.connect.console.serviceKeyDescription": "Połącz za pomocą klucza API konta usługi z OpenCode Console.",
   "provider.connect.console.instructions":
     "Kontynuuj w przeglądarce. Sprawdź, czy wyświetlony tam kod zgadza się z kodem poniżej.",
   "provider.connect.console.deviceCode": "Kod urządzenia",
@@ -997,7 +997,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Zamknij",
   "provider.connect.console.refreshFailed":
     "Konto jest połączone, ale nie udało się wczytać modeli. Spróbuj ponownie, aby je odświeżyć.",
-  "provider.connect.console.connected": "Połączono COdo",
+  "provider.connect.console.connected": "Połączono OpenCode",
   "provider.connect.console.noModels":
     "Konto jest połączone, ale ten obszar roboczy Console nie ma dostępnych modeli. Sprawdź jego konfigurację w Console, a następnie odśwież.",
   "provider.connect.console.modelsLoading": "Modele wciąż się wczytują. Odśwież, aby sprawdzić ponownie.",

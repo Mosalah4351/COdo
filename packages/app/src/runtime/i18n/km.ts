@@ -910,10 +910,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "ភ្ជាប់",
   "provider.connect.breadcrumb.label": "ជំហានភ្ជាប់",
   "provider.connect.methods.description": "ជ្រើសរបៀបភ្ជាប់ {{provider}}។",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "ព្យាយាមម្តងទៀត",
-  "provider.connect.console.serviceKeyDescription": "ភ្ជាប់ដោយប្រើសោ API គណនីសេវាកម្មពី COdo Console។",
+  "provider.connect.console.serviceKeyDescription": "ភ្ជាប់ដោយប្រើសោ API គណនីសេវាកម្មពី OpenCode Console។",
   "provider.connect.console.instructions":
     "បន្តនៅក្នុងកម្មវិធីរុករករបស់អ្នក។ បញ្ជាក់ថាលេខកូដដែលបង្ហាញនៅទីនោះត្រូវគ្នានឹងលេខកូដខាងក្រោម។",
   "provider.connect.console.deviceCode": "លេខកូដឧបករណ៍",
@@ -945,7 +945,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "បិទ",
   "provider.connect.console.refreshFailed":
     "គណនីរបស់អ្នកបានភ្ជាប់ ប៉ុន្តែយើងមិនអាចផ្ទុកម៉ូដែលរបស់អ្នកបានទេ។ ព្យាយាមម្តងទៀតដើម្បីផ្ទុកវាឡើងវិញ។",
-  "provider.connect.console.connected": "បានភ្ជាប់ COdo",
+  "provider.connect.console.connected": "បានភ្ជាប់ OpenCode",
   "provider.connect.console.noModels":
     "គណនីរបស់អ្នកបានភ្ជាប់ ប៉ុន្តែកន្លែងធ្វើការ Console នេះមិនមានម៉ូដែលដែលអាចប្រើបានទេ។ ពិនិត្យការរៀបចំរបស់វានៅក្នុង Console រួចផ្ទុកឡើងវិញ។",
   "provider.connect.console.modelsLoading": "ម៉ូដែលរបស់អ្នកនៅតែកំពុងផ្ទុក។ ផ្ទុកឡើងវិញដើម្បីពិនិត្យម្តងទៀត។",

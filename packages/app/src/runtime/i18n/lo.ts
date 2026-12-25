@@ -906,10 +906,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "ເຊື່ອມຕໍ່",
   "provider.connect.breadcrumb.label": "ຂັ້ນຕອນການເຊື່ອມຕໍ່",
   "provider.connect.methods.description": "ເລືອກວິທີເຊື່ອມຕໍ່ {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "ລອງອີກຄັ້ງ",
-  "provider.connect.console.serviceKeyDescription": "ເຊື່ອມຕໍ່ໂດຍໃຊ້ລະຫັດ API ຂອງບັນຊີບໍລິການຈາກ COdo Console.",
+  "provider.connect.console.serviceKeyDescription": "ເຊື່ອມຕໍ່ໂດຍໃຊ້ລະຫັດ API ຂອງບັນຊີບໍລິການຈາກ OpenCode Console.",
   "provider.connect.console.instructions":
     "ສືບຕໍ່ໃນເບຣາວເຊີຂອງທ່ານ. ຢືນຢັນວ່າລະຫັດທີ່ສະແດງຢູ່ນັ້ນກົງກັບລະຫັດຂ້າງລຸ່ມນີ້.",
   "provider.connect.console.deviceCode": "ລະຫັດອຸປະກອນ",
@@ -941,7 +941,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "ປິດ",
   "provider.connect.console.refreshFailed":
     "ບັນຊີຂອງທ່ານເຊື່ອມຕໍ່ແລ້ວ, ແຕ່ບໍ່ສາມາດໂຫຼດຕົວແບບຂອງທ່ານໄດ້. ລອງອີກຄັ້ງເພື່ອໂຫຼດໃໝ່.",
-  "provider.connect.console.connected": "ເຊື່ອມຕໍ່ COdo ແລ້ວ",
+  "provider.connect.console.connected": "ເຊື່ອມຕໍ່ OpenCode ແລ້ວ",
   "provider.connect.console.noModels":
     "ບັນຊີຂອງທ່ານເຊື່ອມຕໍ່ແລ້ວ, ແຕ່ພື້ນທີ່ເຮັດວຽກ Console ນີ້ບໍ່ມີຕົວແບບທີ່ໃຊ້ໄດ້. ກວດສອບການຕັ້ງຄ່າໃນ Console ແລ້ວໂຫຼດໃໝ່.",
   "provider.connect.console.modelsLoading": "ຕົວແບບຂອງທ່ານຍັງກຳລັງໂຫຼດຢູ່. ໂຫຼດໃໝ່ເພື່ອກວດສອບອີກຄັ້ງ.",

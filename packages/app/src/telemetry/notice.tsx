@@ -1,5 +1,6 @@
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Button } from "@opencode/ui/button"
+import { showToast } from "@opencode/ui/toast"
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Textarea } from "@opencode/ui/textarea"
 import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js"
@@ -147,7 +148,8 @@ export function TelemetryNotice(props: { conn: ServerConnection.Any }) {
                   agent: who().agent,
                   model: who().model,
                 })
-                .catch(() => undefined)
+                .then(() => showToast({ variant: "success", title: "Thanks, that helps." }))
+                .catch(() => showToast({ variant: "error", title: "Could not send feedback right now." }))
                 .finally(() => setSending(false))
             }}
           >

@@ -911,10 +911,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Ühenda",
   "provider.connect.breadcrumb.label": "Ühendamise sammud",
   "provider.connect.methods.description": "Vali, kuidas pakkuja {{provider}} ühendada.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Proovi uuesti",
-  "provider.connect.console.serviceKeyDescription": "Ühenda COdo Console'i teenusekonto API-võtmega.",
+  "provider.connect.console.serviceKeyDescription": "Ühenda OpenCode Console'i teenusekonto API-võtmega.",
   "provider.connect.console.instructions": "Jätka brauseris. Veendu, et seal näidatud kood ühtib allolevaga.",
   "provider.connect.console.deviceCode": "Seadme kood",
   "provider.connect.console.deviceCode.label": "Seadme kood: {{code}}",
@@ -945,7 +945,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Sule",
   "provider.connect.console.refreshFailed":
     "Sinu konto on ühendatud, kuid mudeleid ei õnnestunud laadida. Värskendamiseks proovi uuesti.",
-  "provider.connect.console.connected": "COdo ühendatud",
+  "provider.connect.console.connected": "OpenCode ühendatud",
   "provider.connect.console.noModels":
     "Sinu konto on ühendatud, kuid selles Console'i tööruumis pole saadaolevaid mudeleid. Kontrolli selle seadistust Console'is ja seejärel värskenda.",
   "provider.connect.console.modelsLoading": "Mudelid alles laadivad. Uuesti kontrollimiseks värskenda.",

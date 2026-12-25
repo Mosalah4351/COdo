@@ -922,10 +922,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Poveži",
   "provider.connect.breadcrumb.label": "Koraci povezivanja",
   "provider.connect.methods.description": "Odaberite način povezivanja za {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Pokušaj ponovno",
-  "provider.connect.console.serviceKeyDescription": "Povežite se API ključem servisnog računa iz COdo Consolea.",
+  "provider.connect.console.serviceKeyDescription": "Povežite se API ključem servisnog računa iz OpenCode Consolea.",
   "provider.connect.console.instructions":
     "Nastavite u pregledniku. Provjerite podudara li se ondje prikazani kod s onim ispod.",
   "provider.connect.console.deviceCode": "Kod uređaja",
@@ -960,7 +960,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Zatvori",
   "provider.connect.console.refreshFailed":
     "Vaš račun je povezan, ali nismo uspjeli učitati vaše modele. Pokušajte ponovno da biste ih osvježili.",
-  "provider.connect.console.connected": "COdo je povezan",
+  "provider.connect.console.connected": "OpenCode je povezan",
   "provider.connect.console.noModels":
     "Vaš račun je povezan, ali ovaj Console radni prostor nema dostupnih modela. Provjerite njegove postavke u Consoleu, a zatim osvježite.",
   "provider.connect.console.modelsLoading": "Vaši se modeli još učitavaju. Osvježite da biste ponovno provjerili.",

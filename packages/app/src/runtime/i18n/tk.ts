@@ -913,10 +913,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Birikdir",
   "provider.connect.breadcrumb.label": "Birikdirme ädimleri",
   "provider.connect.methods.description": "{{provider}} üpjün edijisini nähili birikdirmelidigini saýlaň.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Täzeden synanyşyň",
-  "provider.connect.console.serviceKeyDescription": "COdo Console-dan hyzmat hasabynyň API açary bilen birikdiriň.",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console-dan hyzmat hasabynyň API açary bilen birikdiriň.",
   "provider.connect.console.instructions":
     "Brauzeriňizde dowam ediň. Şol ýerde görkezilen kodyň aşakdaky bilen gabat gelýändigini tassyklaň.",
   "provider.connect.console.deviceCode": "Enjam kody",
@@ -948,7 +948,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Ýap",
   "provider.connect.console.refreshFailed":
     "Hasabyňyz birikdirildi, emma modelleriňizi ýükläp bolmady. Olary täzelemek üçin täzeden synanyşyň.",
-  "provider.connect.console.connected": "COdo birikdirildi",
+  "provider.connect.console.connected": "OpenCode birikdirildi",
   "provider.connect.console.noModels":
     "Hasabyňyz birikdirildi, emma bu Console workspace-inde elýeterli model ýok. Onuň sazlamalaryny Console-da barlaň, soňra täzeläň.",
   "provider.connect.console.modelsLoading": "Modelleriňiz entek ýüklenýär. Gaýtadan barlamak üçin täzeläň.",

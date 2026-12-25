@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "연결",
   "provider.connect.breadcrumb.label": "연결 단계",
   "provider.connect.methods.description": "{{provider}} 연결 방법을 선택하세요.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "다시 시도",
-  "provider.connect.console.serviceKeyDescription": "COdo Console의 서비스 계정 API 키로 연결합니다.",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console의 서비스 계정 API 키로 연결합니다.",
   "provider.connect.console.instructions":
     "브라우저에서 계속하세요. 브라우저에 표시된 코드가 아래 코드와 일치하는지 확인하세요.",
   "provider.connect.console.deviceCode": "기기 코드",
@@ -957,7 +957,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "닫기",
   "provider.connect.console.refreshFailed":
     "계정은 연결되었지만 모델을 불러올 수 없습니다. 다시 시도하여 새로 고치세요.",
-  "provider.connect.console.connected": "COdo 연결됨",
+  "provider.connect.console.connected": "OpenCode 연결됨",
   "provider.connect.console.noModels":
     "계정은 연결되었지만 이 Console 작업 공간에 사용 가능한 모델이 없습니다. Console에서 설정을 확인한 후 새로 고치세요.",
   "provider.connect.console.modelsLoading": "모델을 아직 불러오는 중입니다. 새로 고쳐서 다시 확인하세요.",

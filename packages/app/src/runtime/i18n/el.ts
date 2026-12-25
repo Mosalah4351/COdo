@@ -938,8 +938,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Σύνδεση",
   "provider.connect.breadcrumb.label": "Βήματα σύνδεσης",
   "provider.connect.methods.description": "Επιλέξτε πώς θα συνδέσετε το {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Δοκιμάστε ξανά",
   "provider.connect.console.serviceKeyDescription":
     "Σύνδεση με κλειδί API λογαριασμού υπηρεσίας από το OpenCode Console.",
@@ -979,7 +979,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Κλείσιμο",
   "provider.connect.console.refreshFailed":
     "Ο λογαριασμός σας συνδέθηκε, αλλά δεν ήταν δυνατή η φόρτωση των μοντέλων σας. Δοκιμάστε ξανά για ανανέωση.",
-  "provider.connect.console.connected": "Το COdo συνδέθηκε",
+  "provider.connect.console.connected": "Το OpenCode συνδέθηκε",
   "provider.connect.console.noModels":
     "Ο λογαριασμός σας συνδέθηκε, αλλά αυτός ο χώρος εργασίας του Console δεν έχει διαθέσιμα μοντέλα. Ελέγξτε τη ρύθμισή του στο Console και ανανεώστε.",
   "provider.connect.console.modelsLoading": "Τα μοντέλα σας φορτώνονται ακόμα. Ανανεώστε για να ελέγξετε ξανά.",

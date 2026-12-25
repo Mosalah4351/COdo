@@ -902,10 +902,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Tengja",
   "provider.connect.breadcrumb.label": "Tengingarskref",
   "provider.connect.methods.description": "Veldu hvernig á að tengja {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Reyna aftur",
-  "provider.connect.console.serviceKeyDescription": "Tengjast með API-lykli þjónustureiknings frá COdo Console.",
+  "provider.connect.console.serviceKeyDescription": "Tengjast með API-lykli þjónustureiknings frá OpenCode Console.",
   "provider.connect.console.instructions":
     "Haltu áfram í vafranum. Staðfestu að kóðinn sem birtist þar sé sá sami og hér fyrir neðan.",
   "provider.connect.console.deviceCode": "Tækjakóði",
@@ -938,7 +938,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Loka",
   "provider.connect.console.refreshFailed":
     "Reikningurinn þinn er tengdur en ekki tókst að hlaða líkönunum. Reyndu aftur til að endurnýja þau.",
-  "provider.connect.console.connected": "COdo tengt",
+  "provider.connect.console.connected": "OpenCode tengt",
   "provider.connect.console.noModels":
     "Reikningurinn þinn er tengdur en þetta Console-vinnusvæði hefur engin tiltæk líkön. Athugaðu uppsetninguna í Console og endurnýjaðu svo.",
   "provider.connect.console.modelsLoading": "Líkönin eru enn að hlaðast. Endurnýjaðu til að athuga aftur.",

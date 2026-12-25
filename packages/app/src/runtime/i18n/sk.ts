@@ -945,10 +945,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Pripojiť",
   "provider.connect.breadcrumb.label": "Kroky pripojenia",
   "provider.connect.methods.description": "Vyberte, ako pripojiť {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Skúsiť znova",
-  "provider.connect.console.serviceKeyDescription": "Pripojte sa pomocou API kľúča servisného účtu z COdo Console.",
+  "provider.connect.console.serviceKeyDescription": "Pripojte sa pomocou API kľúča servisného účtu z OpenCode Console.",
   "provider.connect.console.instructions":
     "Pokračujte v prehliadači. Overte, že kód, ktorý sa tam zobrazí, sa zhoduje s kódom nižšie.",
   "provider.connect.console.deviceCode": "Kód zariadenia",
@@ -983,7 +983,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Zavrieť",
   "provider.connect.console.refreshFailed":
     "Váš účet je pripojený, ale modely sa nepodarilo načítať. Skúste ich obnoviť znova.",
-  "provider.connect.console.connected": "COdo pripojený",
+  "provider.connect.console.connected": "OpenCode pripojený",
   "provider.connect.console.noModels":
     "Váš účet je pripojený, ale tento pracovný priestor Console nemá žiadne dostupné modely. Skontrolujte jeho nastavenie v Console a potom obnovte.",
   "provider.connect.console.modelsLoading": "Vaše modely sa ešte načítavajú. Obnovte a skontrolujte znova.",

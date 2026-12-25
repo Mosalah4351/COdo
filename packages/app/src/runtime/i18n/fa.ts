@@ -917,10 +917,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "اتصال",
   "provider.connect.breadcrumb.label": "مراحل اتصال",
   "provider.connect.methods.description": "روش اتصال ⁨{{provider}}⁩ را انتخاب کنید.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "تلاش دوباره",
-  "provider.connect.console.serviceKeyDescription": "با کلید API حساب سرویس از COdo Console متصل شوید.",
+  "provider.connect.console.serviceKeyDescription": "با کلید API حساب سرویس از OpenCode Console متصل شوید.",
   "provider.connect.console.instructions":
     "در مرورگر خود ادامه دهید. مطمئن شوید کدی که آنجا نمایش داده می‌شود با کد زیر یکسان است.",
   "provider.connect.console.deviceCode": "کد دستگاه",
@@ -951,7 +951,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "بستن",
   "provider.connect.console.refreshFailed":
     "حساب شما متصل است، اما بارگیری مدل‌ها ممکن نشد. برای تازه‌سازی دوباره تلاش کنید.",
-  "provider.connect.console.connected": "COdo متصل شد",
+  "provider.connect.console.connected": "OpenCode متصل شد",
   "provider.connect.console.noModels":
     "حساب شما متصل است، اما این فضای کاری Console هیچ مدل در دسترسی ندارد. تنظیمات آن را در Console بررسی کنید و سپس تازه‌سازی کنید.",
   "provider.connect.console.modelsLoading": "مدل‌های شما هنوز در حال بارگیری‌اند. برای بررسی دوباره، تازه‌سازی کنید.",

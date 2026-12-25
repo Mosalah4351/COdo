@@ -935,8 +935,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "མཐུད།",
   "provider.connect.breadcrumb.label": "མཐུད་ནིའི་རིམ་པ་ཚུ།",
   "provider.connect.methods.description": "{{provider}} ག་དེ་སྦེ་མཐུད་ནི་ཨིན་ན་ གདམ་ཁ་རྐྱབས།",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "ལོག་འབད་རྩོལ་བསྐྱེད།",
   "provider.connect.console.serviceKeyDescription":
     "OpenCode Console ནང་ལས་ ཞབས་ཏོག་རྩིས་ཐོའི་ API ལྡེ་མིག་ལག་ལེན་འཐབ་སྟེ་མཐུད།",
@@ -975,7 +975,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "ཁ་བསྡམས།",
   "provider.connect.console.refreshFailed":
     "ཁྱོད་ཀྱི་རྩིས་ཐོ་མཐུད་ཡོདཔ་ཨིན་རུང་ ཁྱོད་ཀྱི་དཔེ་ཚད་ཚུ་མངོན་གསལ་འབད་མ་ཚུགས། ཡང་སེལ་འབད་ནིའི་དོན་ལུ་ ལོག་འབད་རྩོལ་བསྐྱེད།",
-  "provider.connect.console.connected": "COdo མཐུད་ཡོདཔ།",
+  "provider.connect.console.connected": "OpenCode མཐུད་ཡོདཔ།",
   "provider.connect.console.noModels":
     "ཁྱོད་ཀྱི་རྩིས་ཐོ་མཐུད་ཡོདཔ་ཨིན་རུང་ Console ལཱ་གི་ས་སྒོ་འདི་ནང་ འཐོབ་ཚུགས་པའི་དཔེ་ཚད་མེད། Console ནང་ དེ་གི་སྒྲིག་བཀོད་ཞིབ་དཔྱད་འབད་ཞིནམ་ལས་ ཡང་སེལ་འབད།",
   "provider.connect.console.modelsLoading":

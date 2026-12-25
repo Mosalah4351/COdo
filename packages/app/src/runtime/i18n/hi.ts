@@ -923,10 +923,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "कनेक्ट करें",
   "provider.connect.breadcrumb.label": "कनेक्ट करने के चरण",
   "provider.connect.methods.description": "चुनें कि {{provider}} को कैसे कनेक्ट करना है।",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "पुनः प्रयास करें",
-  "provider.connect.console.serviceKeyDescription": "COdo Console की सर्विस-अकाउंट API कुंजी से कनेक्ट करें।",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console की सर्विस-अकाउंट API कुंजी से कनेक्ट करें।",
   "provider.connect.console.instructions":
     "अपने ब्राउज़र में जारी रखें। पुष्टि करें कि वहाँ दिखाया गया कोड नीचे दिए कोड से मेल खाता है।",
   "provider.connect.console.deviceCode": "डिवाइस कोड",
@@ -959,7 +959,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "बंद करें",
   "provider.connect.console.refreshFailed":
     "आपका खाता कनेक्ट है, लेकिन आपके मॉडल लोड नहीं हो सके। उन्हें रीफ़्रेश करने के लिए पुनः प्रयास करें।",
-  "provider.connect.console.connected": "COdo कनेक्ट हो गया",
+  "provider.connect.console.connected": "OpenCode कनेक्ट हो गया",
   "provider.connect.console.noModels":
     "आपका खाता कनेक्ट है, लेकिन इस Console वर्कस्पेस में कोई मॉडल उपलब्ध नहीं है। Console में इसका सेटअप जाँचें, फिर रीफ़्रेश करें।",
   "provider.connect.console.modelsLoading": "आपके मॉडल अभी भी लोड हो रहे हैं। फिर से जाँचने के लिए रीफ़्रेश करें।",

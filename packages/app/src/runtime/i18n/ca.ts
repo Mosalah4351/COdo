@@ -943,8 +943,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Connecta",
   "provider.connect.breadcrumb.label": "Passos de connexió",
   "provider.connect.methods.description": "Trieu com voleu connectar {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Torna-ho a provar",
   "provider.connect.console.serviceKeyDescription":
     "Connecteu-vos amb una clau d'API d'un compte de servei d'COdo Console.",
@@ -983,7 +983,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Tanca",
   "provider.connect.console.refreshFailed":
     "El compte està connectat, però no hem pogut carregar els models. Torneu-ho a provar per actualitzar-los.",
-  "provider.connect.console.connected": "COdo connectat",
+  "provider.connect.console.connected": "OpenCode connectat",
   "provider.connect.console.noModels":
     "El compte està connectat, però aquest espai de treball de Console no té cap model disponible. Reviseu-ne la configuració a Console i actualitzeu.",
   "provider.connect.console.modelsLoading":

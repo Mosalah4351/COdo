@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Ulanish",
   "provider.connect.breadcrumb.label": "Ulanish bosqichlari",
   "provider.connect.methods.description": "{{provider}} qanday ulanishini tanlang.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Qayta urinish",
-  "provider.connect.console.serviceKeyDescription": "COdo Console’dagi xizmat hisobi API kaliti orqali ulaning.",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console’dagi xizmat hisobi API kaliti orqali ulaning.",
   "provider.connect.console.instructions":
     "Brauzerda davom eting. U yerda ko‘rsatilgan kod quyidagisiga mos kelishini tasdiqlang.",
   "provider.connect.console.deviceCode": "Qurilma kodi",
@@ -964,7 +964,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Yopish",
   "provider.connect.console.refreshFailed":
     "Hisobingiz ulandi, lekin modellaringizni yuklab bo‘lmadi. Ularni yangilash uchun qayta urinib ko‘ring.",
-  "provider.connect.console.connected": "COdo ulandi",
+  "provider.connect.console.connected": "OpenCode ulandi",
   "provider.connect.console.noModels":
     "Hisobingiz ulandi, lekin bu Console ish maydonida mavjud modellar yo‘q. Uning sozlamalarini Console’da tekshiring, so‘ng yangilang.",
   "provider.connect.console.modelsLoading": "Modellaringiz hali yuklanmoqda. Qayta tekshirish uchun yangilang.",

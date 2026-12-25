@@ -932,10 +932,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "جوڑو",
   "provider.connect.breadcrumb.label": "جوڑن دے قدم",
   "provider.connect.methods.description": "چنو کہ ⁨{{provider}}⁩ کیویں جوڑنا اے۔",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "فیر کوشش کرو",
-  "provider.connect.console.serviceKeyDescription": "COdo Console دی سروس اکاؤنٹ API کلید نال جوڑو۔",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console دی سروس اکاؤنٹ API کلید نال جوڑو۔",
   "provider.connect.console.instructions":
     "اپنے براؤزر وچ جاری رکھو۔ پکا کرو کہ اوتھے وکھایا کوڈ تھلے آلے کوڈ نال میل کھاندا اے۔",
   "provider.connect.console.deviceCode": "ڈیوائس کوڈ",
@@ -965,7 +965,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "بند کرو",
   "provider.connect.console.refreshFailed":
     "تہاڈا اکاؤنٹ جڑ گیا اے، پر اسیں تہاڈے ماڈل لوڈ نئیں کر سکے۔ ریفریش کرن لئی فیر کوشش کرو۔",
-  "provider.connect.console.connected": "COdo جڑ گیا",
+  "provider.connect.console.connected": "OpenCode جڑ گیا",
   "provider.connect.console.noModels":
     "تہاڈا اکاؤنٹ جڑ گیا اے، پر ایس Console ورک سپیس وچ کوئی ماڈل دستیاب نئیں۔ Console وچ ایہدا سیٹ اپ چیک کرو، فیر ریفریش کرو۔",
   "provider.connect.console.modelsLoading": "تہاڈے ماڈل ہلے لوڈ ہو رہے نیں۔ فیر چیک کرن لئی ریفریش کرو۔",

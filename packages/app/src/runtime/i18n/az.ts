@@ -924,10 +924,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Qoş",
   "provider.connect.breadcrumb.label": "Qoşulma addımları",
   "provider.connect.methods.description": "{{provider}} provayderini necə qoşacağınızı seçin.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Yenidən cəhd et",
-  "provider.connect.console.serviceKeyDescription": "COdo Console-dan xidmət hesabı API açarı ilə qoşulun.",
+  "provider.connect.console.serviceKeyDescription": "OpenCode Console-dan xidmət hesabı API açarı ilə qoşulun.",
   "provider.connect.console.instructions":
     "Brauzerinizdə davam edin. Orada göstərilən kodun aşağıdakı ilə eyni olduğunu təsdiqləyin.",
   "provider.connect.console.deviceCode": "Cihaz kodu",
@@ -960,7 +960,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Bağla",
   "provider.connect.console.refreshFailed":
     "Hesabınız qoşuldu, lakin modellərinizi yükləyə bilmədik. Yeniləmək üçün yenidən cəhd edin.",
-  "provider.connect.console.connected": "COdo qoşuldu",
+  "provider.connect.console.connected": "OpenCode qoşuldu",
   "provider.connect.console.noModels":
     "Hesabınız qoşuldu, lakin bu Console iş sahəsində mövcud model yoxdur. Onun quraşdırmasını Console-da yoxlayın, sonra yeniləyin.",
   "provider.connect.console.modelsLoading": "Modelləriniz hələ yüklənir. Yenidən yoxlamaq üçün yeniləyin.",

@@ -930,8 +930,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Повезивање",
   "provider.connect.breadcrumb.label": "Кораци повезивања",
   "provider.connect.methods.description": "Изаберите начин повезивања за {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Покушај поново",
   "provider.connect.console.serviceKeyDescription":
     "Повежите се помоћу API кључа сервисног налога из OpenCode Console.",
@@ -969,7 +969,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Затвори",
   "provider.connect.console.refreshFailed":
     "Ваш налог је повезан, али учитавање модела није успело. Покушајте поново да бисте их освежили.",
-  "provider.connect.console.connected": "COdo је повезан",
+  "provider.connect.console.connected": "OpenCode је повезан",
   "provider.connect.console.noModels":
     "Ваш налог је повезан, али овај Console радни простор нема доступних модела. Проверите његово подешавање у Console, па освежите.",
   "provider.connect.console.modelsLoading": "Модели се још учитавају. Освежите да бисте поново проверили.",

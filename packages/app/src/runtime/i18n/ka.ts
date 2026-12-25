@@ -918,8 +918,8 @@ export const dict = {
   "provider.connect.breadcrumb.root": "დაკავშირება",
   "provider.connect.breadcrumb.label": "დაკავშირების ნაბიჯები",
   "provider.connect.methods.description": "აირჩიეთ, როგორ დააკავშიროთ {{provider}}.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "ხელახლა ცდა",
   "provider.connect.console.serviceKeyDescription":
     "დაკავშირება OpenCode Console-ის სერვისული ანგარიშის API გასაღებით.",
@@ -958,7 +958,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "დახურვა",
   "provider.connect.console.refreshFailed":
     "თქვენი ანგარიში დაკავშირებულია, მაგრამ მოდელების ჩატვირთვა ვერ მოხერხდა. განსაახლებლად სცადეთ ხელახლა.",
-  "provider.connect.console.connected": "COdo დაკავშირებულია",
+  "provider.connect.console.connected": "OpenCode დაკავშირებულია",
   "provider.connect.console.noModels":
     "თქვენი ანგარიში დაკავშირებულია, მაგრამ Console-ის ამ სამუშაო სივრცეში ხელმისაწვდომი მოდელები არ არის. შეამოწმეთ მისი პარამეტრები Console-ში და განაახლეთ.",
   "provider.connect.console.modelsLoading": "თქვენი მოდელები ჯერ კიდევ იტვირთება. ხელახლა შესამოწმებლად განაახლეთ.",

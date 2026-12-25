@@ -920,10 +920,10 @@ export const dict = {
   "provider.connect.breadcrumb.root": "Yhdistä",
   "provider.connect.breadcrumb.label": "Yhdistämisen vaiheet",
   "provider.connect.methods.description": "Valitse, miten {{provider}} yhdistetään.",
-  "provider.connect.opencode.name": "COdo",
-  "provider.connect.opencode.freeName": "COdo Free",
+  "provider.connect.opencode.name": "OpenCode",
+  "provider.connect.opencode.freeName": "OpenCode Free",
   "provider.connect.console.retry": "Yritä uudelleen",
-  "provider.connect.console.serviceKeyDescription": "Yhdistä COdo Consolen palvelutilin API-avaimella.",
+  "provider.connect.console.serviceKeyDescription": "Yhdistä OpenCode Consolen palvelutilin API-avaimella.",
   "provider.connect.console.instructions": "Jatka selaimessa. Varmista, että siellä näkyvä koodi vastaa alla olevaa.",
   "provider.connect.console.deviceCode": "Laitekoodi",
   "provider.connect.console.deviceCode.label": "Laitekoodi: {{code}}",
@@ -955,7 +955,7 @@ export const dict = {
   "provider.connect.chatgptUsageLimit.close": "Sulje",
   "provider.connect.console.refreshFailed":
     "Tilisi on yhdistetty, mutta malleja ei voitu ladata. Päivitä ne yrittämällä uudelleen.",
-  "provider.connect.console.connected": "COdo yhdistetty",
+  "provider.connect.console.connected": "OpenCode yhdistetty",
   "provider.connect.console.noModels":
     "Tilisi on yhdistetty, mutta tässä Console-työtilassa ei ole saatavilla malleja. Tarkista sen asetukset Consolessa ja päivitä sitten.",
   "provider.connect.console.modelsLoading": "Mallejasi ladataan vielä. Tarkista uudelleen päivittämällä.",
