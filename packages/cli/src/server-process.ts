@@ -2,7 +2,7 @@ export * as ServerProcess from "./server-process"
 
 import { NodeServices } from "@effect/platform-node"
 import { Service } from "@opencode/client/effect/service"
-import { nextFreePort, resolvePort } from "./services/port-resolution"
+import { nextFreePort, probePort, resolvePort } from "./services/port-resolution"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_VERSION } from "./version"
@@ -88,7 +88,19 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
         options.mode === "service" && registrationFile !== undefined && port !== undefined
           ? Service.incumbent({ file: registrationFile, url: serviceURL(hostname, port) })
           : undefined
-      if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
+      // A server of this build on our address is reused as it is. One of another version is not: stepping aside for
+      // it is why an update can look like it did nothing, so it is asked to stop here and this build takes the
+      // address below. Only a registration this build wrote can be stopped, which is what keeps that safe.
+      if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) {
+        const running = registrationFile === undefined ? undefined : yield* readRegistration(registrationFile)
+        if (running === undefined || running.version === OPENCODE_VERSION) return
+        console.log(`Replacing COdo v${running.version} at ${running.url} with v${OPENCODE_VERSION}...`)
+        for (const file of [registrationFile, yield* ServiceConfig.registrationFile()]) {
+          if (file !== undefined) yield* Service.stop({ file, pty: "none" }).pipe(Effect.ignore)
+        }
+        // Whether or not it stopped, the port resolution below decides: an address it still holds is moved beside.
+        if (registrationFile !== undefined) yield* waitUntilStopped(registrationFile, 5_000)
+      }
       // One server per address. An older server that keeps serving is exactly why an update can look like it did
       // nothing, so ask the one already on this address which version it is, and act on the answer.
       let bindPort = port
@@ -252,10 +264,32 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
               const server = yield* launch.pipe(Effect.catchIf(addressInUse, () => Effect.void))
               if (server !== undefined) return server
             }
+            // The bind failed while the probe above had called the address free, which is how an update meets the
+            // server it is replacing. Ask the address who holds it: our own server is stopped through the
+            // registration we wrote and the bind is tried once more. Nothing is killed that we cannot identify as
+            // ours, and a holder that is not COdo is named as such instead of being called "another program".
+            const held = port === undefined ? undefined : yield* Effect.promise(() => probePort(port, hostname))
+            if (held?.kind === "codo") {
+              for (const file of [registrationFile, yield* ServiceConfig.registrationFile()]) {
+                if (file !== undefined) yield* Service.stop({ file, pty: "none" }).pipe(Effect.ignore)
+              }
+              if (registrationFile !== undefined) yield* waitUntilStopped(registrationFile, 5_000)
+              const retaken = yield* launch.pipe(Effect.catchIf(addressInUse, () => Effect.void))
+              if (retaken !== undefined) return retaken
+              return yield* Effect.fail(
+                new Error(
+                  `Managed service port ${port} on ${hostname} is held by a COdo server` +
+                    `${held.version === undefined ? "" : ` (v${held.version})`} that did not stop. ` +
+                    "Run `codo service stop` and start COdo again.",
+                  { cause: error },
+                ),
+              )
+            }
             const owner = port === undefined ? undefined : yield* PortOwner.describe(port, hostname)
             return yield* Effect.fail(
               new Error(
-                `Managed service port ${port} on ${hostname} is already in use by ${owner ?? "another program"}. ` +
+                `Managed service port ${port} on ${hostname} is already in use by ` +
+                  `${owner ?? "a program that is not COdo"}. ` +
                   "Pick another port with `codo service set port <port>` and start COdo again.",
                 { cause: error },
               ),
