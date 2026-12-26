@@ -343,9 +343,13 @@ const readRegistration = Effect.fnUntraced(function* (file: string) {
   const text = yield* fs.readFileString(file).pipe(Effect.option)
   if (Option.isNone(text)) return undefined
   try {
-    const parsed = JSON.parse(text.value) as { url?: unknown; version?: unknown }
+    const parsed = JSON.parse(text.value) as { url?: unknown; version?: unknown; password?: unknown }
     if (typeof parsed.url !== "string" || typeof parsed.version !== "string") return undefined
-    return { url: parsed.url, version: parsed.version }
+    return {
+      url: parsed.url,
+      version: parsed.version,
+      password: typeof parsed.password === "string" ? parsed.password : undefined,
+    }
   } catch {
     return undefined
   }
@@ -378,6 +382,12 @@ const serveIncumbent = Effect.fnUntraced(function* (input: {
     if (running === undefined || running.url !== url) continue
     if (running.version === OPENCODE_VERSION) {
       console.log(`COdo v${OPENCODE_VERSION} is already serving at ${running.url}`)
+      // `codo web` is one gesture: the browser lands paired with the server that is serving, whether this process
+      // started it or found it. Without the registration's password the browser asks for one, and the only way
+      // through would be `codo pair` in another terminal, which is exactly what this command exists to avoid.
+      // Awaited, not fired and forgotten: this branch returns straight away and the process would exit before the
+      // pairing code was minted, leaving the person on a password screen with no link.
+      if (running.password !== undefined) yield* Effect.promise(() => openPaired(running.url, running.password))
       return undefined
     }
     console.log(`Replacing COdo v${running.version} at ${running.url} with v${OPENCODE_VERSION}...`)
