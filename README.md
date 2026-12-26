@@ -33,7 +33,7 @@ npm install -g codo-ai
 cd your-project && codo
 ```
 
-Then run `/connect` and pick a provider. Any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node.js 18 or newer.
+Then just type. The default provider is a free one, so the first session runs with no key and no account. Run `/connect` when you want a stronger model or your own provider: any API key works (Anthropic, OpenAI, Google, NVIDIA free tier, OpenRouter, Ollama), or use your Copilot / ChatGPT subscription, or a free [OpenCode Zen](https://opencode.ai/zen) key. Needs Node.js 18 or newer.
 
 ## In the terminal
 
@@ -111,7 +111,7 @@ Themeable TUI (35+ themes), MCP servers, parallel sessions in tabs (`ctrl+tab`),
 
 - COdo is a young project. Expect rough edges, and please open an issue when you hit one.
 - Sec-Test is an AI review that catches issues early. It does not replace a human security audit.
-- You bring the model: COdo needs a provider key, a subscription, or a free tier.
+- The free default is there so you can try it. For real work, bring your own model: a key, a subscription, or a stronger provider.
 - The desktop app is a preview built from a checkout, not a shipped release.
 
 ## Contributing
