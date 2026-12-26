@@ -17,7 +17,7 @@ const EVENT_RETENTION = 180 * 24 * 60 * 60
 const INSTALL_RETENTION = 400 * 24 * 60 * 60
 const MAX_BODY = 4096
 const MAX_TEXT = 2000
-const PAGE = "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>COdo collector</title>\n<style>\n  :root{\n    --bg:#08080c; --card:#0f0f17; --line:#1e1e2b; --ink:#f2f2f7; --muted:#8b8ba0;\n    --purple:#8b5cf6; --green:#22c55e; --dim:#22222f;\n  }\n  *{box-sizing:border-box}\n  html{background-color:var(--bg);color:var(--ink)}\n  html{\n    background-image:radial-gradient(900px 460px at 22% -10%, rgba(139,92,246,.16), transparent 70%),\n                     radial-gradient(760px 420px at 82% -6%, rgba(34,197,94,.10), transparent 68%);\n    background-repeat:no-repeat;\n    background-attachment:fixed;\n  }\n  body{\n    margin:0;background:transparent;color:var(--ink);\n    font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;\n    padding:32px 28px 48px; max-width:1120px; margin:0 auto;\n  }\n  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}\n  .brand{display:flex;align-items:baseline;gap:12px}\n  .mark{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:26px;font-weight:700;letter-spacing:-.5px}\n  .mark .c{color:var(--purple)} .mark .d{color:var(--green)}\n  .tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}\n  .meta{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted)}\n  button{\n    background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:9px;\n    padding:7px 13px;font-size:12px;cursor:pointer;font-family:inherit;\n  }\n  button:hover{border-color:var(--purple);color:#fff}\n  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}\n  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}\n  .card.hero{position:relative;overflow:hidden}\n  .card.hero::after{content:\"\";position:absolute;inset:0;background:linear-gradient(180deg,rgba(139,92,246,.09),transparent 58%);pointer-events:none}\n  .label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}\n  .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:56px;line-height:1;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}\n  .num.green{color:var(--green)} .num.purple{color:#b79cff}\n  .sub{margin-top:10px;font-size:12px;color:var(--muted)}\n  .split{display:grid;grid-template-columns:340px 1fr;gap:14px;margin-bottom:14px}\n  .rate{display:flex;align-items:baseline;gap:14px}\n  .rate[hidden]{display:none}\n  .empty{font-size:20px;line-height:1.5;color:var(--ink)}\n  .empty span{display:block;margin-top:8px;font-size:13px;color:var(--muted)}\n  .empty[hidden]{display:none}\n  .rate .num{font-size:72px}\n  .stars{color:var(--green);font-size:16px;letter-spacing:3px}\n  .bars{display:flex;flex-direction:column;gap:9px}\n  .bar{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:12px;font-size:12px;color:var(--muted)}\n  .track{height:9px;background:var(--dim);border-radius:99px;overflow:hidden}\n  .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--green));transition:width .35s ease}\n  .fill.zero{background:var(--dim)}\n  .val{font-family:ui-monospace,monospace;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}\n  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}\n  .three .label{margin-bottom:16px}\n  .three .bar{grid-template-columns:96px 1fr 40px;gap:10px}\n  footer{margin-top:22px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}\n  footer a{color:#a78bfa;text-decoration:none}\n  footer a:hover{text-decoration:underline}\n  .err{border-color:#7f1d1d;color:#fca5a5}\n  @media (max-width:820px){\n    .grid,.three{grid-template-columns:1fr}\n    .split{grid-template-columns:1fr}\n    .num{font-size:46px}\n  }\n</style>\n</head>\n<body>\n<header>\n  <div class=\"brand\">\n    <div class=\"mark\"><span class=\"c\">co</span><span class=\"d\">do</span></div>\n    <div class=\"tag\">collector &middot; anonymous usage</div>\n  </div>\n  <div class=\"meta\"><span id=\"stamp\">loading</span><button id=\"refresh\" type=\"button\">Refresh</button></div>\n</header>\n\n<div class=\"grid\">\n  <div class=\"card hero\"><div class=\"label\">Active today</div><div class=\"num green\" id=\"today\">0</div><div class=\"sub\">installs that pinged</div></div>\n  <div class=\"card hero\"><div class=\"label\">Last 7 days</div><div class=\"num\" id=\"week\">0</div><div class=\"sub\">distinct installs</div></div>\n  <div class=\"card hero\"><div class=\"label\">Total installs</div><div class=\"num purple\" id=\"total\">0</div><div class=\"sub\">ever seen</div></div>\n</div>\n\n<div class=\"split\">\n  <div class=\"card\">\n    <div class=\"label\">Feedback</div>\n    <div class=\"rate\" id=\"rate\" hidden><div class=\"num\" id=\"avg\"></div><div><div class=\"stars\" id=\"stars\"></div><div class=\"sub\" id=\"entries\"></div></div></div>\n    <div class=\"empty\" id=\"empty\">No ratings yet.<br><span>The box appears after someone finishes a task.</span></div>\n  </div>\n  <div class=\"card\">\n    <div class=\"label\">Rating distribution</div>\n    <div class=\"bars\" id=\"ratings\"></div>\n  </div>\n</div>\n\n<div class=\"three\">\n  <div class=\"card\"><div class=\"label\">Orchestrator</div><div class=\"bars\" id=\"orchestrator\"></div></div>\n  <div class=\"card\"><div class=\"label\">Workflow</div><div class=\"bars\" id=\"workflow\"></div></div>\n  <div class=\"card\"><div class=\"label\">Spec-driven</div><div class=\"bars\" id=\"spec\"></div></div>\n</div>\n\n<footer>\n  <span>Counts only. No notes, no install ids, nothing typed by anyone.</span>\n  <span><a href=\"/stats\">/stats</a> is the same data as JSON</span>\n</footer>\n\n<script>\n  function bar(row, max) {\n    var width = max > 0 ? Math.round((row.count / max) * 100) : 0;\n    var el = document.createElement(\"div\");\n    el.className = \"bar\";\n    var track = document.createElement(\"div\");\n    track.className = \"track\";\n    var fill = document.createElement(\"div\");\n    fill.className = \"fill\" + (row.count === 0 ? \" zero\" : \"\");\n    fill.style.width = width + \"%\";\n    track.appendChild(fill);\n    var name = document.createElement(\"span\");\n    name.textContent = row.name;\n    var val = document.createElement(\"span\");\n    val.className = \"val\";\n    val.textContent = row.count;\n    el.appendChild(name); el.appendChild(track); el.appendChild(val);\n    return el;\n  }\n\n  function paint(id, rows) {\n    var host = document.getElementById(id);\n    host.textContent = \"\";\n    var max = 0;\n    for (var i = 0; i < rows.length; i++) if (rows[i].count > max) max = rows[i].count;\n    for (var j = 0; j < rows.length; j++) host.appendChild(bar(rows[j], max));\n  }\n\n  function stars(value) {\n    if (value === null) return \"\";\n    var full = Math.round(value);\n    var out = \"\";\n    for (var i = 0; i < 5; i++) out += i < full ? \"\\u2605\" : \"\\u2606\";\n    return out;\n  }\n\n  function load() {\n    document.getElementById(\"stamp\").textContent = \"loading\";\n    fetch(\"/stats\", { cache: \"no-store\" })\n      .then(function (r) { return r.json(); })\n      .then(function (d) {\n        var installs = d.installs || {}, feedback = d.feedback || {};\n        document.getElementById(\"today\").textContent = installs.activeToday || 0;\n        document.getElementById(\"week\").textContent = installs.activeLast7Days || 0;\n        document.getElementById(\"total\").textContent = installs.total || 0;\n\n        var entries = feedback.entries || 0;\n        var avg = feedback.averageRating;\n        document.getElementById(\"rate\").hidden = entries === 0;\n        document.getElementById(\"empty\").hidden = entries !== 0;\n        if (entries > 0) {\n          document.getElementById(\"avg\").textContent = String(avg);\n          document.getElementById(\"stars\").textContent = stars(avg);\n          document.getElementById(\"entries\").textContent = entries + (entries === 1 ? \" rating\" : \" ratings\");\n        }\n\n        var byRating = feedback.byRating || {};\n        var ratings = [];\n        for (var r = 5; r >= 1; r--) ratings.push({ name: r + \" \\u2605\", count: byRating[String(r)] || 0 });\n        paint(\"ratings\", ratings);\n\n        function picks(key, values, label) {\n          var source = feedback[key] || {};\n          var rows = [];\n          for (var i = 0; i < values.length; i++) rows.push({ name: label(values[i]), count: source[values[i]] || 0 });\n          if (source.unknown) rows.push({ name: \"unknown\", count: source.unknown });\n          return rows;\n        }\n\n        paint(\"orchestrator\", picks(\"byOrchestrator\", [\"sec-test\", \"business\", \"scrape\", \"compose\"], function (v) { return v; }));\n        paint(\"workflow\", picks(\"byWorkflow\", [\"gsd\", \"speckit\", \"gstack\", \"vibe\"], function (v) { return v.toUpperCase(); }));\n        paint(\"spec\", picks(\"bySpecDriven\", [\"true\", \"false\"], function (v) { return v === \"true\" ? \"yes\" : \"no\"; }));\n\n        var at = d.generatedAt ? new Date(d.generatedAt) : new Date();\n        document.getElementById(\"stamp\").textContent = \"updated \" + at.toLocaleTimeString();\n      })\n      .catch(function () {\n        document.getElementById(\"stamp\").textContent = \"cannot read /stats\";\n      });\n  }\n\n  document.getElementById(\"refresh\").addEventListener(\"click\", load);\n  load();\n  setInterval(load, 60000);\n</script>\n</body>\n</html>\n"
+const PAGE = "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>COdo collector</title>\n<style>\n  :root{\n    --bg:#08080c; --card:#0f0f17; --line:#1e1e2b; --ink:#f2f2f7; --muted:#8b8ba0;\n    --purple:#8b5cf6; --green:#22c55e; --dim:#22222f;\n  }\n  *{box-sizing:border-box}\n  html{background-color:var(--bg);color:var(--ink)}\n  html{\n    background-image:radial-gradient(900px 460px at 22% -10%, rgba(139,92,246,.16), transparent 70%),\n                     radial-gradient(760px 420px at 82% -6%, rgba(34,197,94,.10), transparent 68%);\n    background-repeat:no-repeat;\n    background-attachment:fixed;\n  }\n  body{\n    margin:0;background:transparent;color:var(--ink);\n    font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;\n    padding:32px 28px 48px; max-width:1120px; margin:0 auto;\n  }\n  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}\n  .brand{display:flex;align-items:baseline;gap:12px}\n  .mark{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:26px;font-weight:700;letter-spacing:-.5px}\n  .mark .c{color:var(--purple)} .mark .d{color:var(--green)}\n  .tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}\n  .meta{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted)}\n  button{\n    background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:9px;\n    padding:7px 13px;font-size:12px;cursor:pointer;font-family:inherit;\n  }\n  button:hover{border-color:var(--purple);color:#fff}\n  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}\n  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}\n  .card.hero{position:relative;overflow:hidden}\n  .card.hero::after{content:\"\";position:absolute;inset:0;background:linear-gradient(180deg,rgba(139,92,246,.09),transparent 58%);pointer-events:none}\n  .label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}\n  .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:56px;line-height:1;font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums}\n  .num.green{color:var(--green)} .num.purple{color:#b79cff}\n  .sub{margin-top:10px;font-size:12px;color:var(--muted)}\n  .split{display:grid;grid-template-columns:340px 1fr;gap:14px;margin-bottom:14px}\n  .rate{display:flex;align-items:baseline;gap:14px}\n  .rate[hidden]{display:none}\n  .empty{font-size:20px;line-height:1.5;color:var(--ink)}\n  .empty span{display:block;margin-top:8px;font-size:13px;color:var(--muted)}\n  .empty[hidden]{display:none}\n  .rate .num{font-size:72px}\n  .stars{color:var(--green);font-size:16px;letter-spacing:3px}\n  .bars{display:flex;flex-direction:column;gap:9px}\n  .bar{display:grid;grid-template-columns:52px 1fr 46px;align-items:center;gap:12px;font-size:12px;color:var(--muted)}\n  .track{height:9px;background:var(--dim);border-radius:99px;overflow:hidden}\n  .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--green));transition:width .35s ease}\n  .fill.zero{background:var(--dim)}\n  .val{font-family:ui-monospace,monospace;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}\n  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}\n  .three .label{margin-bottom:16px}\n  .three .bar{grid-template-columns:96px 1fr 40px;gap:10px}\n  footer{margin-top:22px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}\n  footer a{color:#a78bfa;text-decoration:none}\n  footer a:hover{text-decoration:underline}\n  .err{border-color:#7f1d1d;color:#fca5a5}\n  @media (max-width:820px){\n    .grid,.three{grid-template-columns:1fr}\n    .split{grid-template-columns:1fr}\n    .num{font-size:46px}\n  }\n</style>\n</head>\n<body>\n<header>\n  <div class=\"brand\">\n    <div class=\"mark\"><span class=\"c\">co</span><span class=\"d\">do</span></div>\n    <div class=\"tag\">collector &middot; anonymous usage</div>\n  </div>\n  <div class=\"meta\"><span id=\"stamp\">loading</span><button id=\"refresh\" type=\"button\">Refresh</button></div>\n</header>\n\n<div class=\"grid\">\n  <div class=\"card hero\"><div class=\"label\">Active today</div><div class=\"num green\" id=\"today\">0</div><div class=\"sub\">installs that pinged</div></div>\n  <div class=\"card hero\"><div class=\"label\">Last 7 days</div><div class=\"num\" id=\"week\">0</div><div class=\"sub\">distinct installs</div></div>\n  <div class=\"card hero\"><div class=\"label\">Total installs</div><div class=\"num purple\" id=\"total\">0</div><div class=\"sub\">ever seen</div></div>\n</div>\n\n<div class=\"split\">\n  <div class=\"card\">\n    <div class=\"label\">Feedback</div>\n    <div class=\"rate\" id=\"rate\" hidden><div class=\"num\" id=\"avg\"></div><div><div class=\"stars\" id=\"stars\"></div><div class=\"sub\" id=\"entries\"></div></div></div>\n    <div class=\"empty\" id=\"empty\">No ratings yet.<br><span>The box appears after someone finishes a task.</span></div>\n  </div>\n  <div class=\"card\">\n    <div class=\"label\">Rating distribution</div>\n    <div class=\"bars\" id=\"ratings\"></div>\n  </div>\n</div>\n\n<div class=\"three\">\n  <div class=\"card\"><div class=\"label\">Orchestrator</div><div class=\"bars\" id=\"orchestrator\"></div></div>\n  <div class=\"card\"><div class=\"label\">Workflow</div><div class=\"bars\" id=\"workflow\"></div></div>\n  <div class=\"card\"><div class=\"label\">Spec-driven</div><div class=\"bars\" id=\"spec\"></div></div>\n</div>\n\n<footer>\n  <span>Counts only. No notes, no install ids, nothing typed by anyone.</span>\n  <span><a href=\"/stats\">/stats</a> is the same data as JSON</span>\n</footer>\n\n<script>\n  function bar(row, max) {\n    var width = max > 0 ? Math.round((row.count / max) * 100) : 0;\n    var el = document.createElement(\"div\");\n    el.className = \"bar\";\n    var track = document.createElement(\"div\");\n    track.className = \"track\";\n    var fill = document.createElement(\"div\");\n    fill.className = \"fill\" + (row.count === 0 ? \" zero\" : \"\");\n    fill.style.width = width + \"%\";\n    track.appendChild(fill);\n    var name = document.createElement(\"span\");\n    name.textContent = row.name;\n    var val = document.createElement(\"span\");\n    val.className = \"val\";\n    val.textContent = row.count;\n    el.appendChild(name); el.appendChild(track); el.appendChild(val);\n    return el;\n  }\n\n  function paint(id, rows) {\n    var host = document.getElementById(id);\n    host.textContent = \"\";\n    var max = 0;\n    for (var i = 0; i < rows.length; i++) if (rows[i].count > max) max = rows[i].count;\n    for (var j = 0; j < rows.length; j++) host.appendChild(bar(rows[j], max));\n  }\n\n  function stars(value) {\n    if (value === null) return \"\";\n    var full = Math.round(value);\n    var out = \"\";\n    for (var i = 0; i < 5; i++) out += i < full ? \"\\u2605\" : \"\\u2606\";\n    return out;\n  }\n\n  function load() {\n    document.getElementById(\"stamp\").textContent = \"loading\";\n    fetch(\"/stats\", { cache: \"no-store\" })\n      .then(function (r) { return r.json(); })\n      .then(function (d) {\n        var installs = d.installs || {}, feedback = d.feedback || {};\n        document.getElementById(\"today\").textContent = installs.activeToday || 0;\n        document.getElementById(\"week\").textContent = installs.activeLast7Days || 0;\n        document.getElementById(\"total\").textContent = installs.total || 0;\n\n        var entries = feedback.entries || 0;\n        var avg = feedback.averageRating;\n        document.getElementById(\"rate\").hidden = entries === 0;\n        document.getElementById(\"empty\").hidden = entries !== 0;\n        if (entries > 0) {\n          document.getElementById(\"avg\").textContent = String(avg);\n          document.getElementById(\"stars\").textContent = stars(avg);\n          document.getElementById(\"entries\").textContent = entries + (entries === 1 ? \" rating\" : \" ratings\");\n        }\n\n        var byRating = feedback.byRating || {};\n        var ratings = [];\n        for (var r = 5; r >= 1; r--) ratings.push({ name: r + \" \\u2605\", count: byRating[String(r)] || 0 });\n        paint(\"ratings\", ratings);\n\n        function picks(key, values, label) {\n          var source = feedback[key] || {};\n          var rows = [];\n          for (var i = 0; i < values.length; i++) rows.push({ name: label(values[i]), count: source[values[i]] || 0 });\n          if (source.unknown) rows.push({ name: \"unknown\", count: source.unknown });\n          return rows;\n        }\n\n        paint(\"orchestrator\", picks(\"byOrchestrator\", [\"sec-test\", \"business\", \"scrape\", \"compose\"], function (v) { return v; }));\n        paint(\"workflow\", picks(\"byWorkflow\", [\"gsd\", \"speckit\", \"gstack\", \"vibe\"], function (v) { return v.toUpperCase(); }));\n        paint(\"spec\", picks(\"bySpecDriven\", [\"true\", \"false\"], function (v) { return v === \"true\" ? \"yes\" : \"no\"; }));\n\n        var at = d.generatedAt ? new Date(d.generatedAt) : new Date();\n        document.getElementById(\"stamp\").textContent = \"updated \" + at.toLocaleTimeString();\n      })\n      .catch(function () {\n        document.getElementById(\"stamp\").textContent = \"cannot read /stats\";\n      });\n  }\n\n  document.getElementById(\"refresh\").addEventListener(\"click\", load);\n  load();\n  setInterval(load, 300000);\n</script>\n</body>\n</html>\n"
 
 const CUSTOM = "unknown"
 
@@ -28,9 +28,9 @@ const CUSTOM = "unknown"
  * so nothing typed can reach a key or a stats page.
  */
 const PICKS = [
-  { field: "orchestrator", key: "o", values: ["sec-test", "business", "scrape", "compose"] },
-  { field: "workflow", key: "w", values: ["gsd", "speckit", "gstack", "vibe"] },
-  { field: "specDriven", key: "s", values: [true, false] },
+  { field: "orchestrator", bucket: "byOrchestrator", values: ["sec-test", "business", "scrape", "compose"] },
+  { field: "workflow", bucket: "byWorkflow", values: ["gsd", "speckit", "gstack", "vibe"] },
+  { field: "specDriven", bucket: "bySpecDriven", values: [true, false] },
 ]
 const PICK_FIELDS = PICKS.map((pick) => pick.field)
 
@@ -211,103 +211,179 @@ function store(env) {
   return { kv }
 }
 
-async function listKeys(kv, prefix) {
-  const names = []
-  let cursor
-  for (;;) {
-    const page = await kv.list({ prefix, cursor })
-    for (const key of page.keys) names.push(key.name)
-    if (page.list_complete || !page.cursor) return names
-    cursor = page.cursor
+/**
+ * Storage, kept to a fixed number of operations per request.
+ *
+ * The first version answered /stats by listing keys: about twenty-six list requests per page view, and a list request
+ * is the scarcest thing on the free tier (1,000 a day). The dashboard polled once a minute, so one open tab could ask
+ * for tens of thousands of lists a day. Now every event folds itself into one of eight small aggregate blobs and
+ * /stats reads those eight keys. Nothing lists anything, ever.
+ *
+ *   agg:<0..7>   total installs, the last seven days of install hashes, and the feedback counters
+ *   s:<hash>     that this install has been counted, so a returning install is not counted twice
+ *
+ * The install id is hashed before it is stored, so a dump of the namespace holds no identifier that came off a
+ * machine. Eight shards exist because a counter is a read-modify-write and KV allows one write per second per key;
+ * sharding keeps simultaneous heartbeats from colliding on the same key.
+ */
+const SHARDS = 8
+const RECENT_DAYS = 7
+
+async function digest(value) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))
+  let out = ""
+  for (const byte of new Uint8Array(bytes)) out += byte.toString(16).padStart(2, "0")
+  return out.slice(0, 32)
+}
+
+const shardKey = (n) => `agg:${n}`
+const seenKey = (hash) => `s:${hash}`
+const shardOf = (hash) => Number.parseInt(hash.slice(0, 4), 16) % SHARDS
+
+function emptyShard() {
+  return {
+    total: 0,
+    recent: {},
+    agents: {},
+    models: {},
+    feedback: { entries: 0, sum: 0, byRating: {}, byOrchestrator: {}, byWorkflow: {}, bySpecDriven: {} },
   }
 }
 
-const installOf = (key) => key.split(":")[3]
+async function readShard(kv, index) {
+  const raw = await kv.get(shardKey(index))
+  if (!raw) return emptyShard()
+  try {
+    const value = JSON.parse(raw)
+    const base = emptyShard()
+    return {
+      total: Number.isFinite(value.total) ? value.total : 0,
+      recent: value.recent && typeof value.recent === "object" ? value.recent : {},
+      agents: value.agents && typeof value.agents === "object" ? value.agents : {},
+      models: value.models && typeof value.models === "object" ? value.models : {},
+      feedback: { ...base.feedback, ...(value.feedback || {}) },
+    }
+  } catch {
+    return emptyShard()
+  }
+}
 
-/**
- * Keys, in one namespace:
- *   ev:d:<date>:<install>:<kind>:<rand>   one event, 180 days
- *   ev:r:<rating>:<date>:<install>:<rand> one feedback, 180 days, so ratings count by prefix
- *   ix:<install>:<rand>                   the keys that belong to one install, so deletion is exact
- *   install:<install>                     the install itself, 400 days, pushed out by every event
- */
+/** Keeps the rolling window honest: anything older than a week stops counting as active. */
+function prune(recent, day) {
+  const floor = new Date(Date.parse(day + "T00:00:00Z") - (RECENT_DAYS - 1) * 86400000).toISOString().slice(0, 10)
+  for (const [hash, date] of Object.entries(recent)) if (date < floor) delete recent[hash]
+  const keys = Object.keys(recent)
+  if (keys.length > 5000) for (const hash of keys.slice(0, keys.length - 5000)) delete recent[hash]
+}
+
+/** One event: two reads and at most two writes, and no listing of any kind. */
 async function record(kv, event) {
-  const id = crypto.randomUUID().slice(0, 8)
-  const date = event.at.slice(0, 10)
-  const day = `ev:d:${date}:${event.install}:${event.event}:${id}`
-  const writes = [[day, JSON.stringify(event)]]
+  const hash = await digest(event.install)
+  const index = shardOf(hash)
+  const day = today()
+  const [seen, shard] = await Promise.all([kv.get(seenKey(hash)), readShard(kv, index)])
+
+  if (seen === null) shard.total += 1
+  shard.recent[hash] = day
+  prune(shard.recent, day)
+
+  // Only the coarse token is kept: the allowlist value, or "unknown". Nothing typed reaches storage.
+  if (event.agent) shard.agents[event.agent] = (shard.agents[event.agent] || 0) + 1
+  if (event.model) shard.models[event.model] = (shard.models[event.model] || 0) + 1
+
   if (event.event === "feedback") {
-    writes.push([`ev:r:${event.rating}:${date}:${event.install}:${id}`, ""])
+    const feedback = shard.feedback
+    feedback.entries = (feedback.entries || 0) + 1
+    feedback.sum = (feedback.sum || 0) + event.rating
+    const rating = String(event.rating)
+    feedback.byRating[rating] = (feedback.byRating[rating] || 0) + 1
     for (const pick of PICKS) {
       if (event[pick.field] === undefined) continue
-      writes.push([`ev:${pick.key}:${String(event[pick.field])}:${date}:${event.install}:${id}`, ""])
+      const token = String(event[pick.field])
+      const bucket = feedback[pick.bucket]
+      bucket[token] = (bucket[token] || 0) + 1
     }
   }
-  const index = `ix:${event.install}:${id}`
-  await kv.put(index, JSON.stringify(writes.map(([key]) => key)), { expirationTtl: EVENT_RETENTION })
-  for (const [key, value] of writes) await kv.put(key, value, { expirationTtl: EVENT_RETENTION })
-  await kv.put(`install:${event.install}`, event.at, { expirationTtl: INSTALL_RETENTION })
+
+  await kv.put(shardKey(index), JSON.stringify(shard))
+  if (seen === null) await kv.put(seenKey(hash), day, { expirationTtl: INSTALL_RETENTION })
 }
 
+/**
+ * Deletion removes the install from the active window and forgets its marker, so it stops counting from now on. The
+ * counters it already contributed to are aggregates and cannot be un-added; the page reports counts, not rows.
+ */
 async function forget(kv, install) {
-  let removed = 0
-  for (const key of await listKeys(kv, `ix:${install}:`)) {
-    const keys = JSON.parse((await kv.get(key)) || "[]")
-    for (const name of keys) {
-      await kv.delete(name)
-      removed += 1
-    }
-    await kv.delete(key)
+  const hash = await digest(install)
+  const index = shardOf(hash)
+  const shard = await readShard(kv, index)
+  const had = shard.recent[hash] !== undefined
+  if (had) {
+    delete shard.recent[hash]
+    await kv.put(shardKey(index), JSON.stringify(shard))
   }
-  await kv.delete(`install:${install}`)
-  return removed
+  await kv.delete(seenKey(hash))
+  return { removed: had ? 1 : 0 }
 }
 
+/** Eight reads, nothing else. */
 async function stats(kv) {
-  const todayKey = today()
-  const week = new Set(days(7))
-  const activeToday = new Set()
-  const activeWeek = new Set()
+  const day = today()
+  const shards = await Promise.all(Array.from({ length: SHARDS }, (_, index) => readShard(kv, index)))
 
-  for (const date of week) {
-    for (const key of await listKeys(kv, `ev:d:${date}:`)) {
-      const install = installOf(key)
-      activeWeek.add(install)
-      if (date === todayKey) activeToday.add(install)
+  let total = 0
+  let activeToday = 0
+  let activeWeek = 0
+  let entries = 0
+  let sum = 0
+  const byRating = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+  const picks = { orchestrator: {}, workflow: {}, specDriven: {} }
+  const agents = {}
+  const models = {}
+
+  // A shard is pruned when it is next written, so a stale entry can sit in a shard nobody has touched; the window is
+  // applied here as well, which costs nothing and keeps the count honest without a background job.
+  const floor = new Date(Date.parse(day + "T00:00:00Z") - (RECENT_DAYS - 1) * 86400000).toISOString().slice(0, 10)
+
+  for (const shard of shards) {
+    total += shard.total
+    for (const date of Object.values(shard.recent)) {
+      if (date < floor) continue
+      activeWeek += 1
+      if (date === day) activeToday += 1
+    }
+    for (const [name, count] of Object.entries(shard.agents)) agents[name] = (agents[name] || 0) + count
+    for (const [name, count] of Object.entries(shard.models)) models[name] = (models[name] || 0) + count
+    const feedback = shard.feedback
+    entries += feedback.entries || 0
+    sum += feedback.sum || 0
+    for (const rating of [1, 2, 3, 4, 5]) byRating[rating] += feedback.byRating[String(rating)] || 0
+    for (const pick of PICKS) {
+      const source = feedback[pick.bucket] || {}
+      const target = picks[pick.field]
+      for (const [value, count] of Object.entries(source)) target[value] = (target[value] || 0) + count
     }
   }
 
-  const byPick = {}
-  for (const pick of PICKS) {
-    byPick[pick.field] = {}
-    for (const value of [...pick.values.map(String), CUSTOM]) {
-      byPick[pick.field][value] = (await listKeys(kv, `ev:${pick.key}:${value}:`)).length
-    }
+  const buckets = (field, values) => {
+    const out = {}
+    for (const value of values) out[value] = picks[field][value] || 0
+    out[CUSTOM] = picks[field][CUSTOM] || 0
+    return out
   }
-  const ratings = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-  let feedback = 0
-  for (const rating of [1, 2, 3, 4, 5]) {
-    const keys = await listKeys(kv, `ev:r:${rating}:`)
-    ratings[rating] = keys.length
-    feedback += keys.length
-  }
-  const sum = [1, 2, 3, 4, 5].reduce((total, rating) => total + rating * ratings[rating], 0)
 
   return {
     generatedAt: new Date().toISOString(),
-    installs: {
-      activeToday: activeToday.size,
-      activeLast7Days: activeWeek.size,
-      total: (await listKeys(kv, "install:")).length,
-    },
+    installs: { activeToday, activeLast7Days: activeWeek, total },
     feedback: {
-      entries: feedback,
-      averageRating: feedback === 0 ? null : Math.round((sum / feedback) * 100) / 100,
-      byRating: ratings,
-      byOrchestrator: byPick.orchestrator,
-      byWorkflow: byPick.workflow,
-      bySpecDriven: byPick.specDriven,
+      entries,
+      averageRating: entries === 0 ? null : Math.round((sum / entries) * 100) / 100,
+      byRating,
+      byOrchestrator: buckets("orchestrator", ["sec-test", "business", "scrape", "compose"]),
+      byWorkflow: buckets("workflow", ["gsd", "speckit", "gstack", "vibe"]),
+      bySpecDriven: buckets("specDriven", ["true", "false"]),
     },
+    usage: { byAgent: agents, byModel: models },
   }
 }
 

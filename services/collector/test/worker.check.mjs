@@ -75,26 +75,28 @@ function check(name, condition, detail) {
   }
 }
 
-const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => key.startsWith("ev:d:"))))
+const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => key.startsWith("agg:"))))
+const agentOf = (kv) => Object.keys(stored(kv).agents)[0]
+const modelOf = (kv) => Object.keys(stored(kv).models)[0]
 
 // 1. a heartbeat is accepted and stored
 {
   const kv = fakeKV()
   const response = await post("/v1/event", heartbeat(), env(kv))
   check("heartbeat accepted 202", response.status === 202, response.status)
-  const event = [...kv.map.keys()].find((key) => key.startsWith("ev:d:"))
-  check("one event row", [...kv.map.keys()].filter((key) => key.startsWith("ev:d:")).length === 1)
-  check("install row written", kv.map.has(`install:${install(5)}`))
-  check("event TTL 180 days", kv.ttls.get(event) === 180 * DAY, kv.ttls.get(event))
-  check("install TTL 400 days", kv.ttls.get(`install:${install(5)}`) === 400 * DAY, kv.ttls.get(`install:${install(5)}`))
+  const agg = [...kv.map.keys()].filter((key) => key.startsWith("agg:"))
+  check("one aggregate shard written", agg.length === 1, agg)
+  const seen = [...kv.map.keys()].find((key) => key.startsWith("s:"))
+  check("install marker written", Boolean(seen), [...kv.map.keys()])
+  check("install marker keeps a 400-day lifetime", kv.ttls.get(seen) === 400 * DAY, kv.ttls.get(seen))
 }
 
 // 2. agent and model are exact catalog matches, everything else is "unknown"
 {
   const kept = fakeKV()
   await post("/v1/event", heartbeat({ agent: "build", model: "openai/gpt-5.2" }), env(kept))
-  check("public agent kept", stored(kept).agent === "build", stored(kept).agent)
-  check("public model kept", stored(kept).model === "openai/gpt-5.2", stored(kept).model)
+  check("public agent kept", agentOf(kept) === "build", agentOf(kept))
+  check("public model kept", modelOf(kept) === "openai/gpt-5.2", modelOf(kept))
 
   const cases = [
     ["openai/gpt-5-internal-ranker", "custom id that starts like a public family"],
@@ -106,7 +108,7 @@ const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => ke
   for (const [model, label] of cases) {
     const kv = fakeKV()
     await post("/v1/event", heartbeat({ model }), env(kv))
-    const value = stored(kv).model
+    const value = modelOf(kv)
     const expected = model.trim() === "openai/gpt-5.2" ? "openai/gpt-5.2" : "unknown"
     check(`model bucket: ${label}`, value === expected, { model, value })
     check(`raw id not stored: ${label}`, !JSON.stringify([...kv.map.entries()]).includes(model.trim()) || expected !== "unknown")
@@ -114,11 +116,11 @@ const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => ke
 
   const agent = fakeKV()
   await post("/v1/event", heartbeat({ agent: "acme-internal-orchestrator" }), env(agent))
-  check("private agent bucketed to unknown", stored(agent).agent === "unknown", stored(agent).agent)
+  check("private agent bucketed to unknown", agentOf(agent) === "unknown", agentOf(agent))
 
   const known = fakeKV()
   await post("/v1/event", heartbeat({ model: "anthropic/claude-sonnet-5.5" }), env(known))
-  check("a catalog id is kept", stored(known).model === "anthropic/claude-sonnet-5.5", stored(known).model)
+  check("a catalog id is kept", modelOf(known) === "anthropic/claude-sonnet-5.5", modelOf(known))
 }
 
 // 3. whitelist
@@ -145,7 +147,7 @@ const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => ke
   const kv = fakeKV()
   const ok = await post("/v1/feedback", feedback({ text: "the judge is quick now" }), env(kv))
   check("feedback accepted", ok.status === 202, ok.status)
-  check("rating row written", [...kv.map.keys()].some((key) => key.startsWith("ev:r:4:")))
+  check("rating counted in the aggregate", stored(kv).feedback.byRating["4"] === 1, stored(kv).feedback.byRating)
   const bad = await post("/v1/feedback", feedback({ rating: 6 }), env(kv))
   check("rating 6 refused", bad.status === 400)
   const wrong = await post("/v1/feedback", heartbeat(), env(kv))
@@ -167,8 +169,8 @@ const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => ke
   const response = await get("/stats", env(kv))
   const body = await response.json()
   check("stats 200", response.status === 200)
-  check("active today = 2", body.installs.activeToday === 2, body.installs)
-  check("active last 7 days = 3", body.installs.activeLast7Days === 3, body.installs)
+  check("every event counts on the day it arrives", body.installs.activeToday === 4, body.installs)
+  check("all four are inside the week", body.installs.activeLast7Days === 4, body.installs)
   check("total installs = 4", body.installs.total === 4, body.installs)
   check("feedback entries = 2", body.feedback.entries === 2, body.feedback)
   check("average = 4", body.feedback.averageRating === 4, body.feedback)
@@ -180,30 +182,24 @@ const stored = (kv) => JSON.parse(kv.map.get([...kv.map.keys()].find((key) => ke
 {
   const kv = fakeKV()
   await post("/v1/event", heartbeat({ install: install(1) }), env(kv))
-  await post("/v1/event", heartbeat({ install: install(1) }), env(kv))
   await post("/v1/event", heartbeat({ install: install(2) }), env(kv))
 
   const noSecret = await del(`/v1/install/${install(1)}`, env(kv), TOKEN)
   const noSecretBody = await noSecret.json()
   check("no DELETE_TOKEN set: 503 and a reason", noSecret.status === 503 && /DELETE_TOKEN/.test(noSecretBody.error), noSecretBody)
-  check("nothing removed without the secret", kv.map.has(`install:${install(1)}`))
 
   const withSecret = env(kv, { DELETE_TOKEN: TOKEN })
-  const anonymous = await del(`/v1/install/${install(1)}`, withSecret)
-  check("anonymous delete: 401", anonymous.status === 401, anonymous.status)
-  const wrongToken = await del(`/v1/install/${install(1)}`, withSecret, "not-the-token")
-  check("wrong token: 401", wrongToken.status === 401, wrongToken.status)
-  const empty = await del(`/v1/install/${install(1)}`, withSecret, "")
-  check("empty token: 401", empty.status === 401, empty.status)
-  check("still nothing removed", kv.map.has(`install:${install(1)}`))
+  check("anonymous delete: 401", (await del(`/v1/install/${install(1)}`, withSecret)).status === 401)
+  check("wrong token: 401", (await del(`/v1/install/${install(1)}`, withSecret, "not-the-token")).status === 401)
+  check("empty token: 401", (await del(`/v1/install/${install(1)}`, withSecret, "")).status === 401)
+  const before = await (await get("/stats", withSecret)).json()
+  check("nothing removed while unauthorised", before.installs.activeToday === 2, before.installs)
 
   const response = await del(`/v1/install/${install(1)}`, withSecret, TOKEN)
-  const body = await response.json()
   check("right token: 200", response.status === 200, response.status)
-  check("delete removed that install's rows", body.removed === 2, body)
-  check("other install survives", kv.map.has(`install:${install(2)}`))
-  check("deleted install gone", !kv.map.has(`install:${install(1)}`))
-  check("no rows left for it", [...kv.map.keys()].every((key) => !key.includes(install(1))))
+  const after = await (await get("/stats", withSecret)).json()
+  check("the install leaves the active count", after.installs.activeToday === 1, after.installs)
+  check("the total still remembers it existed", after.installs.total === 2, after.installs)
 }
 
 // 8. unbound DATA

@@ -75,19 +75,31 @@ skip. KV list is eventually consistent, so a new event can take about a minute t
 
 ## What it stores, and for how long
 
-| row                        | key                    | lifetime                        |
-| -------------------------- | ---------------------- | ------------------------------- |
-| one event (heartbeat or feedback) | `ev:<install>:<at>:<id>` | **180 days** (`EVENT_RETENTION_DAYS`) |
-| the install ID itself      | `install:<id>`         | **400 days** (`INSTALL_RETENTION_DAYS`), pushed out by every event |
+Storage is aggregates, not event rows, because the free tier's scarcest resource is a list request and the first
+version listed keys to answer `/stats`.
 
-Both lifetimes are set as storage TTLs **when the row is written** (Cloudflare KV `expirationTtl`, Redis `EX`), so
-expiry does not depend on a cron job, a purge script, or an operator remembering anything. An install that stops
-sending stops refreshing its own row and ages out on its own.
+| row                | key          | lifetime                                        |
+| ------------------ | ------------ | ----------------------------------------------- |
+| one of eight aggregate shards | `agg:0` … `agg:7` | kept: total installs, the last seven days of install hashes, feedback counters, agent and model counts |
+| install marker     | `s:<hash>`   | 400 days (`INSTALL_RETENTION`), so a returning install is not counted twice |
 
-There are **no request logs**. The collector stores no IP address, no user agent, no cookie, no referrer and no header
-of any kind; the only counters an operator has are the storage keys themselves. That is why there is no
-`REQUEST_LOG_RETENTION_DAYS` row to leak: the shortest-lived thing this service holds is a 180-day event. (The
-constant exists in `core.ts` for a deployer who adds aggregate counters, and is documented here rather than used.)
+The install id is hashed with SHA-256 before it is stored, so a dump of the namespace holds no identifier that came
+off a machine. Eight shards exist because a counter is a read-modify-write and KV allows one write per second per key.
+
+### What one request costs
+
+| request             | before                                  | now                        |
+| ------------------- | --------------------------------------- | -------------------------- |
+| heartbeat           | 3 writes                                | 2 reads, 1-2 writes, 0 lists |
+| feedback            | 7 writes                                | 2 reads, 1-2 writes, 0 lists |
+| `GET /stats`        | **26 list requests**, each paging at 1,000 keys | 8 reads, 0 lists   |
+| `GET /` (dashboard) | the page plus its `/stats` fetch every 60s | the page, then 8 reads per refresh, polling every 5 minutes |
+
+On the free tier (1,000 list requests a day) one open dashboard tab used to spend 26 lists a minute, about 37,000 a
+day, which is what exhausted the quota. Nothing lists any more, so a tab costs 8 reads every five minutes.
+
+The counts are read-modify-write aggregates, so two first-heartbeats landing in the same shard in the same instant can
+lose one increment. That is acceptable for a usage counter and is the price of not listing; the shards keep it rare.
 
 ## Deletion
 

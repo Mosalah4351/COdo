@@ -72,18 +72,16 @@ const check = (n, c, d) => { if (c) { pass++; console.log("ok   " + n) } else { 
   check("both landed in unknown", s.byOrchestrator.unknown === 1 && s.bySpecDriven.unknown === 1, s)
 }
 
-// all three together, plus text, and deletion covers every key
+// all three together, plus text
 {
   const kv = fakeKV()
   await post("/v1/feedback", base({ orchestrator: "compose", workflow: "gsd", specDriven: true, text: "good" }), env(kv))
   const keys = [...kv.map.keys()]
-  const eventKeys = keys.filter((k) => k.startsWith("ev:"))
-  check("five event keys for one entry", eventKeys.length === 5, eventKeys)
+  check("one shard and one marker, nothing per event", keys.filter((k) => k.startsWith("agg:")).length === 1 && keys.filter((k) => k.startsWith("s:")).length === 1, keys)
   check("no raw text in a key", keys.every((k) => !k.includes("good")), keys)
-  const del = await worker.fetch(new Request("https://c.test/v1/install/3f0c2b1e-9a44-4f77-9d20-2c9c8b7f1a55", { method: "DELETE", headers: { authorization: "Bearer t" } }), env(kv))
-  check("deletion removes all five", (await del.json()).removed === 5, "removed")
   const s = (await (await get("/stats", env(kv))).json()).feedback
-  check("stats return to zero", s.byOrchestrator.compose === 0 && s.byWorkflow.gsd === 0 && s.bySpecDriven.true === 0, s)
+  check("all three counted together", s.byOrchestrator.compose === 1 && s.byWorkflow.gsd === 1 && s.bySpecDriven.true === 1, s)
+  check("the note is not stored at all", !JSON.stringify([...kv.map.entries()]).includes("good"), "note leaked")
 }
 
 // the fields are feedback-only, and the caps still hold
