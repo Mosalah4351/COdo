@@ -389,6 +389,22 @@ async function stats(kv) {
 
 export default {
   async fetch(request, env) {
+    try {
+      return await route(request, env)
+    } catch (error) {
+      // KV can fail hard: quota exhausted, a 429 from the platform, a bad binding. The page and the clients get a
+      // clear answer instead of the runtime's bare 1101, and nothing is logged with anyone's data in it.
+      const reason = String((error && error.message) || error || "unknown").slice(0, 140)
+      return json(
+        503,
+        { error: "collector storage is unavailable right now", reason },
+        { ...CORS, "retry-after": "120" },
+      )
+    }
+  },
+}
+
+async function route(request, env) {
     const url = new URL(request.url)
     const method = request.method.toUpperCase()
 
@@ -439,5 +455,4 @@ export default {
     }
 
     return bad("not found", 404)
-  },
-}
+  }
